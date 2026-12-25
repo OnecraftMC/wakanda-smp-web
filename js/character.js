@@ -1,0 +1,374 @@
+import THREE from "./three.js";
+import { scene } from "./core.js";
+import { DEFAULT_SKIN_DATA_URL } from "./default-skin.js";
+import { applySkyTheme } from "./sky.js";
+import { charShaderUniforms } from "./shader-uniforms.js";
+export { charShaderUniforms };
+// AUTHENTIC PROCEDURAL THREE.JS MINECRAFT CHARACTER
+// ============================================================
+export function normalizeSkinCanvas(imgOrCanvas) {
+  const c = document.createElement("canvas");
+  c.width = 64;
+  c.height = 64;
+  const ctx = c.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
+  ctx.clearRect(0, 0, 64, 64);
+
+  const w = imgOrCanvas.width;
+  const h = imgOrCanvas.height;
+
+  if (w === 64 && h === 32) {
+    ctx.drawImage(imgOrCanvas, 0, 0);
+    const mirrorRect = (sx, sy, sw, sh, dx, dy) => {
+      ctx.save();
+      ctx.translate(dx + sw, dy);
+      ctx.scale(-1, 1);
+      ctx.drawImage(imgOrCanvas, sx, sy, sw, sh, 0, 0, sw, sh);
+      ctx.restore();
+    };
+    mirrorRect(4, 16, 4, 4, 20, 48);
+    mirrorRect(8, 16, 4, 4, 24, 48);
+    mirrorRect(0, 20, 4, 12, 24, 52);
+    mirrorRect(4, 20, 4, 12, 20, 52);
+    mirrorRect(8, 20, 4, 12, 16, 52);
+    mirrorRect(12, 20, 4, 12, 28, 52);
+
+    mirrorRect(44, 16, 4, 4, 36, 48);
+    mirrorRect(48, 16, 4, 4, 40, 48);
+    mirrorRect(40, 20, 4, 12, 40, 52);
+    mirrorRect(44, 20, 4, 12, 36, 52);
+    mirrorRect(48, 20, 4, 12, 32, 52);
+    mirrorRect(52, 20, 4, 12, 44, 52);
+  } else {
+    ctx.drawImage(imgOrCanvas, 0, 0, 64, 64);
+  }
+  return c;
+}
+
+export function setMinecraftBoxUVs(
+  geometry,
+  ox,
+  oy,
+  w,
+  h,
+  d,
+  texW = 64,
+  texH = 64,
+) {
+  const uvAttr = geometry.attributes.uv;
+  const setFaceUV = (faceIndex, x, y, fw, fh) => {
+    const u0 = x / texW;
+    const u1 = (x + fw) / texW;
+    const v0 = 1 - (y + fh) / texH;
+    const v1 = 1 - y / texH;
+    const base = faceIndex * 4;
+    uvAttr.setXY(base + 0, u0, v1);
+    uvAttr.setXY(base + 1, u1, v1);
+    uvAttr.setXY(base + 2, u0, v0);
+    uvAttr.setXY(base + 3, u1, v0);
+  };
+  setFaceUV(0, ox + d + w, oy + d, d, h);
+  setFaceUV(1, ox, oy + d, d, h);
+  setFaceUV(2, ox + d, oy, w, d);
+  setFaceUV(3, ox + d + w, oy, w, d);
+  setFaceUV(4, ox + d, oy + d, w, h);
+  setFaceUV(5, ox + d + w + d, oy + d, w, h);
+  uvAttr.needsUpdate = true;
+}
+
+export function makeSkinPart(w, h, d, ox, oy, material, inflate = 0) {
+  const geo = new THREE.BoxGeometry(
+    w + inflate * 2,
+    h + inflate * 2,
+    d + inflate * 2,
+  );
+  setMinecraftBoxUVs(geo, ox, oy, w, h, d, 64, 64);
+  const mesh = new THREE.Mesh(geo, material);
+  mesh.castShadow = inflate === 0;
+  mesh.receiveShadow = true;
+  return mesh;
+}
+
+export const playerState = {
+  skinId: "default",
+  currentCanvas: (() => { const c = document.createElement("canvas"); c.width = 64; c.height = 64; return c; })(),
+  modelType: "classic",
+  layers: { hat: true, jacket: true, sleeves: true, pants: true },
+  animation: "idle",
+  nametag: "FrostWalker",
+  rotationY: -0.32,
+  targetRotationY: -0.32,
+  showSnow: true,
+};
+
+export const skinTexture = new THREE.CanvasTexture(playerState.currentCanvas);
+skinTexture.magFilter = THREE.NearestFilter;
+skinTexture.minFilter = THREE.NearestFilter;
+skinTexture.encoding = THREE.sRGBEncoding;
+
+charShaderUniforms.uMap.value = skinTexture;
+applySkyTheme();
+
+export function createCharacterShaderMaterial(isOverlay) {
+  return new THREE.ShaderMaterial({
+    uniforms: Object.assign({}, charShaderUniforms, {
+      uIsOverlay: { value: isOverlay ? 1.0 : 0.0 },
+    }),
+    transparent: isOverlay,
+    side: isOverlay ? THREE.DoubleSide : THREE.FrontSide,
+    depthWrite: true,
+    vertexShader: `
+    uniform float uTime;
+    uniform float uShaderStrength;
+    uniform float uIsOverlay;
+    varying vec2 vUv;
+    varying vec3 vWorldNormal;
+    varying vec3 vWorldPos;
+    varying float vHeightNorm;
+
+    void main() {
+      vUv = uv;
+      vec3 pos = position;
+      vec4 baseWorld = modelMatrix * vec4(pos, 1.0);
+      float hNorm = clamp(baseWorld.y / 2.0, 0.0, 1.0);
+      vHeightNorm = hNorm;
+
+      if (uShaderStrength > 0.01) {
+        float swayAmt = uIsOverlay > 0.5 ? 0.022 : 0.010;
+        float breathe = sin(uTime * 1.65) * 0.012 * smoothstep(0.32, 0.82, hNorm);
+        pos.x += sin(uTime * 1.3 + baseWorld.y * 0.8) * swayAmt * hNorm * uShaderStrength;
+        pos.z += (cos(uTime * 1.1 + baseWorld.x * 0.9) * swayAmt * 0.65 + breathe) * hNorm * uShaderStrength;
+        pos += normal * breathe * 0.7 * uShaderStrength;
+      }
+
+      vec4 worldPos = modelMatrix * vec4(pos, 1.0);
+      vWorldPos = worldPos.xyz;
+      vWorldNormal = normalize(mat3(modelMatrix) * normal);
+      gl_Position = projectionMatrix * viewMatrix * worldPos;
+    }
+  `,
+    fragmentShader: `
+    uniform sampler2D uMap;
+    uniform float uTime;
+    uniform float uShaderStrength;
+    uniform float uRimIntensity;
+    uniform float uIsOverlay;
+    uniform vec3 uFirePos;
+    uniform vec3 uSunDir;
+    uniform vec3 uKeyDir;
+    uniform vec3 uRimWarm;
+    uniform vec3 uRimCool;
+    uniform vec3 uAmbientTint;
+
+    varying vec2 vUv;
+    varying vec3 vWorldNormal;
+    varying vec3 vWorldPos;
+    varying float vHeightNorm;
+
+    void main() {
+      vec4 tex = texture2D(uMap, vUv);
+      if (uIsOverlay > 0.5 && tex.a < 0.5) discard;
+
+      vec3 N = normalize(vWorldNormal);
+      vec3 V = normalize(cameraPosition - vWorldPos);
+
+      vec3 toFire = uFirePos - vWorldPos;
+      float fireDist = length(toFire);
+      vec3 L = toFire / max(fireDist, 0.001);
+      float flicker = 0.92 + 0.06 * sin(uTime * 11.0) + 0.04 * cos(uTime * 17.5);
+      float atten = flicker / (1.0 + 0.14 * fireDist + 0.09 * fireDist * fireDist);
+      float fireDiff = max(dot(N, L), 0.0) * 0.85 + 0.15;
+      float verticalAO = mix(0.78, 1.05, vHeightNorm);
+      float fresnel = pow(clamp(1.0 - max(dot(N, V), 0.0), 0.0, 1.0), 3.0);
+
+      vec3 ambient = tex.rgb * vec3(0.05, 0.065, 0.11);
+      vec3 fireLight = tex.rgb * uRimWarm * (fireDiff * atten * 3.6);
+      vec3 flatLit = ambient + fireLight;
+
+      vec3 lit = ambient * verticalAO + fireLight * verticalAO;
+      lit += uRimWarm * fresnel * max(dot(N, L), 0.0) * atten * 0.9 * uRimIntensity;
+
+      vec3 H = normalize(L + V);
+      float spec = pow(max(dot(N, H), 0.0), 22.0) * atten * 0.18;
+      lit += uRimWarm * spec;
+
+      vec3 finalColor = mix(flatLit, lit, uShaderStrength);
+      gl_FragColor = vec4(finalColor, tex.a);
+    }
+  `,
+  });
+}
+
+export const shaderState = { enabled: true, rimIntensity: 0.85 };
+export const baseSkinMat = createCharacterShaderMaterial(false);
+export const overlaySkinMat = createCharacterShaderMaterial(true);
+
+export const playerRoot = new THREE.Group();
+export const playerScale = 1 / 16; // TRUE Minecraft scale: 32px tall = EXACTLY 2.0 blocks!
+playerRoot.scale.setScalar(playerScale);
+playerRoot.position.set(1.32, 0.0, 0.55);
+scene.add(playerRoot);
+
+export let parts = {};
+export function buildPlayerModel(modelType) {
+  while (playerRoot.children.length > 0) {
+    const child = playerRoot.children.pop();
+    if (child.traverse) {
+      child.traverse((obj) => {
+        if (obj.geometry) obj.geometry.dispose();
+      });
+    }
+  }
+
+  const isSlim = modelType === "slim";
+  const armW = isSlim ? 3 : 4;
+  const armOffsetX = 4 + armW / 2;
+
+  const headPivot = new THREE.Group();
+  headPivot.rotation.order = "YXZ";
+  headPivot.position.set(0, 24, 0);
+  const headInner = makeSkinPart(8, 8, 8, 0, 0, baseSkinMat, 0);
+  headInner.position.set(0, 4, 0);
+  const headOuter = makeSkinPart(8, 8, 8, 32, 0, overlaySkinMat, 0.5);
+  headOuter.position.set(0, 4, 0);
+  headPivot.add(headInner, headOuter);
+  playerRoot.add(headPivot);
+
+  const bodyGroup = new THREE.Group();
+  bodyGroup.position.set(0, 18, 0);
+  const bodyInner = makeSkinPart(8, 12, 4, 16, 16, baseSkinMat, 0);
+  const bodyOuter = makeSkinPart(
+    8,
+    12,
+    4,
+    16,
+    32,
+    overlaySkinMat,
+    0.25,
+  );
+  bodyGroup.add(bodyInner, bodyOuter);
+  playerRoot.add(bodyGroup);
+
+  const rightArmPivot = new THREE.Group();
+  rightArmPivot.position.set(-armOffsetX, 22, 0);
+  const rightArmInner = makeSkinPart(
+    armW,
+    12,
+    4,
+    40,
+    16,
+    baseSkinMat,
+    0,
+  );
+  rightArmInner.position.set(0, -4, 0);
+  const rightArmOuter = makeSkinPart(
+    armW,
+    12,
+    4,
+    40,
+    32,
+    overlaySkinMat,
+    0.25,
+  );
+  rightArmOuter.position.set(0, -4, 0);
+  rightArmPivot.add(rightArmInner, rightArmOuter);
+  playerRoot.add(rightArmPivot);
+
+  const leftArmPivot = new THREE.Group();
+  leftArmPivot.position.set(armOffsetX, 22, 0);
+  const leftArmInner = makeSkinPart(
+    armW,
+    12,
+    4,
+    32,
+    48,
+    baseSkinMat,
+    0,
+  );
+  leftArmInner.position.set(0, -4, 0);
+  const leftArmOuter = makeSkinPart(
+    armW,
+    12,
+    4,
+    48,
+    48,
+    overlaySkinMat,
+    0.25,
+  );
+  leftArmOuter.position.set(0, -4, 0);
+  leftArmPivot.add(leftArmInner, leftArmOuter);
+  playerRoot.add(leftArmPivot);
+
+  const rightLegPivot = new THREE.Group();
+  rightLegPivot.position.set(-2, 12, 0);
+  const rightLegInner = makeSkinPart(4, 12, 4, 0, 16, baseSkinMat, 0);
+  rightLegInner.position.set(0, -6, 0);
+  const rightLegOuter = makeSkinPart(
+    4,
+    12,
+    4,
+    0,
+    32,
+    overlaySkinMat,
+    0.25,
+  );
+  rightLegOuter.position.set(0, -6, 0);
+  rightLegPivot.add(rightLegInner, rightLegOuter);
+  playerRoot.add(rightLegPivot);
+
+  const leftLegPivot = new THREE.Group();
+  leftLegPivot.position.set(2, 12, 0);
+  const leftLegInner = makeSkinPart(4, 12, 4, 16, 48, baseSkinMat, 0);
+  leftLegInner.position.set(0, -6, 0);
+  const leftLegOuter = makeSkinPart(
+    4,
+    12,
+    4,
+    0,
+    48,
+    overlaySkinMat,
+    0.25,
+  );
+  leftLegOuter.position.set(0, -6, 0);
+  leftLegPivot.add(leftLegInner, leftLegOuter);
+  playerRoot.add(leftLegPivot);
+
+  parts = {
+    headPivot,
+    headOuter,
+    bodyGroup,
+    bodyOuter,
+    rightArmPivot,
+    rightArmOuter,
+    leftArmPivot,
+    leftArmOuter,
+    rightLegPivot,
+    rightLegOuter,
+    leftLegPivot,
+    leftLegOuter,
+  };
+  applyLayerVisibility();
+}
+
+export function applyLayerVisibility() {
+  if (!parts.headOuter) return;
+  parts.headOuter.visible = playerState.layers.hat;
+  parts.bodyOuter.visible = playerState.layers.jacket;
+  parts.rightArmOuter.visible = playerState.layers.sleeves;
+  parts.leftArmOuter.visible = playerState.layers.sleeves;
+  parts.rightLegOuter.visible = playerState.layers.pants;
+  parts.leftLegOuter.visible = playerState.layers.pants;
+}
+
+export function applySkinCanvas(newCanvas) {
+  playerState.currentCanvas = normalizeSkinCanvas(newCanvas);
+  skinTexture.image = playerState.currentCanvas;
+  skinTexture.needsUpdate = true;
+}
+
+buildPlayerModel(playerState.modelType);
+
+const defaultSkinImage = new Image();
+defaultSkinImage.onload = () => applySkinCanvas(defaultSkinImage);
+defaultSkinImage.src = DEFAULT_SKIN_DATA_URL;
+

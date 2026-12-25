@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Marketplace — Wakanda SMP</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/silkscreen@5.0.14/400.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/silkscreen@5.0.14/700.css" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="subpage">
+    <div class="subpage-wrap">
+      <div class="subpage-topbar">
+        <a href="index.html" class="mc-btn" style="text-decoration:none; display:inline-flex; align-items:center; padding:0 16px; height:40px;">← Kembali</a>
+        <div id="cart-badge" style="font-size:12px; color:#fbbf24;">KERANJANG: 0 ITEM</div>
+      </div>
+
+      <section class="subpage-hero" style="border-left-color:#f472b6;">
+        <h1 style="margin:0 0 10px; font-size:clamp(22px, 4vw, 34px);">MARKET<span style="color:#f472b6;">PLACE</span></h1>
+        <p style="margin:0; font-size:13px; color:#cbd5e1; font-family:system-ui, sans-serif; line-height:1.6;">
+          Pilih rank, crate key musiman, atau kosmetik eksklusif untuk mendukung pengembangan Wakanda SMP.
+        </p>
+        <div class="modal-tabs" style="margin-top:14px;">
+          <button class="modal-tab active" data-cat="all">Semua</button>
+          <button class="modal-tab" data-cat="rank">Ranks</button>
+          <button class="modal-tab" data-cat="crate">Crate Keys</button>
+          <button class="modal-tab" data-cat="cosmetic">Kosmetik</button>
+        </div>
+      </section>
+
+      <div class="subpage-grid" id="market-grid"></div>
+    </div>
+
+    <svg id="burn-transition-svg" class="burn-transition-svg" aria-hidden="true" preserveAspectRatio="none">
+      <path fill="#c81e1e"></path>
+      <path fill="#ea580c"></path>
+      <path fill="#f59e0b"></path>
+      <path fill="#fef08a"></path>
+      <path fill="#090d10"></path>
+    </svg>
+
+    <script type="module" src="js/burn-transition.js"></script>
+    <script>
+      const ITEMS = [
+        { cat: "rank", title: "VIP Rank", price: "Rp 35.000", desc: "Prefix [VIP], 4 slot /sethome, dan akses warna chat dasar." },
+        { cat: "rank", title: "MVP+ Rank", price: "Rp 75.000", desc: "Prefix [MVP+], 12 slot /sethome, /nick, dan prioritas antrean." },
+        { cat: "crate", title: "Christmas Key x3", price: "Rp 25.000", desc: "Buka 3 Christmas Crate di dalam tenda perkemahan." },
+        { cat: "crate", title: "Autumn Key x5", price: "Rp 30.000", desc: "Koleksi gear bertema hutan musim gugur & bonus claim block." },
+        { cat: "cosmetic", title: "Campfire Ember Aura", price: "Rp 20.000", desc: "Efek partikel bara halus di sekitar karakter." },
+        { cat: "cosmetic", title: "Snowglobe Trail", price: "Rp 20.000", desc: "Jejak kristal salju tipis saat berlari di dunia survival." },
+      ];
+      let cart = 0;
+      const grid = document.getElementById("market-grid");
+      const badge = document.getElementById("cart-badge");
+      function render(cat = "all") {
+        const list = cat === "all" ? ITEMS : ITEMS.filter((i) => i.cat === cat);
+        grid.innerHTML = list.map((i) => `
+          <article class="subpage-card">
+            <h3>${i.title}</h3>
+            <p>${i.desc}</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:auto;">
+              <span class="price-tag">${i.price}</span>
+              <button class="mc-btn mc-btn-green add-cart" style="height:32px; padding:0 12px; font-size:10px;">Tambah</button>
+            </div>
+          </article>
+        `).join("");
+        grid.querySelectorAll(".add-cart").forEach((b) => {
+          b.addEventListener("click", () => {
+            cart++;
+            badge.textContent = `KERANJANG: ${cart} ITEM`;
+            b.textContent = "Ditambah ✓";
+          });
+        });
+      }
+      document.querySelectorAll(".modal-tab").forEach((t) => {
+        t.addEventListener("click", () => {
+          document.querySelectorAll(".modal-tab").forEach((x) => x.classList.remove("active"));
+          t.classList.add("active");
+          render(t.dataset.cat);
+        });
+      });
+      render("all");
+    </script>
+  </body>
+</html>

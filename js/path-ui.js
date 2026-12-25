@@ -1,0 +1,241 @@
+import { CAMERA_PRESETS } from "./camera-presets.js";
+import { camState } from "./camera-state.js";
+
+// Shared Path UI visibility & scroll activity flags
+export const pathUiFlags = {
+  interactive: false,
+  alpha: 0,
+  lastRawScrollChangeMs: 0,
+  cardScrollIndex: 0, // 0=portrait, 1=ranks, 2=vaults, 3=commands, 4=keys
+  cardScrollAccum: 0,
+};
+
+export const PATH_SEQUENCE = ["portrait", "ranks", "vaults", "commands", "keys"];
+
+export const pathUiEl = document.getElementById("path-ui");
+export const pathBadgeEl = document.getElementById("path-cam-badge"); // optional (removed in v3)
+export const pathHeadingBox = document.getElementById("path-heading-box");
+export const pathHeadingMain = document.getElementById("path-heading-main");
+export const pathSubEl = document.getElementById("path-sub");
+export const pathActionsEl = document.getElementById("path-actions");
+export const pathCards = Array.from(document.querySelectorAll(".path-card"));
+
+// Left-side semi-transparent scroll tracker
+export const scrollTrackerEl = document.getElementById("closeup-scroll-tracker");
+export const scrollTrackerFill = document.getElementById("tracker-fill");
+export const scrollTrackerLabel = document.getElementById("tracker-label");
+export const scrollTrackerDots = Array.from(
+  document.querySelectorAll(".tracker-dot"),
+);
+
+export function updateScrollTracker(sp, activeId) {
+  if (!scrollTrackerEl) return;
+  const visible = sp > 0.58;
+  scrollTrackerEl.classList.toggle("visible", visible);
+  if (scrollTrackerFill) {
+    const idx = Math.max(0, PATH_SEQUENCE.indexOf(activeId || "portrait"));
+    const ratio = visible ? idx / (PATH_SEQUENCE.length - 1) : sp;
+    scrollTrackerFill.style.height = `${Math.round(Math.max(10, ratio * 100))}%`;
+  }
+  if (scrollTrackerLabel) {
+    const labels = {
+      portrait: "00",
+      ranks: "01",
+      vaults: "02",
+      commands: "03",
+      keys: "04",
+    };
+    scrollTrackerLabel.textContent = labels[activeId] || "00";
+  }
+  scrollTrackerDots.forEach((dot) => {
+    dot.classList.toggle("active", dot.dataset.target === (activeId || "portrait"));
+  });
+}
+
+scrollTrackerDots.forEach((dot) => {
+  dot.addEventListener("click", () => {
+    const target = dot.dataset.target;
+    if (!target || !pathUiFlags.interactive) return;
+    if (target === "portrait") {
+      camState.lockedId = null;
+      camState.hoveredId = null;
+      pathUiFlags.cardScrollIndex = 0;
+    } else {
+      camState.lockedId = target;
+      camState.hoveredId = null;
+      pathUiFlags.cardScrollIndex = Math.max(0, PATH_SEQUENCE.indexOf(target));
+    }
+    syncPathUI(target);
+  });
+});
+
+// Smooth wheel-scroll handler inside the close-up section so scrolling steps
+// through the 4 hover cards while keeping the 3D close-up section intact!
+let lastWheelStepMs = 0;
+window.addEventListener(
+  "wheel",
+  (e) => {
+    const modalEl = document.getElementById("modal-backdrop");
+    const drawerEl = document.getElementById("dressing-drawer");
+    if (modalEl && modalEl.classList.contains("open")) return;
+    if (drawerEl && drawerEl.classList.contains("open")) return;
+    if (window.__wakandaInactive) return;
+
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const sp = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+    const inCloseUp = sp >= 0.88 && pathUiFlags.interactive;
+    if (!inCloseUp) return;
+
+    const dir = e.deltaY > 0 ? 1 : e.deltaY < 0 ? -1 : 0;
+    if (dir === 0) return;
+
+    // Allow scrolling UP out of close-up only when already at index 0 (portrait)
+    if (dir < 0 && pathUiFlags.cardScrollIndex <= 0 && !camState.lockedId) {
+      return;
+    }
+
+    // Otherwise smoothly step across the 4 hover cards inside the close-up section
+    e.preventDefault();
+    const now = performance.now();
+    pathUiFlags.lastRawScrollChangeMs = now;
+    if (now - lastWheelStepMs < 240) return;
+    pathUiFlags.cardScrollAccum += e.deltaY;
+    if (Math.abs(pathUiFlags.cardScrollAccum) < 42) return;
+
+    pathUiFlags.cardScrollAccum = 0;
+    lastWheelStepMs = now;
+
+    const currentIdx = Math.max(
+      0,
+      PATH_SEQUENCE.indexOf(camState.lockedId || camState.hoveredId || "portrait"),
+    );
+    const nextIdx = Math.max(0, Math.min(PATH_SEQUENCE.length - 1, currentIdx + dir));
+    pathUiFlags.cardScrollIndex = nextIdx;
+    const nextId = PATH_SEQUENCE[nextIdx];
+    camState.hoveredId = null;
+    camState.lockedId = nextId === "portrait" ? null : nextId;
+    syncPathUI(nextId);
+  },
+  { passive: false },
+);
+
+// Safe Matrix Scramble controller: cancels previous timers whenever target text changes
+const MATRIX_GLYPHS = "アイウエオカキクケコサシスセソ0123456789ABCDEF";
+const scrambleState = new WeakMap();
+
+export function cancelScramble(el) {
+  if (!el) return;
+  const prev = scrambleState.get(el);
+  if (prev) {
+    clearInterval(prev.timer);
+    scrambleState.delete(el);
+  }
+}
+
+export function scrambleText(el, txt, duration = 500) {
+  if (!el || !txt) return;
+  const prev = scrambleState.get(el);
+  const now = performance.now();
+  const isLine = el.classList.contains("glitch-line");
+
+  const apply = (out) => {
+    if (isLine) {
+      if (el.firstChild && el.firstChild.nodeType === 3) {
+        el.firstChild.textContent = out;
+      } else {
+        el.textContent = out;
+      }
+      el.dataset.text = out;
+    } else {
+      el.textContent = out;
+    }
+  };
+
+  if (prev && prev.txt === txt) {
+    prev.endAt = Math.max(prev.endAt, now + duration);
+    return;
+  }
+  if (prev) cancelScramble(el);
+
+  const start = now;
+  const endAt = now + duration;
+  const chars = Array.from(txt);
+  const st = { endAt, txt };
+  scrambleState.set(el, st);
+
+  st.timer = setInterval(() => {
+    const modalEl = document.getElementById("modal-backdrop");
+    if (modalEl && modalEl.classList.contains("open")) return;
+    const tNow = performance.now();
+    const p = 1 - Math.max(0, st.endAt - tNow) / Math.max(1, st.endAt - start);
+    const done = Math.floor(chars.length * Math.min(1, p));
+    let out = chars.slice(0, done).join("");
+    for (let i = done; i < chars.length; i++) {
+      out +=
+        chars[i] === " " || chars[i].codePointAt(0) > 0xffff
+          ? chars[i]
+          : MATRIX_GLYPHS[(Math.random() * MATRIX_GLYPHS.length) | 0];
+    }
+    apply(out);
+    if (tNow >= st.endAt) {
+      cancelScramble(el);
+      apply(txt);
+    }
+  }, 40);
+}
+
+export function scrambleHeadingLines(preset, duration = 420) {
+  const lines = pathHeadingMain.querySelectorAll(".glitch-line");
+  if (lines.length < 2) return;
+  scrambleText(lines[0], preset.titleMain, duration);
+  scrambleText(lines[1], preset.titleAccent, duration);
+}
+
+export function scramblePresetTexts(preset, duration = 520) {
+  scrambleHeadingLines(preset, duration);
+  if (pathBadgeEl && preset.badge) scrambleText(pathBadgeEl, preset.badge, duration * 0.8);
+  scrambleText(pathSubEl, preset.sub, duration * 1.15);
+}
+
+// Single source of truth for bottom-left Path UI card & right category highlights
+export function syncPathUI(activeId) {
+  const shouldShowActions = activeId !== "portrait";
+  if (
+    camState.lastUiId === activeId &&
+    pathActionsEl.classList.contains("visible") === shouldShowActions
+  ) {
+    return;
+  }
+  camState.lastUiId = activeId;
+  const preset = CAMERA_PRESETS[activeId] || CAMERA_PRESETS.portrait;
+  pathUiFlags.cardScrollIndex = Math.max(0, PATH_SEQUENCE.indexOf(activeId || "portrait"));
+
+  cancelScramble(pathBadgeEl);
+  cancelScramble(pathSubEl);
+  pathHeadingMain.querySelectorAll(".glitch-line").forEach(cancelScramble);
+
+  if (pathBadgeEl) {
+    pathBadgeEl.textContent = preset.badge || "";
+    pathBadgeEl.style.display = preset.badge ? "" : "none";
+  }
+  pathHeadingBox.style.borderLeftColor = preset.accent;
+
+  pathHeadingMain.setAttribute(
+    "aria-label",
+    `${preset.titleMain} ${preset.titleAccent}`,
+  );
+  pathHeadingMain.innerHTML = `<span class="glitch-line" aria-hidden="true" data-text="${preset.titleMain}">${preset.titleMain}</span><span class="path-heading-accent glitch-line" aria-hidden="true" data-text="${preset.titleAccent}" style="color:${preset.accent}">${preset.titleAccent}</span>`;
+  pathSubEl.textContent = preset.sub;
+  pathSubEl.setAttribute("aria-label", preset.sub);
+  pathActionsEl.classList.toggle("visible", shouldShowActions);
+
+  pathCards.forEach((card) => {
+    const isMatch = card.dataset.path === activeId;
+    card.classList.toggle("active-cam", isMatch);
+    card.setAttribute("aria-selected", String(isMatch));
+  });
+
+  if (pathUiFlags.alpha > 0.05) {
+    scramblePresetTexts(preset, 460);
+  }
+}
