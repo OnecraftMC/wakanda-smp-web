@@ -1,9 +1,9 @@
 import THREE from "./three.js";
 import { scene, renderer } from "./core.js";
-import { BLOCK_SIZE, blockMaterials, tShortGrassAutumn } from "./textures.js";
+import { BLOCK_SIZE, blockMaterials, tShortGrassWinter } from "./textures.js";
 
 // ============================================================
-// Autumn Forest Camp Voxel World (Night Sky Preserved)
+// Winter Forest Camp Voxel World (Night Sky Preserved)
 // ============================================================
 export const worldGroup = new THREE.Group();
 export const farWorldGroup = new THREE.Group();
@@ -20,7 +20,7 @@ export function setBlock(x, y, z, type) {
   voxelMap.set(`${ix},${iy},${iz}`, { x: ix, y: iy, z: iz, type });
 }
 
-// 1. Autumn ground grid (top surface sits at y = 0.0 because cube center is y = -0.5)
+// 1. Winter ground grid (top surface sits at y = 0.0 because cube center is y = -0.5)
 for (let x = -18; x <= 18; x++) {
   for (let z = -22; z <= 6; z++) {
     let topY = -1;
@@ -36,9 +36,34 @@ for (let x = -18; x <= 18; x++) {
     for (let y = -1; y < topY; y++) {
       setBlock(x, y, z, "dirt");
     }
-    setBlock(x, topY, z, topY >= 0 && z <= -12 && (x + z) % 3 === 0 ? "podzol" : "autumn_grass");
+    let groundType = "snow_grass";
+    if (topY >= 0 && z <= -11) {
+      const m = Math.abs(x * 3 + z * 5) % 7;
+      if (m === 0) groundType = "packed_ice";
+      else if (m === 1) groundType = "powder_snow";
+      else groundType = "snow_block";
+    } else if (distCenter > 6.5 && (Math.abs(x * 7 + z * 11) % 9 === 0)) {
+      groundType = "snow_block";
+    }
+    setBlock(x, topY, z, groundType);
   }
 }
+
+// Frozen pond / ice patch accents beside the camp path and rear slope
+export const iceSpots = [
+  [-6, -1, -2],
+  [-7, -1, -2],
+  [-6, -1, -3],
+  [5, -1, -2],
+  [6, -1, -2],
+  [6, -1, -3],
+  [4, -1, -10],
+  [5, -1, -10],
+  [-7, -1, -10],
+];
+iceSpots.forEach(([x, y, z], idx) => {
+  setBlock(x, y, z, idx % 3 === 0 ? "blue_ice" : "packed_ice");
+});
 
 // Central dirt_path leading straight from campfire area into the white wool tent
 for (let z = -8; z <= -1; z++) {
@@ -65,7 +90,7 @@ export const dirtCoords = [
 ];
 dirtCoords.forEach(([x, z]) => setBlock(x, -1, z, "coarse_dirt_pack"));
 
-// Mossy cobblestone accents on hillside
+// Snow brick & mossy cobblestone accents on hillside
 export const mossySpots = [
   [-5, 0, -10],
   [-6, 0, -10],
@@ -74,7 +99,9 @@ export const mossySpots = [
   [-9, 0, -7],
   [7, 0, -8],
 ];
-mossySpots.forEach(([x, y, z]) => setBlock(x, y, z, "mossy_cobble"));
+mossySpots.forEach(([x, y, z], idx) =>
+  setBlock(x, y, z, idx % 2 === 0 ? "snow_bricks" : "packed_ice"),
+);
 
 // Oak Planks camp platform where the player & vault chest stand (top surface at y=0.0)
 for (let x = 0; x <= 2; x++) {
@@ -83,24 +110,25 @@ for (let x = 0; x <= 2; x++) {
   }
 }
 
-// 2. Autumn Poplar / Dark Oak Tree generator (mixed orange, yellow, red leaves!)
-const LEAF_TYPES = [
-  "orange_poplar_leaves",
-  "yellow_poplar_leaves",
-  "red_poplar_leaves",
-];
+// 2. Winter Pine / Frosted Tree generator (spruce logs + frosted/spruce leaves + snow caps)
+const LEAF_TYPES = ["winter_spruce_leaves", "frosted_leaves"];
 
-function pickAutumnLeaf(x, y, z, seed = 0) {
+function pickWinterLeaf(x, y, z, seed = 0) {
   const h = Math.abs(Math.sin(x * 12.9898 + y * 78.233 + z * 37.719 + seed));
   const v = h % 1;
-  if (v < 0.56) return LEAF_TYPES[0]; // dominant orange
-  if (v < 0.84) return LEAF_TYPES[1]; // warm yellow accents
-  return LEAF_TYPES[2]; // subtle red autumn clusters
+  return v < 0.62 ? LEAF_TYPES[0] : LEAF_TYPES[1];
+}
+
+function addSnowCapIfOpen(x, y, z) {
+  const key = `${Math.round(x)},${Math.round(y)},${Math.round(z)}`;
+  if (!voxelMap.has(key)) {
+    setBlock(x, y, z, "snow_block");
+  }
 }
 
 export function placeOakTree(bx, gz, trunkH = 5) {
   for (let y = 0; y < trunkH; y++) {
-    setBlock(bx, y, gz, "dark_oak_log");
+    setBlock(bx, y, gz, "spruce_log");
   }
   const top = trunkH;
   for (let dy = -2; dy <= 1; dy++) {
@@ -116,7 +144,13 @@ export function placeOakTree(bx, gz, trunkH = 5) {
         )
           continue;
         if (dx === 0 && dz === 0 && dy < 0) continue;
-        setBlock(bx + dx, top + dy, gz + dz, pickAutumnLeaf(bx + dx, top + dy, gz + dz, bx));
+        const lx = bx + dx,
+          ly = top + dy,
+          lz = gz + dz;
+        setBlock(lx, ly, lz, pickWinterLeaf(lx, ly, lz, bx));
+        if (dy === 1 || (dy === -1 && Math.abs(dx) === 2 && Math.abs(dz) <= 1)) {
+          addSnowCapIfOpen(lx, ly + 1, lz);
+        }
       }
     }
   }
@@ -124,7 +158,7 @@ export function placeOakTree(bx, gz, trunkH = 5) {
 
 export function placeSpruceTree(bx, gz, trunkH = 7) {
   for (let y = 0; y < trunkH; y++) {
-    setBlock(bx, y, gz, "dark_oak_log");
+    setBlock(bx, y, gz, "spruce_log");
   }
   const layers = [
     { dy: -4, r: 2 },
@@ -141,17 +175,24 @@ export function placeSpruceTree(bx, gz, trunkH = 7) {
       for (let dz = -r; dz <= r; dz++) {
         if (r > 0 && Math.abs(dx) === r && Math.abs(dz) === r && dy > -3) continue;
         if (dx === 0 && dz === 0 && ly < trunkH) continue;
-        setBlock(bx + dx, ly, gz + dz, pickAutumnLeaf(bx + dx, ly, gz + dz, gz));
+        const lx = bx + dx,
+          lz = gz + dz;
+        setBlock(lx, ly, lz, pickWinterLeaf(lx, ly, lz, gz));
+        if (dy === 1) {
+          addSnowCapIfOpen(lx, ly + 1, lz);
+        } else if (dy === -2 && r === 2 && (Math.abs(dx) === 2 || Math.abs(dz) === 2)) {
+          addSnowCapIfOpen(lx, ly + 1, lz);
+        }
       }
     }
   });
-  setBlock(bx + 1, trunkH, gz, pickAutumnLeaf(bx + 1, trunkH, gz, 1));
-  setBlock(bx - 1, trunkH, gz, pickAutumnLeaf(bx - 1, trunkH, gz, 2));
-  setBlock(bx, trunkH, gz + 1, pickAutumnLeaf(bx, trunkH, gz + 1, 3));
-  setBlock(bx, trunkH, gz - 1, pickAutumnLeaf(bx, trunkH, gz - 1, 4));
+  setBlock(bx + 1, trunkH, gz, pickWinterLeaf(bx + 1, trunkH, gz, 1));
+  setBlock(bx - 1, trunkH, gz, pickWinterLeaf(bx - 1, trunkH, gz, 2));
+  setBlock(bx, trunkH, gz + 1, pickWinterLeaf(bx, trunkH, gz + 1, 3));
+  setBlock(bx, trunkH, gz - 1, pickWinterLeaf(bx, trunkH, gz - 1, 4));
 }
 
-// Autumn forest framing the white tent & camp (central night sky + moon stays clear!)
+// Winter forest framing the white tent & camp (central night sky + moon stays clear!)
 placeSpruceTree(-6, -4, 6);
 placeOakTree(-6, -8, 5);
 placeSpruceTree(-9, -7, 7);
@@ -169,9 +210,9 @@ placeOakTree(12, -16, 5);
 placeSpruceTree(-13, -15, 7);
 
 // 3. Preserved Camp Props (TRUE 1x1x1 scale!)
-// Sitting logs to the left of campfire
-setBlock(-4, 0, -1, "oak_log");
-setBlock(-4, 0, -2, "oak_log");
+// Sitting logs to the left of campfire (spruce for winter theme)
+setBlock(-4, 0, -1, "spruce_log");
+setBlock(-4, 0, -2, "spruce_log");
 
 // Authentic Minecraft Crafting Table block beside the campfire/tent (Camera target: In-Game Commands)
 setBlock(-3, 0, -3, "crafting_table");
@@ -211,9 +252,10 @@ function buildInstanced(type, list, targetGroup) {
   inst.receiveShadow = renderer.shadowMap.enabled;
   inst.castShadow =
     renderer.shadowMap.enabled &&
-    type !== "autumn_grass" &&
+    type !== "snow_grass" &&
+    type !== "snow_block" &&
+    type !== "powder_snow" &&
     type !== "dirt_path" &&
-    type !== "podzol" &&
     type !== "coarse_dirt_pack" &&
     type !== "dirt";
   list.forEach((b, idx) => {
@@ -240,8 +282,7 @@ Object.entries(groupedByType).forEach(([type, list]) => {
   buildInstanced(type, farList, farWorldGroup);
 });
 
-// 5. Autumn short_grass clusters around camp perimeter & rear hills (InstancedMesh crossed planes)
-// Deliberately NO green grass in front of campfire!
+// 5. Frosted winter short_grass clusters around camp perimeter & rear hills (InstancedMesh crossed planes)
 const grassSpots = [];
 for (let x = -11; x <= 10; x++) {
   for (let z = -14; z <= 2; z++) {
@@ -257,11 +298,11 @@ for (let x = -11; x <= 10; x++) {
 
 if (grassSpots.length > 0) {
   const grassMat = new THREE.MeshStandardMaterial({
-    map: tShortGrassAutumn,
+    map: tShortGrassWinter,
     transparent: true,
     alphaTest: 0.45,
     side: THREE.DoubleSide,
-    roughness: 0.95,
+    roughness: 0.92,
   });
   const grassPlaneGeo = new THREE.PlaneGeometry(0.85, 0.7);
   const instA = new THREE.InstancedMesh(grassPlaneGeo, grassMat, grassSpots.length);

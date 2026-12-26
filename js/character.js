@@ -181,12 +181,15 @@ export function createCharacterShaderMaterial(isOverlay) {
       float verticalAO = mix(0.78, 1.05, vHeightNorm);
       float fresnel = pow(clamp(1.0 - max(dot(N, V), 0.0), 0.0, 1.0), 3.0);
 
-      vec3 ambient = tex.rgb * vec3(0.05, 0.065, 0.11);
-      vec3 fireLight = tex.rgb * uRimWarm * (fireDiff * atten * 3.6);
+      // Balanced night-winter lighting so dark skins stay clearly visible
+      float moonDiff = max(dot(N, normalize(uSunDir)), 0.0) * 0.55 + 0.45;
+      vec3 ambient = tex.rgb * vec3(0.32, 0.38, 0.48) * moonDiff;
+      vec3 fireLight = tex.rgb * uRimWarm * (fireDiff * atten * 3.2);
       vec3 flatLit = ambient + fireLight;
 
       vec3 lit = ambient * verticalAO + fireLight * verticalAO;
-      lit += uRimWarm * fresnel * max(dot(N, L), 0.0) * atten * 0.9 * uRimIntensity;
+      lit += uRimWarm * fresnel * max(dot(N, L), 0.0) * atten * 0.85 * uRimIntensity;
+      lit += uRimCool * fresnel * 0.28 * uRimIntensity;
 
       vec3 H = normalize(L + V);
       float spec = pow(max(dot(N, H), 0.0), 22.0) * atten * 0.18;
@@ -231,7 +234,39 @@ export function buildPlayerModel(modelType) {
   headInner.position.set(0, 4, 0);
   const headOuter = makeSkinPart(8, 8, 8, 32, 0, overlaySkinMat, 0.5);
   headOuter.position.set(0, 4, 0);
-  headPivot.add(headInner, headOuter);
+  // 3D Voxel Santa Claus Hat mounted on headPivot (in Minecraft pixel units)
+  const santaHatGroup = new THREE.Group();
+  const santaWhiteMat = new THREE.MeshStandardMaterial({
+    color: 0xf4f7fb,
+    roughness: 0.92,
+    emissive: 0x161b26,
+    emissiveIntensity: 0.35,
+  });
+  const santaRedMat = new THREE.MeshStandardMaterial({
+    color: 0xd62828,
+    roughness: 0.78,
+    emissive: 0x2a0808,
+    emissiveIntensity: 0.35,
+  });
+  const addHatBox = (w, h, d, x, y, z, mat, rx = 0, rz = 0) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    m.position.set(x, y, z);
+    m.rotation.set(rx, 0, rz);
+    m.castShadow = true;
+    m.receiveShadow = true;
+    santaHatGroup.add(m);
+  };
+  // Fluffy white brim
+  addHatBox(9.4, 1.9, 9.4, 0, 8.2, 0, santaWhiteMat);
+  // Red stepped conical cap curving slightly right/back
+  addHatBox(8.2, 2.1, 8.2, 0, 10.0, 0, santaRedMat);
+  addHatBox(6.6, 1.9, 6.6, 0.55, 11.75, -0.55, santaRedMat, -0.08, -0.1);
+  addHatBox(5.0, 1.7, 5.0, 1.45, 13.1, -1.35, santaRedMat, -0.16, -0.2);
+  addHatBox(3.5, 1.5, 3.5, 2.65, 13.9, -2.35, santaRedMat, -0.24, -0.35);
+  addHatBox(2.4, 1.9, 2.4, 4.1, 13.15, -3.1, santaRedMat, -0.3, -0.55);
+  // Fluffy white pom-pom tip
+  addHatBox(2.5, 2.5, 2.5, 4.9, 11.95, -3.45, santaWhiteMat);
+  headPivot.add(headInner, headOuter, santaHatGroup);
   playerRoot.add(headPivot);
 
   const bodyGroup = new THREE.Group();
@@ -336,6 +371,7 @@ export function buildPlayerModel(modelType) {
   parts = {
     headPivot,
     headOuter,
+    santaHatGroup,
     bodyGroup,
     bodyOuter,
     rightArmPivot,
@@ -366,9 +402,14 @@ export function applySkinCanvas(newCanvas) {
   skinTexture.needsUpdate = true;
 }
 
-buildPlayerModel(playerState.modelType);
+export function loadDefaultSkin() {
+  const img = new Image();
+  img.onload = () => {
+    applySkinCanvas(img);
+  };
+  img.src = DEFAULT_SKIN_DATA_URL;
+}
 
-const defaultSkinImage = new Image();
-defaultSkinImage.onload = () => applySkinCanvas(defaultSkinImage);
-defaultSkinImage.src = DEFAULT_SKIN_DATA_URL;
+buildPlayerModel(playerState.modelType);
+loadDefaultSkin();
 

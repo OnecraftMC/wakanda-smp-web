@@ -52,11 +52,11 @@ snowGeo.setAttribute(
   new THREE.BufferAttribute(snowPositions, 3),
 );
 export const snowMat = new THREE.PointsMaterial({
-  color: 0xd9ff70,
-  size: 0.12,
+  color: 0xeaf6ff,
+  size: 0.11,
   transparent: true,
-  opacity: 0.88,
-  blending: THREE.AdditiveBlending,
+  opacity: 0.82,
+  blending: THREE.NormalBlending,
   depthWrite: false,
 });
 export const snowPoints = new THREE.Points(snowGeo, snowMat);

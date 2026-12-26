@@ -9,7 +9,7 @@ import { playerState } from "./character.js";
 import { parts } from "./character.js";
 import { sunHaloUniforms, cloudGroup, campfireLight, lanternLight, tentLight, vaultLight } from "./sky.js";
 import { campfireFireTex } from "./textures.js";
-import { flames, smokePuffs, smokeGeo, embers, keyIconGroup } from "./props.js";
+import { flames, smokePuffs, smokeGeo, embers, keyIconGroup, christmasBulbs } from "./props.js";
 import { vaultLidPivot, vaultCoreMat } from "./vault.js";
 import { pedestalGroup, contactShadow, snowGeo, snowMat, snowCount, fireflySeeds, snowPoints } from "./pedestal.js";
 import { dressingDrawer, menuColumn, nametagEl, modalBackdrop, liteModeState } from "./ui.js";
@@ -175,6 +175,15 @@ export function animate() {
   keyIconGroup.position.y = 0.72 + Math.sin(t * 2.4) * 0.05;
   keyIconGroup.rotation.y = t * 1.4;
 
+  // Subtle Christmas fairy lights & ornament twinkle
+  if (!liteModeState.enabled) {
+    for (let i = 0; i < christmasBulbs.length; i++) {
+      const b = christmasBulbs[i];
+      const pulse = 0.68 + 0.32 * Math.sin(t * 3.1 + b.userData.phase);
+      b.material.color.setHex(b.userData.baseColor).multiplyScalar(pulse);
+    }
+  }
+
   // Animate Player Vault chest lid opening smoothly when focused on Vaults
   const targetLidAngle = activeCamId === "vaults" ? -0.98 : 0.0;
   vaultLidAngle +=
@@ -195,14 +204,13 @@ export function animate() {
     const posArr = snowGeo.attributes.position.array;
     for (let i = 0; i < snowCount; i++) {
       const sd = fireflySeeds[i];
-      posArr[i * 3] = sd.bx + Math.sin(t * sd.speed + sd.phase) * 0.45;
-      posArr[i * 3 + 1] =
-        sd.by + Math.cos(t * sd.speed * 0.8 + sd.phase) * 0.3;
-      posArr[i * 3 + 2] =
-        sd.bz + Math.sin(t * sd.speed * 0.6 + sd.phase * 1.3) * 0.35;
+      posArr[i * 3] = sd.bx + Math.sin(t * sd.speed * 0.55 + sd.phase) * 0.55;
+      posArr[i * 3 + 1] -= (0.42 + sd.speed * 0.38) * dt;
+      if (posArr[i * 3 + 1] < 0.05) posArr[i * 3 + 1] = 4.8 + (i % 5) * 0.18;
+      posArr[i * 3 + 2] = sd.bz + Math.cos(t * sd.speed * 0.45 + sd.phase * 1.2) * 0.35;
     }
     snowGeo.attributes.position.needsUpdate = true;
-    snowMat.opacity = 0.62 + 0.32 * Math.sin(t * 2.4);
+    snowMat.opacity = 0.78;
   }
 
   // Smoothly fade Hero Menu, Wakanda SMP title, Scroll Cue & Path UI during scroll

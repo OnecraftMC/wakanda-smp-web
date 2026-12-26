@@ -20,7 +20,7 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputEncoding = THREE.sRGBEncoding;
 
 export const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0x4b4768, 0.0085);
+scene.fog = new THREE.FogExp2(0x0b172d, 0.011);
 
 export const camera = new THREE.PerspectiveCamera(
   46,
@@ -49,7 +49,7 @@ export const NIGHT_THEME = {
   sunDisc: 0x1a2438,
 };
 
-export const hemiLight = new THREE.HemisphereLight(0xffc696, 0x2f4166, 0.92);
+export const hemiLight = new THREE.HemisphereLight(0xc2dcff, 0x1d2d4a, 0.88);
 scene.add(hemiLight);
 
 export const sunLight = new THREE.DirectionalLight(0xffb36b, 1.15);
@@ -69,7 +69,7 @@ keyLight.shadow.camera.top = 10;
 keyLight.shadow.camera.bottom = -10;
 scene.add(keyLight);
 
-export const rimLight = new THREE.DirectionalLight(0x6ea8ff, 0.65);
+export const rimLight = new THREE.DirectionalLight(0x90c8ff, 0.85);
 rimLight.position.set(12, 6, -12);
 scene.add(rimLight);
 

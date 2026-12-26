@@ -156,6 +156,24 @@ export const MC_TEX = {
     "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABpklEQVR42mWTvcriQBSGn0kxSgiCWIuMNgYC6wVsZ2e9NyH2exH24k2kTmeXC9jAwmejQaxFkBA0hbOFe2Yn2dOE5My85/05Ufyt9WRmAZbDN+dXn9VIk90afn59KbxKF8aeX32mvSfnVx/lNw73AIDNOCLJC+WD/vhV/vcOfAB+f/9ms1vDtPd0DYBtHFuZtBppAHbXiv3l5M44AGkCrQPpwth5NOBYPZhHA3bXChNqBxisJzOb5IWSxnL4doAAImseDUjyQplQM+09OVaPD4P1ZGZNqJ1ZcjnJCyWGlXXTYuUzVts4tgCrkW7p830BWt5IaibU/zzwNUptxpEzrsvyWD043IMPwHoys3I4uzWUdYMJNWXdAGBC7UBXI+0MTfJCBSJhd61I8kJJzvIUSWX9Ac5ujWOaLox1JvpGpQtju7q7US+Hb+bRACV6uiZ1DZMLArIZR2S3hkAmpQtjRY5soTAxoeZwD1z2+8tJJXmhVqNOCrI4+8tJ+THKLki1Vnkbx9bfc5lY1o2LUX4s+e57prZxbLtxTXtP57Q/Tbw4v/pIMn8AFn4mO/pSHI4AAAAASUVORK5CYII=",
   short_grass_autumn:
     "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABeElEQVR42s1RPW7CMBT+nCiUAaQgVUipgCGMnbuyZGTIwAHIFXoAJg6QK9ADZGBg7MLKVqljO4SIVrSSK9WV3ESOO0QvSiBirpdnf/b7fp6Bf7fWs5Fu2u/m40b8Ikm1ifanzUZT403HqhGGnqMPIkPTXaPtU7VLjgwA8KOYEfD0IUFqpE6qhO/mY3338MLOIgDAYntkALCaDrQfxazXNsu716/szH2NYDnpawDgMkevbWA56WsuFZ4/f7Gbj7XIVM0JABiU7yAyDLstAMDt9RX8KGYA4NoWgk3Cqvb9KGYkVjogVSJbTvqa4oSeo7nMsdgeWVV9PRtpgx4Em4QRyGWOKjGAkpzLHOvZSC+2R8ZlDraaDnSwSVjoObrXNrH/TjHstmq1Y5lwbQtc5uBSgQbLpSoirKYDTQCtjmWWlYa3/05RfXf/+MaMYJMwLhVEpuDaFkRaqIhMlbYLrIji2lZJEnqONkhdpHntf0/PXKoSe/8pBikyhT8eLu0Opp37SgAAAABJRU5ErkJggg==",
+  snow_top:
+    "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAyUlEQVR42oVSuw7EIAxzUCXY+v+f2amwxDecIpk0vWNCJI4fwW53DjPomSQAYJhhknirA0DLxQACwOWOJc0Bjvoww5HBk3yA4lzuOFvbSI5fwGgOcFawDVBwT7YC3M0eebRJbqFUTb3IKTBH+InEs9ccWlZs5PcWjZXc7Dt6tgxUgbIvcrOgds/WvgN0A11Y423Jx8p9Lcur/IadyEZJjCTfvquy6X3kAdV6stSs8BHiP7CGrJto+riKMKtcdNV2u/ONpZKsYAD4AAFju8qiIOBKAAAAAElFTkSuQmCC",
+  snow_grass_side:
+    "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACFElEQVR42nWSv28SYRjHP+8VgURDoQvUSKBUB4empJiYNGlCdJClo4O6MDm76tRF/wJddHJyNbFD3YgMLo1CB9ME77jkDMcF5X4ErdfInUN93xRa3+V93u/z/b7PT+FNpzFzJyUEaSFmsN/xCe007kcRGsCiprGoaaSEIPWPIAXzQj+K8KNIfSJkBlKYFkKJ5k94Dq7ZQYAdBIRxfC5hvjQ7CACQOq03GADw4fAQOwjwowjT9wnjmLQQhHGs3qbvKy5AbzBgoTSydi7WbrK/+5y12m0mYQjAJAz5aBgkk0kAPvf7vHhwh+mXLj2nQ3r5Osm3rxB7Tx/Fr/feUypcJXnjCvcePuPNyycc73+jXl1l186wVByx+SeFbv/AcjyK+ay6xeO7mzFAvVoBQLfHAFiOB0Axn6Xd7bO1vnIGB9Ck0eoY6PZYEQDMoYvleGfEAO1uH8vxSMhU2t3+jBOgXMidEcpMWx2DYj57skiSXK9WqFcrlAs5mo0axXwWc+gq3By66PYY3R6T2djGcjwW7t9a25ERpnGMOzli49plWh2DxUtpfhZqJCYD3MkRmhAc6DalQo7R1wPMoXvSRHPosrW+ojoLsLq8RKtj/HepZCkaoMQAxvdjLMdDt8fqM1mGOXSVWJaiyZlK0oXpL9X9drdPvVqh2ajR6hhqGqczS0ij2ajNRM1sbFP+9E7thZyG9MugfwF51TEU+5icwAAAAABJRU5ErkJggg==",
+  powder_snow:
+    "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA6klEQVR42nVTuw7EMAgzDUOljv3/T8zWSB1A3HBH5PRolqokDn4QucziaA28hjsA4GgNwx1v+wAgEREo1nDHHYFT9a/OF28VsJvNrt1s7nE9v5MBd0wQd8/aLrJImicYvIssrLoZTtXSj224Y7gv4OehXWSRwkYq68nO2ZFNw6P7HQG4rx4crZVan9SZzUwho0nz8r+inuxO1a+EJfPfJVljukdruCNwk9Eb06tyPlWnnPQmwSM9eBvXZLCLTIZ8drCJz3gYzP78zcHbI+JYK4bdDN0Mwq+RHedprMApRy6zqKJ8e8o8JwDwAeOj6l1pjOmdAAAAAElFTkSuQmCC",
+  packed_ice:
+    "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABOUlEQVR42nWS0WrCQBBFz8oSkyUhCBKQ+C74jf2dfkz7AQWRvohSkEIJ1SQWYftQZju76jxlZ3NmZ+4d8/R88gBFbqnKDIDaGQC63gPwffphGK80cxfuALa7MzaF163h8AX74wWAqsxuCu+PF4bxCoC9B29351C0diYU06CE1dVfNv8/LJtpBBW5jUA5h6zMq88yu4wiob8nIpJcNHNHkdsIbuYugmtngh5WYAl91qCEFhLApqLo+WWMR/YO4/VvBBGkKjOWzZSu93S95/jZh65qZ2hnRHsBMBG75BW9PPJKVWasFoT90F1PpF3dYirgujW8vnu2u3NkaZFbbNf7aLYUrp3h7eBJxZbO7SNYrITsJq/3wN6zT2+duFCV2U0XoYB4msLaPhFX59oZWA2na5oKq+HVAjYf8Auxss4x+ji0QAAAAABJRU5ErkJggg==",
+  blue_ice:
+    "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABMElEQVR42nVTMW7DMAw8SYYhDzKydFHQpX1DX9U39UX9Q5fCXroY9mDBha0OyimU4nIxQvJ4R56i3j9+o2o1AMBaBUYIEXE7AABdb+AdcL0oDFPEuKQ6AGgAuZFJfhnrvJ+C8wAZstj1BlT3+V0OJalmg0xaq/DypODdfS2pjn1ZgWp1AX57TqBxKdXJ36rVsFahsVbl6arV8A4YpojrRQGIGRS3AwGJqOtNqUCyM3gw78q9X6+myOmavZb79RMh7zQuyU72NixI9np3OhJCxDrvGCaTV2zITqB36dJyoCRZt6SK70FLS0KIp+z1Q3uwMW4H1nnH2aNiM+tUy2HFCrSKAHk8+p52MXl4818TPX8AV/do6iTtGZEaaocY3gEjzP3PVICX0j75Pry7gW8u/AEQPsChWDVpmgAAAABJRU5ErkJggg==",
+  snow_bricks:
+    "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABM0lEQVR42pWSwW7DIBBEH8axgizFKDn22P//mH5Ac6uSQ4nsSpYtA6IHF4RJ06hczO7szJqdFSGEMHrPHAIfX1+8HA4AnOqa0XtaKRm9xywL5+uFY6d57TpaKQGogTXwHq0UeyESGMmtlNA09AUZoIqXnJSfPK+VusMr/nlG7+8FyuRfxPisJJAP6pFYHDKAcW5TV8fALAv9NAEw73bshWAOIX1HaxPOD26co34fBrRSnK+X1LGfJm5Dz7HTAGilUi7HAcSntSG3Lv5u7KiV4tQ0m/fneJ2TY1EL7IVYF6pp7nC856TUOsTS19L/R1gcYvXM62cNqtK2R7b+VgdQzSFsilopMc4lWyNeis4h0E8T1WgtuYhxLk34NvREPC5QWiRrVxvfjAlA8hXg2OlNXOby+zeH3/vTZ0q8dwAAAABJRU5ErkJggg==",
+  frosted_leaves:
+    "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAByElEQVR42m2SIWsjURSFv/fYfzAwMQlkYAbCqIaKQivqClHbNbui60ojYiPKqDSqjAh1I7LEbURjNq0pjCxUVLVqCMzABFKTQH7DW1Hu8BJ65X3n3HfuuUcBdPsDc3B0AoAXhJR5Ru/nmZI3gGWxIH24VzbeC0L02fdfBuD99QUvCAG+JJ9fXGKXYLUAHLfGc/pYAbr9gXHcGgDnF5cVwe7/+/sHfXh8CkDD82l4Pp12XUVxUoHs3wBscqWg6bd2QA3PB+D2uqfGo6ECKPOMKE6M/e64tc8BYuCqLHh6+zBeELLdrInixERxYjrtuhJfhCyD9XazZr/KPGNZLHbUPL19GFlnVRaVQi3N5/QRGTafTnZc35dulx6PhqrTrqvtZs2yWFDmWeWJEGSwfCT9bn9gNEAyS82P31dIHvYv4Lg17m76lHnGdrPGC0KSWWoAdDJLzVdnslMJcHh8ynw6qVR6QciyWKCFLNLFHBkihonspt9iPp1Q5hnpw/2niWWe8f76wng0VLJvp11X9r5CtocAaImv3NVxa5XrdrDEC8E2/RZRnJhvtkwxxpZt+2CvdnB0wqos0LfXPWWHyT6f+OMFYZX9/Vz8By6e5xx8YofEAAAAAElFTkSuQmCC",
+  winter_spruce_leaves:
+    "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABdElEQVR42n1Ty2rCUBA9k0UFyQ8UJC1SKgqSklDsItALBf2P7ALiRvwKcSOB7PIfBkpT6kbaCqXQx0ZK6Sdk4ybT1YRLTFxd5s65nHNmzoUKfAYAFfh84d2w1KPZhIfTcdEDAKnlbjSbMHWUx2fuFZJFSCrwOY1iEmCyCMlybG4PXOw2r/jdvtFwOmYyDPw8b3F+7cCQx5ZjMwBYjs3JIiRhag9cNEwT7YELFfi827xgn2X4TtcEAKRLapgm9lmGNIpJbAiTnNIfTsecLEI6Cvx7/0Cr30PDNLGaLyvtGACwmi9JJH2na+I8RxrF1Or3kEYxcZ4f2JEZQXyLFRmg5disAp+lN5pNuKM81k9Ura+8pvJ98bAM1tnr2HSlBb4sVQ+LzlZWWuDqpFbNpSqR1FEe6+tbzZekAp9lhSfN5tFEHkitY6tSajk2F/kXcBXbsaAZ5c9TFZjP+0fUBY0sx2bx9PXwhO7dLXS20+5lEWn9D4jKfwosRshEcnGMAAAAAElFTkSuQmCC",
+  short_grass_winter:
+    "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABc0lEQVR42s2RMWvCQBiG38sqGBCHIiUIWuqSDv0HN/UHhM4uds3i4tIpi4uLa1ycgz/AKXMXhzq0xQpirZRyHHyRzNdBvpBocO4td/fefe/zfnfAvxvTeGnK1vMVleoXTfJFvD4ttsoKr66dgmEQRuZnt0XZWWnsU9qlRBYAdKUrWHhbvIBpTGcq6/MVmYcbW5y1AADDfk8AwHgWm650hV2rZ2fbz/ez9AWDwWhiAIC0gl2rYzCaGNIKH68LzFdk0oQKSQDA4v5+dls0mi0AwO3dPbrSFQDgtDvwPSny8bvSFQzLEjCVzQajieF2gjAypBWG/Z7I06fx0lh8wfekYJG0Qt4YQGZOWmEaL82w3xOkFcR4FhvfkyIII2PX6thv1mg0W4W5UrXhtDsgrQpJSatjC+NZbPI0AKhU7Wzmx9tv1oVUz0+PwvI9KUgrpAnBaXeQHhLwnkms8aOySRBGxmJ6ekgK/3u6J60y7ff763gnIfwB3B4Et9oCTZ4AAAAASUVORK5CYII=",
   campfire_smoke:
     "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAADACAYAAAANzeNOAAAERUlEQVR42u1Z/0/bRhx95zimDtCE/ofVtFajosAIUFiaEEiB0GQZRKXapmr/YXyHE7txHHk/oDNn5865pINpq58U2Y7vvff53JePLw6Q4/FRO9iJlibqkMkirq2r32baG4tE9ebVy0hLwKEMDmXxuXjUSkHl9umPv/RSEMmcJCMvnG+OHAutxsbRz4lJ1Lz4lWgLpMnzhBJr4e1PP2ROX5m4sh6olm/aJCFw8/kLyaoFMtGZCG4+f4nz3KiU4VAWH9P3pZ345tXLiK/9dLhpcl4P/t+rEQCav1TjYWx86JCFBERyYjFJhIiMOJmEKBZN6IgYafLAYSgWTUwm4Qx5MglnoottBk5ypckikAnHEVzf/kkAYH1tFQOHzTTk1+5whO3NHyPlcnaHo8RRdB84DC82ytmjwNV5Q96hYoo8WmkE/ObAYWh86BB3OFKSMyeSGI2KnOOx0awdRM3awXJ7ZRWx0br6tr2yLCpD110FYxmy2C4hMAkCAABlTEnmbaQCI9+PybyhSKCMoWhZCQNlJxYtC5MgiAmTIMCqbYMyhl7/d/Vy5je5C2UMlXIZI9/HyPfnz4PdrdeZHSm6K7G79TriQuJ5jqd+vPPnZcF8eMTVmpdES6DVeDczbNMwBBcThQwdMgAUTBPTMMQ3FRQegWhi6LiLaSgjqG5vziUXTBOU3qlTEB3S55xcqTxPiBjJvYF3v4TpXaLTROfMCDrXtyTtMg3DGZJyHszrh871Lalub0ad61uijEB2LhrIvpeCRzMvqhyPWVAumsczvX/UONffHwSph2gQBFJRouOcFYmxKHnpFPh3lLoJIyPtzomWZYFSNyHkeWNUKuug1J39xUKpi1JpBZ43hmVZMdHzxvC8McR20hTavT7xvDHavT6h1E2QSqWVBKnd6xPlKBzubkk7st3rk8PdrUgkZ04kmVCanOM/scG4On0fD+VB/YxoCXCSP77fldorNrJEiMpRhbSIoUvmEaXbmbqdZa/YGLCMt3n8Jnfi1wPG4I99KTkhcNm9If7Yj51elMsPol8D2M8sXHZv5m/z3u29TeRoP7Pgf32oSjIRqETSxxw5liooH1v1eALt106JtsDHVj3y/Pt9c8kuIUvEULmW7BJKdglcCACO93f0/h4QSWIEG+Xn8zcYDruLSZ7vwWF3UuHMiiSSOHEchPpDw3M93t+J+Gfpcc5rQo5/v6B0z0/i2bd3fKJfULrnJ9FwNMTa6prwJs/FWbs7/+EqugKAKDQcDdX/cIhOw9EwvuZkylyEYaSXwvvDvZmWpkmkf9IYMjLP1TTv25+1u0TmniPH91BQ6kfVqFJeBwBMw6lyh2LMI1PmomAWFn8BQZmLaThFpbwOytzEfkk7BfH69KKj/8ObFxRZYcmR43sCXwN8QalWolZBySommfWAwx15mRFkon5UjZYm58iR4x8ELyjpJ/VSIk9PzvGE+Bu+vLUV7PD7AQAAAABJRU5ErkJggg==",
   campfire_fire:
@@ -242,6 +260,15 @@ export const tOrangePoplarLeaves = loadMcTex(MC_TEX.orange_poplar_leaves);
 export const tYellowPoplarLeaves = loadMcTex(MC_TEX.yellow_poplar_leaves);
 export const tRedPoplarLeaves = loadMcTex(MC_TEX.red_poplar_leaves);
 export const tShortGrassAutumn = loadMcTex(MC_TEX.short_grass_autumn);
+export const tSnowTop = loadMcTex(MC_TEX.snow_top);
+export const tSnowGrassSide = loadMcTex(MC_TEX.snow_grass_side);
+export const tPowderSnow = loadMcTex(MC_TEX.powder_snow);
+export const tPackedIce = loadMcTex(MC_TEX.packed_ice);
+export const tBlueIce = loadMcTex(MC_TEX.blue_ice);
+export const tSnowBricks = loadMcTex(MC_TEX.snow_bricks);
+export const tFrostedLeaves = loadMcTex(MC_TEX.frosted_leaves);
+export const tWinterSpruceLeaves = loadMcTex(MC_TEX.winter_spruce_leaves);
+export const tShortGrassWinter = loadMcTex(MC_TEX.short_grass_winter);
 
 
 // Authentic per-face 1:1 materials (NO stretched UV repeats!)
@@ -291,6 +318,33 @@ const matPlanks = new THREE.MeshStandardMaterial({
 });
 
 export const blockMaterials = {
+  snow_grass: [
+    new THREE.MeshStandardMaterial({ map: tSnowGrassSide, roughness: 0.92 }),
+    new THREE.MeshStandardMaterial({ map: tSnowGrassSide, roughness: 0.92 }),
+    new THREE.MeshStandardMaterial({ map: tSnowTop, roughness: 0.9 }),
+    new THREE.MeshStandardMaterial({ map: tDirt, roughness: 0.96 }),
+    new THREE.MeshStandardMaterial({ map: tSnowGrassSide, roughness: 0.92 }),
+    new THREE.MeshStandardMaterial({ map: tSnowGrassSide, roughness: 0.92 }),
+  ],
+  snow_block: new THREE.MeshStandardMaterial({ map: tSnowTop, roughness: 0.9 }),
+  powder_snow: new THREE.MeshStandardMaterial({ map: tPowderSnow, roughness: 0.94 }),
+  packed_ice: new THREE.MeshStandardMaterial({ map: tPackedIce, roughness: 0.28, metalness: 0.08 }),
+  blue_ice: new THREE.MeshStandardMaterial({ map: tBlueIce, roughness: 0.22, metalness: 0.1 }),
+  snow_bricks: new THREE.MeshStandardMaterial({ map: tSnowBricks, roughness: 0.9 }),
+  winter_spruce_leaves: new THREE.MeshStandardMaterial({
+    map: tWinterSpruceLeaves,
+    transparent: true,
+    alphaTest: 0.5,
+    side: THREE.DoubleSide,
+    roughness: 0.9,
+  }),
+  frosted_leaves: new THREE.MeshStandardMaterial({
+    map: tFrostedLeaves,
+    transparent: true,
+    alphaTest: 0.5,
+    side: THREE.DoubleSide,
+    roughness: 0.88,
+  }),
   autumn_grass: [
     new THREE.MeshStandardMaterial({ map: tAutumnGrassSide, roughness: 0.94 }),
     new THREE.MeshStandardMaterial({ map: tAutumnGrassSide, roughness: 0.94 }),

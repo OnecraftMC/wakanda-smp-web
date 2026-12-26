@@ -330,8 +330,8 @@ document.getElementById("btn-settings").addEventListener("click", () => {
   </div>
   <div class="list-item">
     <div>
-      <div class="list-item-title">Kunang-Kunang Hutan</div>
-      <div class="list-item-sub">Partikel cahaya malam di sekitar perkemahan</div>
+      <div class="list-item-title">Salju Turun</div>
+      <div class="list-item-sub">Efek hujan salju ringan di sekitar perkemahan</div>
     </div>
     <button id="toggle-snow" class="toggle-btn ${playerState.showSnow ? "active" : ""}" style="min-width:72px;">${playerState.showSnow ? "ON" : "OFF"}</button>
   </div>
