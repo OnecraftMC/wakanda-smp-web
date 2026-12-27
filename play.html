@@ -3,48 +3,150 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Play — Wakanda SMP</title>
+    <meta name="description" content="Cara masuk ke server Wakanda SMP untuk Java Edition dan Bedrock Edition. Salin IP play.wakandasmp.net dan mulai survival bersama." />
+    <title>Main Sekarang — Wakanda SMP</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='6' fill='%2358a93f'/%3E%3Crect y='6' width='16' height='10' fill='%238a5b38'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/typeface-minecraft@1.0.0/index.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/silkscreen@5.0.14/400.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/silkscreen@5.0.14/700.css" />
     <link rel="stylesheet" href="style.css" />
   </head>
-  <body class="subpage">
+  <body class="subpage theme-play">
     <div class="subpage-wrap">
-      <div class="subpage-topbar">
-        <a href="index.html" class="mc-btn" style="text-decoration:none; display:inline-flex; align-items:center; padding:0 16px; height:40px;">← Kembali</a>
-        <div style="font-size:12px; color:#4ee6c8;">STATUS: ONLINE • 20.0 TPS</div>
-      </div>
-
-      <section class="subpage-hero">
-        <h1 style="margin:0 0 10px; font-size:clamp(22px, 4vw, 34px);">PLAY <span style="color:#4ee6c8;">WAKANDA SMP</span></h1>
-        <p style="margin:0; font-size:13px; color:#cbd5e1; font-family:system-ui, sans-serif; line-height:1.6;">
-          Salin alamat server di bawah ini untuk langsung bergabung dari Java Edition maupun Bedrock Edition.
-        </p>
-        <div class="ip-box">
-          <div class="ip-pill" id="server-ip">play.wakandasmp.net</div>
-          <button id="copy-ip" class="mc-btn mc-btn-green" style="height:40px; padding:0 18px;">Salin IP</button>
-          <span id="copy-status" style="font-size:11px; color:#94a3b8; font-family:system-ui, sans-serif;">Port Bedrock: 19132</span>
+      <header class="subpage-topbar">
+        <a href="index.html" class="mc-btn subpage-btn" aria-label="Kembali ke beranda">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+          Kembali
+        </a>
+        <div class="subpage-topbar-right">
+          <span class="status-chip"><span class="status-dot-live" aria-hidden="true"></span>SERVER ONLINE &bull; 20.0 TPS</span>
+          <a href="marketplace.html" class="mc-btn mc-btn-market subpage-btn" style="text-decoration:none;">Marketplace</a>
         </div>
-      </section>
+      </header>
 
-      <div class="subpage-grid">
-        <article class="subpage-card">
-          <h3>Survival Autumn</h3>
-          <p>Pengalaman survival klasik dengan ekonomi pemain, land claim anti-grief, player vaults, dan event musiman.</p>
-          <span class="price-tag">Versi 1.20.4 – Terbaru</span>
-        </article>
-        <article class="subpage-card">
-          <h3>Resource World</h3>
-          <p>Dunia tambang khusus yang di-reset berkala setiap bulan agar seluruh pemain mudah mencari mineral langka.</p>
-          <span class="price-tag">Reset: Awal Bulan</span>
-        </article>
-        <article class="subpage-card">
-          <h3>Cross-Play</h3>
-          <p>Mendukung Java Edition &amp; Bedrock Edition secara bersamaan tanpa kehilangan progres vault atau inventory.</p>
-          <span class="price-tag">Java + Bedrock</span>
-        </article>
-      </div>
+      <main>
+        <section class="subpage-hero">
+          <div class="hero-copy">
+            <h1>PLAY<span>WAKANDA SMP</span></h1>
+            <p class="hero-lead">
+              Salin alamat server di bawah ini untuk langsung bergabung dari Java Edition maupun Bedrock Edition.
+              Progres survival, land claim, dan player vault tersimpan di akun yang sama.
+            </p>
+            <div class="hero-meta-row">
+              <span class="meta-tag accent">Java 1.20.4+</span>
+              <span class="meta-tag">Bedrock Terbaru</span>
+              <span class="meta-tag">Cross-Play Aktif</span>
+            </div>
+            <div class="ip-box">
+              <div class="ip-pill" title="Alamat server utama">
+                <svg class="ip-lock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><rect x="5" y="11" width="14" height="10"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                <span id="server-ip">play.wakandasmp.net</span>
+              </div>
+              <button type="button" id="copy-ip" class="mc-btn mc-btn-green hero-cta" data-copy="#server-ip" data-copy-status="#copy-status">Salin IP Server</button>
+              <span id="copy-status" class="copy-status" aria-live="polite">Port Bedrock: 19132 (port default otomatis terisi)</span>
+            </div>
+          </div>
+          <div class="hero-stage" id="play-stage" aria-hidden="true">
+            <canvas id="hero-compass" data-scale="5"></canvas>
+            <span class="stage-plate">OVERWORLD // AUTUMN</span>
+          </div>
+        </section>
+
+        <section aria-labelledby="editions-title">
+          <div class="section-head">
+            <h2 id="editions-title">ALAMAT SESUAI EDISI</h2>
+            <span class="section-note">Pilih edisi Minecraft yang kamu gunakan</span>
+          </div>
+          <div class="editions-row">
+            <article class="edition-card is-primary">
+              <h3>JAVA EDITION (PC / MAC / LINUX)</h3>
+              <div class="edition-address">
+                <code id="java-ip">play.wakandasmp.net</code>
+                <button type="button" class="mc-btn mc-btn-green mini-copy-btn" data-copy="#java-ip" data-copy-status="#copy-status">Salin</button>
+              </div>
+              <span class="edition-note">Versi 1.20.4 hingga versi terbaru. Masuk melalui Multiplayer &rarr; Add Server.</span>
+            </article>
+            <article class="edition-card">
+              <h3>BEDROCK EDITION</h3>
+              <div class="edition-address">
+                <code id="bedrock-ip">play.wakandasmp.net</code>
+                <button type="button" class="mc-btn mc-btn-green mini-copy-btn" data-copy="#bedrock-ip" data-copy-status="#copy-status">Salin</button>
+              </div>
+              <span class="edition-note">HP, tablet, konsol, dan Windows 10/11. Pastikan masuk akun Microsoft.</span>
+            </article>
+            <article class="edition-card">
+              <h3>PORT BEDROCK</h3>
+              <div class="edition-address">
+                <code id="bedrock-port">19132</code>
+                <button type="button" class="mc-btn mc-btn-green mini-copy-btn" data-copy="#bedrock-port" data-copy-status="#copy-status">Salin</button>
+              </div>
+              <span class="edition-note">Masukkan 19132 pada kolom Port jika tidak terisi otomatis.</span>
+            </article>
+          </div>
+        </section>
+
+        <section aria-labelledby="guide-title">
+          <div class="section-head">
+            <h2 id="guide-title">PANDUAN MASUK &amp; DUNIA SERVER</h2>
+            <span class="section-note">Kurang dari 1 menit untuk mulai bermain</span>
+          </div>
+          <div class="guide-layout">
+            <div class="subpage-card">
+              <ol class="step-list">
+                <li>
+                  <span class="step-num" aria-hidden="true">1</span>
+                  <div>
+                    <strong>Buka menu Multiplayer</strong>
+                    <p>Dari layar utama Minecraft, pilih <em>Multiplayer</em> lalu tekan <em>Add Server</em> (Java) atau tab <em>Servers &rarr; Add Server</em> (Bedrock).</p>
+                  </div>
+                </li>
+                <li>
+                  <span class="step-num" aria-hidden="true">2</span>
+                  <div>
+                    <strong>Tempel alamat server</strong>
+                    <p>Isi nama server bebas (misalnya &ldquo;Wakanda SMP&rdquo;), lalu tempel <code>play.wakandasmp.net</code> ke kolom Server Address.</p>
+                  </div>
+                </li>
+                <li>
+                  <span class="step-num" aria-hidden="true">3</span>
+                  <div>
+                    <strong>Bergabung &amp; klaim tanah</strong>
+                    <p>Tekan Join Server, ambil perlengkapan awal di spawn, lalu gunakan land claim agar base-mu aman dari grief.</p>
+                  </div>
+                </li>
+              </ol>
+            </div>
+            <div class="subpage-card">
+              <div class="world-list">
+                <div class="world-row">
+                  <span class="mc-slot-frame" style="width:48px;height:48px;"><canvas data-block="grass" data-scale="1"></canvas></span>
+                  <div class="world-row-text">
+                    <strong>Survival Autumn</strong>
+                    <span>Ekonomi pemain, land claim anti-grief, player vaults, dan event musiman.</span>
+                  </div>
+                </div>
+                <div class="world-row">
+                  <span class="mc-slot-frame" style="width:48px;height:48px;"><canvas data-block="ore" data-scale="1"></canvas></span>
+                  <div class="world-row-text">
+                    <strong>Resource World</strong>
+                    <span>Dunia tambang yang di-reset berkala tiap awal bulan untuk mineral langka.</span>
+                  </div>
+                </div>
+                <div class="world-row">
+                  <span class="mc-slot-frame" style="width:48px;height:48px;"><canvas data-block="chest" data-scale="1"></canvas></span>
+                  <div class="world-row-text">
+                    <strong>Vault Sinkron Cross-Play</strong>
+                    <span>Isi vault dan progres tetap tersimpan saat berganti antara Java dan Bedrock.</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
     </div>
+
+    <div id="toast" role="status" aria-live="polite"></div>
 
     <svg id="burn-transition-svg" class="burn-transition-svg" aria-hidden="true" preserveAspectRatio="none">
       <path fill="#c81e1e"></path>
@@ -55,18 +157,14 @@
     </svg>
 
     <script type="module" src="js/burn-transition.js"></script>
-    <script>
-      document.getElementById("copy-ip").addEventListener("click", async () => {
-        const ip = document.getElementById("server-ip").textContent.trim();
-        const st = document.getElementById("copy-status");
-        try {
-          await navigator.clipboard.writeText(ip);
-          st.textContent = "IP berhasil disalin!";
-          st.style.color = "#4ee6c8";
-        } catch {
-          st.textContent = "Salin manual: " + ip;
-        }
-      });
+    <script type="module">
+      import { renderBlock, mountHeroStage } from "./js/subpage-art.js";
+      import { initCopyButtons, spawnStageParticles } from "./js/subpage-ui.js";
+
+      mountHeroStage(document.getElementById("hero-compass"), "compass");
+      spawnStageParticles(document.getElementById("play-stage"));
+      document.querySelectorAll("[data-block]").forEach((c) => renderBlock(c, c.dataset.block));
+      initCopyButtons();
     </script>
   </body>
 </html>

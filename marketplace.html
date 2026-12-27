@@ -3,33 +3,102 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Marketplace resmi Wakanda SMP — beli rank VIP/MVP+, crate key musiman, dan kosmetik eksklusif untuk mendukung server." />
     <title>Marketplace — Wakanda SMP</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23f472b6'/%3E%3Crect x='3' y='3' width='10' height='10' fill='%23fbbf24'/%3E%3Crect x='6' y='6' width='4' height='4' fill='%2392400e'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/typeface-minecraft@1.0.0/index.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/silkscreen@5.0.14/400.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/silkscreen@5.0.14/700.css" />
     <link rel="stylesheet" href="style.css" />
   </head>
-  <body class="subpage">
+  <body class="subpage theme-market">
     <div class="subpage-wrap">
-      <div class="subpage-topbar">
-        <a href="index.html" class="mc-btn" style="text-decoration:none; display:inline-flex; align-items:center; padding:0 16px; height:40px;">← Kembali</a>
-        <div id="cart-badge" style="font-size:12px; color:#fbbf24;">KERANJANG: 0 ITEM</div>
-      </div>
-
-      <section class="subpage-hero" style="border-left-color:#f472b6;">
-        <h1 style="margin:0 0 10px; font-size:clamp(22px, 4vw, 34px);">MARKET<span style="color:#f472b6;">PLACE</span></h1>
-        <p style="margin:0; font-size:13px; color:#cbd5e1; font-family:system-ui, sans-serif; line-height:1.6;">
-          Pilih rank, crate key musiman, atau kosmetik eksklusif untuk mendukung pengembangan Wakanda SMP.
-        </p>
-        <div class="modal-tabs" style="margin-top:14px;">
-          <button class="modal-tab active" data-cat="all">Semua</button>
-          <button class="modal-tab" data-cat="rank">Ranks</button>
-          <button class="modal-tab" data-cat="crate">Crate Keys</button>
-          <button class="modal-tab" data-cat="cosmetic">Kosmetik</button>
+      <header class="subpage-topbar">
+        <a href="index.html" class="mc-btn subpage-btn" aria-label="Kembali ke beranda">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+          Kembali
+        </a>
+        <div class="subpage-topbar-right">
+          <button type="button" id="cart-toggle" class="mc-btn cart-btn subpage-btn" aria-controls="cart-panel" aria-expanded="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M3 4h2l2.5 12h11L21 7H6"/><rect x="8" y="19" width="2.5" height="2.5" fill="currentColor" stroke="none"/><rect x="16" y="19" width="2.5" height="2.5" fill="currentColor" stroke="none"/></svg>
+            Keranjang <span class="cart-count-pill" id="cart-badge">0</span>
+          </button>
         </div>
-      </section>
+      </header>
 
-      <div class="subpage-grid" id="market-grid"></div>
+      <main>
+        <section class="subpage-hero">
+          <div class="hero-copy">
+            <h1>MARKET<span>PLACE</span></h1>
+            <p class="hero-lead">
+              Pilih rank, crate key musiman, atau kosmetik eksklusif untuk mendukung pengembangan Wakanda SMP.
+              Seluruh pembelian diproses aman dan item masuk langsung ke akun in-game kamu.
+            </p>
+            <div class="hero-meta-row">
+              <span class="meta-tag accent">Instant Delivery</span>
+              <span class="meta-tag">Java + Bedrock</span>
+              <span class="meta-tag">100% Untuk Server</span>
+            </div>
+            <div class="market-hero-tabs">
+              <div class="modal-tabs market-tabs" id="market-tabs" role="tablist" aria-label="Kategori item">
+                <button type="button" class="modal-tab active" role="tab" aria-selected="true" data-cat="all">Semua</button>
+                <button type="button" class="modal-tab" role="tab" aria-selected="false" data-cat="rank">Ranks</button>
+                <button type="button" class="modal-tab" role="tab" aria-selected="false" data-cat="crate">Crate Keys</button>
+                <button type="button" class="modal-tab" role="tab" aria-selected="false" data-cat="cosmetic">Kosmetik</button>
+              </div>
+            </div>
+          </div>
+          <div class="hero-stage" id="market-stage" aria-hidden="true">
+            <canvas id="hero-chest" data-scale="5"></canvas>
+            <span class="stage-plate">SEASONAL // CHEST</span>
+          </div>
+        </section>
+
+        <div class="market-layout" id="market-layout">
+          <section aria-label="Daftar item">
+            <div class="section-head" style="margin-top:4px;">
+              <h2 id="market-count-label">6 ITEM TERSEDIA</h2>
+              <span class="section-note" id="active-cat-label">Menampilkan semua kategori</span>
+            </div>
+            <div class="market-grid" id="market-grid" aria-live="polite"></div>
+          </section>
+
+          <aside class="cart-panel" id="cart-panel" aria-label="Ringkasan keranjang">
+            <div class="cart-panel-head">
+              <h2>KERANJANG</h2>
+              <button type="button" id="clear-cart" class="mc-btn mini-copy-btn" style="background:#3a2230;color:#fbcfe8;">Kosongkan</button>
+            </div>
+            <div class="cart-lines" id="cart-lines"></div>
+            <div class="cart-totals">
+              <div class="cart-total-row"><span>Jumlah item</span><span id="cart-total-qty" style="font-variant-numeric:tabular-nums;">0</span></div>
+              <div class="cart-total-row grand"><span>Total</span><span id="cart-total-price">Rp 0</span></div>
+            </div>
+            <button type="button" id="checkout-open" class="mc-btn mc-btn-green checkout-btn" disabled>Lanjut Checkout</button>
+            <p class="cart-hint">Item virtual akan dikirim ke akun Minecraft yang kamu isi saat checkout.</p>
+          </aside>
+        </div>
+      </main>
     </div>
+
+    <!-- Checkout Modal -->
+    <div class="subpage-modal-backdrop" id="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-title">
+      <div class="subpage-modal">
+        <h2 id="checkout-title">KONFIRMASI PESANAN</h2>
+        <p class="modal-sub">Periksa item di keranjang dan masukkan username Minecraft tujuan.</p>
+        <div class="checkout-summary" id="checkout-summary"></div>
+        <div class="checkout-field">
+          <label for="mc-username">Username Minecraft</label>
+          <input id="mc-username" name="mc-username" type="text" placeholder="Contoh: FrostWalker" autocomplete="off" maxlength="16" />
+        </div>
+        <div class="checkout-error" id="checkout-error" aria-live="polite"></div>
+        <div class="modal-actions">
+          <button type="button" class="mc-btn subpage-btn" id="checkout-cancel">Batal</button>
+          <button type="button" class="mc-btn mc-btn-green subpage-btn" id="checkout-confirm">Buat Pesanan</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" role="status" aria-live="polite"></div>
 
     <svg id="burn-transition-svg" class="burn-transition-svg" aria-hidden="true" preserveAspectRatio="none">
       <path fill="#c81e1e"></path>
@@ -40,46 +109,249 @@
     </svg>
 
     <script type="module" src="js/burn-transition.js"></script>
-    <script>
+    <script type="module">
+      import { renderSprite, mountHeroStage } from "./js/subpage-art.js";
+      import { playClick, showToast } from "./js/audio.js";
+
       const ITEMS = [
-        { cat: "rank", title: "VIP Rank", price: "Rp 35.000", desc: "Prefix [VIP], 4 slot /sethome, dan akses warna chat dasar." },
-        { cat: "rank", title: "MVP+ Rank", price: "Rp 75.000", desc: "Prefix [MVP+], 12 slot /sethome, /nick, dan prioritas antrean." },
-        { cat: "crate", title: "Christmas Key x3", price: "Rp 25.000", desc: "Buka 3 Christmas Crate di dalam tenda perkemahan." },
-        { cat: "crate", title: "Autumn Key x5", price: "Rp 30.000", desc: "Koleksi gear bertema hutan musim gugur & bonus claim block." },
-        { cat: "cosmetic", title: "Campfire Ember Aura", price: "Rp 20.000", desc: "Efek partikel bara halus di sekitar karakter." },
-        { cat: "cosmetic", title: "Snowglobe Trail", price: "Rp 20.000", desc: "Jejak kristal salju tipis saat berlari di dunia survival." },
+        {
+          id: "vip", cat: "rank", title: "VIP Rank", price: 35000, rarity: "UMUM", sprite: "vip-crown", glow: "251, 191, 36",
+          perks: ["Prefix [VIP] di chat", "4 slot /sethome", "Akses warna chat dasar"],
+        },
+        {
+          id: "mvp", cat: "rank", title: "MVP+ Rank", price: 75000, rarity: "LEGENDARIS", sprite: "mvp-crown", glow: "56, 189, 248", featured: true, oldPrice: 90000,
+          perks: ["Prefix [MVP+] eksklusif", "12 slot /sethome", "/nick & prioritas antrean"],
+        },
+        {
+          id: "key-xmas", cat: "crate", title: "Christmas Key x3", price: 25000, rarity: "MUSIMAN", sprite: "key-christmas", glow: "248, 113, 113",
+          perks: ["Berisi 3x Christmas Key", "Buka crate di tenda perkemahan", "Peluang kostum salju"],
+        },
+        {
+          id: "key-autumn", cat: "crate", title: "Autumn Key x5", price: 30000, rarity: "MUSIMAN", sprite: "key-autumn", glow: "245, 158, 11",
+          perks: ["Berisi 5x Autumn Key", "Gear tema hutan musim gugur", "Bonus claim block"],
+        },
+        {
+          id: "aura", cat: "cosmetic", title: "Campfire Ember Aura", price: 20000, rarity: "EPIK", sprite: "ember", glow: "249, 115, 22",
+          perks: ["Partikel bara halus", "Mengikuti karakter", "Bisa toggle on/off"],
+        },
+        {
+          id: "trail", cat: "cosmetic", title: "Snowglobe Trail", price: 20000, rarity: "EPIK", sprite: "snowglobe", glow: "56, 189, 248",
+          perks: ["Jejak kristal salju", "Aktif saat berlari", "Cross-play Java & Bedrock"],
+        },
       ];
-      let cart = 0;
+
+      const CAT_NAMES = { all: "Menampilkan semua kategori", rank: "Kategori: Ranks", crate: "Kategori: Crate Keys", cosmetic: "Kategori: Kosmetik" };
+      const STORAGE_KEY = "wakanda_market_cart_v1";
+      const rupiah = (n) => "Rp " + n.toLocaleString("id-ID");
+
+      let cart = {};
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        for (const [id, qty] of Object.entries(saved)) {
+          if (ITEMS.some((i) => i.id === id) && Number.isInteger(qty) && qty > 0 && qty <= 99) cart[id] = qty;
+        }
+      } catch (_) { cart = {}; }
+
       const grid = document.getElementById("market-grid");
-      const badge = document.getElementById("cart-badge");
-      function render(cat = "all") {
-        const list = cat === "all" ? ITEMS : ITEMS.filter((i) => i.cat === cat);
-        grid.innerHTML = list.map((i) => `
-          <article class="subpage-card">
-            <h3>${i.title}</h3>
-            <p>${i.desc}</p>
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:auto;">
-              <span class="price-tag">${i.price}</span>
-              <button class="mc-btn mc-btn-green add-cart" style="height:32px; padding:0 12px; font-size:10px;">Tambah</button>
-            </div>
-          </article>
-        `).join("");
-        grid.querySelectorAll(".add-cart").forEach((b) => {
-          b.addEventListener("click", () => {
-            cart++;
-            badge.textContent = `KERANJANG: ${cart} ITEM`;
-            b.textContent = "Ditambah ✓";
+      const layout = document.getElementById("market-layout");
+      const cartLinesEl = document.getElementById("cart-lines");
+      const cartBadge = document.getElementById("cart-badge");
+      const cartToggle = document.getElementById("cart-toggle");
+      const checkoutBtn = document.getElementById("checkout-open");
+      let activeCat = "all";
+      let cartOpen = true;
+      let lastFocus = null;
+
+      function saveCart() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cart)); } catch (_) {}
+      }
+
+      function renderGrid() {
+        const list = activeCat === "all" ? ITEMS : ITEMS.filter((i) => i.cat === activeCat);
+        document.getElementById("market-count-label").textContent = `${list.length} ITEM TERSEDIA`;
+        document.getElementById("active-cat-label").textContent = CAT_NAMES[activeCat];
+
+        if (!list.length) {
+          grid.innerHTML = `<div class="market-empty">Tidak ada item pada kategori ini.</div>`;
+          return;
+        }
+
+        grid.innerHTML = list.map((i) => {
+          const qty = cart[i.id] || 0;
+          return `
+            <article class="market-card${i.featured ? " is-featured" : ""}">
+              <div class="market-preview" style="--tile-glow:${i.glow}">
+                <span class="rarity-pill">${i.rarity}</span>
+                <canvas data-sprite="${i.sprite}" width="32" height="32" aria-hidden="true"></canvas>
+              </div>
+              <h3>${i.title}</h3>
+              <ul class="market-perks">${i.perks.map((p) => `<li>${p}</li>`).join("")}</ul>
+              <div class="market-price-row">
+                <span class="market-price">${rupiah(i.price)}</span>
+                ${i.oldPrice ? `<span class="old-price">${rupiah(i.oldPrice)}</span>` : ""}
+              </div>
+              <button type="button" class="mc-btn ${qty ? "mc-btn-market" : "mc-btn-green"} add-cart-btn" data-add="${i.id}">
+                ${qty ? `Ditambah (${qty})` : "+ Tambah"}
+              </button>
+            </article>`;
+        }).join("");
+
+        grid.querySelectorAll("canvas[data-sprite]").forEach((c) => {
+          c.dataset.scale = "3";
+          renderSprite(c, c.dataset.sprite);
+        });
+
+        grid.querySelectorAll("[data-add]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.dataset.add;
+            cart[id] = (cart[id] || 0) + 1;
+            playClick(620);
+            saveCart();
+            renderCart();
+            renderGrid();
+            const item = ITEMS.find((i) => i.id === id);
+            showToast(`${item.title} masuk keranjang!`);
           });
         });
       }
-      document.querySelectorAll(".modal-tab").forEach((t) => {
+
+      function renderCart() {
+        const entries = Object.entries(cart).filter(([, qty]) => qty > 0);
+        const totalQty = entries.reduce((s, [, q]) => s + q, 0);
+        let totalPrice = 0;
+
+        cartBadge.textContent = String(totalQty);
+        document.getElementById("cart-total-qty").textContent = String(totalQty);
+        checkoutBtn.disabled = totalQty === 0;
+
+        if (!entries.length) {
+          cartLinesEl.innerHTML = `<div class="cart-empty-state">Keranjangmu masih kosong.<br> Tambahkan rank atau crate key untuk mendukung server.</div>`;
+        } else {
+          cartLinesEl.innerHTML = entries.map(([id, qty]) => {
+            const item = ITEMS.find((i) => i.id === id);
+            totalPrice += item.price * qty;
+            return `
+              <div class="cart-line">
+                <div>
+                  <div class="cart-line-name">${item.title}</div>
+                  <div class="cart-line-price">${rupiah(item.price * qty)}</div>
+                </div>
+                <div class="qty-controls">
+                  <button type="button" class="mc-btn qty-btn" data-dec="${id}" aria-label="Kurangi ${item.title}">&minus;</button>
+                  <span class="qty-val">${qty}</span>
+                  <button type="button" class="mc-btn qty-btn" data-inc="${id}" aria-label="Tambah ${item.title}">+</button>
+                </div>
+              </div>`;
+          }).join("");
+        }
+        document.getElementById("cart-total-price").textContent = rupiah(totalPrice);
+
+        cartLinesEl.querySelectorAll("[data-inc]").forEach((b) => b.addEventListener("click", () => {
+          const id = b.dataset.inc;
+          cart[id] = Math.min(99, (cart[id] || 0) + 1);
+          playClick(600); saveCart(); renderCart(); renderGrid();
+        }));
+        cartLinesEl.querySelectorAll("[data-dec]").forEach((b) => b.addEventListener("click", () => {
+          const id = b.dataset.dec;
+          cart[id] = (cart[id] || 0) - 1;
+          if (cart[id] <= 0) delete cart[id];
+          playClick(380); saveCart(); renderCart(); renderGrid();
+        }));
+      }
+
+      // Tabs
+      document.querySelectorAll("#market-tabs .modal-tab").forEach((t) => {
         t.addEventListener("click", () => {
-          document.querySelectorAll(".modal-tab").forEach((x) => x.classList.remove("active"));
+          playClick(480);
+          document.querySelectorAll("#market-tabs .modal-tab").forEach((x) => {
+            x.classList.remove("active");
+            x.setAttribute("aria-selected", "false");
+          });
           t.classList.add("active");
-          render(t.dataset.cat);
+          t.setAttribute("aria-selected", "true");
+          activeCat = t.dataset.cat;
+          renderGrid();
         });
       });
-      render("all");
+
+      // Cart panel toggle (responsive: open via button when collapsed)
+      function syncCartVisibility() {
+        const show = cartOpen;
+        document.getElementById("cart-panel").style.display = show ? "block" : "none";
+        layout.classList.toggle("cart-collapsed", !show);
+        cartToggle.setAttribute("aria-expanded", String(show));
+      }
+      // Default: open on desktop, collapsed on small mobile
+      cartOpen = window.innerWidth > 980;
+      cartToggle.addEventListener("click", () => {
+        cartOpen = !cartOpen;
+        playClick(440);
+        syncCartVisibility();
+      });
+      window.addEventListener("resize", syncCartVisibility);
+      syncCartVisibility();
+
+      document.getElementById("clear-cart").addEventListener("click", () => {
+        if (!Object.keys(cart).length) return;
+        cart = {};
+        playClick(320);
+        saveCart(); renderCart(); renderGrid();
+        showToast("Keranjang dikosongkan");
+      });
+
+      // Checkout modal
+      const modal = document.getElementById("checkout-modal");
+      const usernameInput = document.getElementById("mc-username");
+      const errorEl = document.getElementById("checkout-error");
+
+      function openCheckout() {
+        if (!Object.keys(cart).length) return;
+        playClick(540);
+        lastFocus = document.activeElement;
+        const lines = Object.entries(cart).map(([id, qty]) => {
+          const item = ITEMS.find((i) => i.id === id);
+          return `<div style="display:flex;justify-content:space-between;gap:8px;"><span>${item.title} &times; ${qty}</span><strong>${rupiah(item.price * qty)}</strong></div>`;
+        });
+        const total = Object.entries(cart).reduce((s, [id, qty]) => s + ITEMS.find((i) => i.id === id).price * qty, 0);
+        document.getElementById("checkout-summary").innerHTML = lines.join("") +
+          `<div style="border-top:1px solid rgba(255,255,255,0.15);padding-top:6px;margin-top:4px;display:flex;justify-content:space-between;color:#fbbf24;"><span>Total Pembayaran</span><strong>${rupiah(total)}</strong></div>`;
+        errorEl.textContent = "";
+        modal.classList.add("open");
+        setTimeout(() => usernameInput.focus(), 30);
+      }
+      function closeCheckout() {
+        modal.classList.remove("open");
+        if (lastFocus) lastFocus.focus();
+      }
+
+      usernameInput.addEventListener("input", () => { errorEl.textContent = ""; });
+      checkoutBtn.addEventListener("click", openCheckout);
+      document.getElementById("checkout-cancel").addEventListener("click", () => { playClick(340); closeCheckout(); });
+      modal.addEventListener("click", (e) => { if (e.target === modal) closeCheckout(); });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && modal.classList.contains("open")) closeCheckout();
+      });
+
+      document.getElementById("checkout-confirm").addEventListener("click", () => {
+        const name = usernameInput.value.trim();
+        if (!/^[A-Za-z0-9_.]{3,16}$/.test(name)) {
+          errorEl.textContent = "Username tidak valid. Gunakan 3–16 huruf, angka, atau underscore (tanpa spasi).";
+          usernameInput.focus();
+          return;
+        }
+        // Clear cart and show confirmation
+        cart = {};
+        saveCart(); renderCart(); renderGrid();
+        closeCheckout();
+        usernameInput.value = "";
+        showToast(`Pesanan dibuat untuk ${name}!`);
+        const cartPanel = document.getElementById("cart-lines");
+        cartPanel.insertAdjacentHTML("afterbegin", `<div style="padding:10px;margin-bottom:8px;background:rgba(60,133,39,0.18);border:1px solid #58a93f;font-size:11px;line-height:1.7;color:#d1fae5;">Pesanan untuk <strong>${name}</strong> tercatat!<br><a href="https://discord.gg/wakandasmp" target="_blank" rel="noopener noreferrer" style="color:#fbcfe8;text-decoration:underline;text-underline-offset:3px;">Buka tiket pembayaran di Discord &rarr;</a></div>`);
+      });
+
+      mountHeroStage(document.getElementById("hero-chest"), "chest");
+      renderGrid();
+      renderCart();
     </script>
   </body>
 </html>
