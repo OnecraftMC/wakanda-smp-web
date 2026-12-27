@@ -224,7 +224,20 @@ export function syncPathUI(activeId) {
     "aria-label",
     `${preset.titleMain} ${preset.titleAccent}`,
   );
-  pathHeadingMain.innerHTML = `<span class="glitch-line" aria-hidden="true" data-text="${preset.titleMain}">${preset.titleMain}</span><span class="path-heading-accent glitch-line" aria-hidden="true" data-text="${preset.titleAccent}" style="color:${preset.accent}">${preset.titleAccent}</span>`;
+  pathHeadingMain.textContent = "";
+  const titleMainSpan = document.createElement("span");
+  titleMainSpan.className = "glitch-line";
+  titleMainSpan.setAttribute("aria-hidden", "true");
+  titleMainSpan.dataset.text = preset.titleMain;
+  titleMainSpan.textContent = preset.titleMain;
+  const titleAccentSpan = document.createElement("span");
+  titleAccentSpan.className = "path-heading-accent glitch-line";
+  titleAccentSpan.setAttribute("aria-hidden", "true");
+  titleAccentSpan.dataset.text = preset.titleAccent;
+  titleAccentSpan.style.color = preset.accent;
+  titleAccentSpan.textContent = preset.titleAccent;
+  pathHeadingMain.appendChild(titleMainSpan);
+  pathHeadingMain.appendChild(titleAccentSpan);
   pathSubEl.textContent = preset.sub;
   pathSubEl.setAttribute("aria-label", preset.sub);
   pathActionsEl.classList.toggle("visible", shouldShowActions);

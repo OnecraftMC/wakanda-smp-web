@@ -109,9 +109,14 @@ document.getElementById("input-nametag").addEventListener("input", (e) => {
 });
 
 // Skin PNG Upload & Drag-and-Drop
+const MAX_SKIN_BYTES = 1024 * 1024;
 export function handleSkinFile(file) {
   if (!file || !file.type.includes("png")) {
     showToast("Pilih file skin berformat .PNG!");
+    return;
+  }
+  if (file.size > MAX_SKIN_BYTES) {
+    showToast("Ukuran file skin maksimal 1 MB.");
     return;
   }
   const reader = new FileReader();
@@ -217,26 +222,41 @@ modalBackdrop.addEventListener("click", (e) => {
 export function openPathDetailModal(pathId) {
   const info = PATH_DETAILS[pathId];
   if (!info) return;
-  openModal(
-    info.title,
-    `
-  <p style="margin:0; font-size:12px; color:#d1d5db; line-height:1.55;">${info.desc}</p>
-  <div style="display:flex; flex-direction:column; gap:7px; margin-top:4px;">
-    ${info.items
-      .map(
-        (item) => `
-      <div class="list-item" style="padding:8px 10px;">
-        <span style="font-size:12px; color:#4ee6c8; font-weight:700;">▸ ${item}</span>
-      </div>
-    `,
-      )
-      .join("")}
-  </div>
-  <div style="display:flex; gap:8px; margin-top:6px;">
-    <button class="mc-btn mc-btn-green" style="height:38px; flex:1;" onclick="document.getElementById('close-modal').click()">Mengerti</button>
-  </div>
-`,
-  );
+  playClick(440);
+  modalTitle.textContent = info.title;
+  modalBody.textContent = "";
+
+  const desc = document.createElement("p");
+  desc.style.cssText = "margin:0; font-size:12px; color:#d1d5db; line-height:1.55;";
+  desc.textContent = info.desc;
+  modalBody.appendChild(desc);
+
+  const listWrap = document.createElement("div");
+  listWrap.style.cssText = "display:flex; flex-direction:column; gap:7px; margin-top:4px;";
+  info.items.forEach((item) => {
+    const row = document.createElement("div");
+    row.className = "list-item";
+    row.style.cssText = "padding:8px 10px;";
+    const span = document.createElement("span");
+    span.style.cssText = "font-size:12px; color:#4ee6c8; font-weight:700;";
+    span.textContent = `▸ ${item}`;
+    row.appendChild(span);
+    listWrap.appendChild(row);
+  });
+  modalBody.appendChild(listWrap);
+
+  const actions = document.createElement("div");
+  actions.style.cssText = "display:flex; gap:8px; margin-top:6px;";
+  const okBtn = document.createElement("button");
+  okBtn.className = "mc-btn mc-btn-green";
+  okBtn.style.cssText = "height:38px; flex:1;";
+  okBtn.textContent = "Mengerti";
+  okBtn.addEventListener("click", closeModal);
+  actions.appendChild(okBtn);
+  modalBody.appendChild(actions);
+
+  modalBackdrop.classList.add("open");
+  document.body.classList.add("modal-open");
 }
 
 // Category Card hover & click -> 3D Close-Up Camera Glide!
