@@ -9,6 +9,7 @@ import { farWorldGroup, grassGroup } from "./world.js";
 import { embers } from "./props.js";
 import { camera, renderer, isMobileDevice } from "./core.js";
 import { navigateWithBurn } from "./burn-transition.js";
+import { playRanksFlameTransition, playVaultPortalTransition, openCraftingCommandsModal } from "./closeup-transitions.js";
 
 // ============================================================
 // LITE MODE (Replaces Custom GLSL Shader toggle)
@@ -282,23 +283,49 @@ pathCards.forEach((card) => {
     });
   }
 
+  function activatePathTarget(targetId) {
+    if (targetId === "ranks") {
+      playRanksFlameTransition("ranks.html");
+    } else if (targetId === "vaults") {
+      playVaultPortalTransition("vault.html");
+    } else if (targetId === "commands") {
+      openCraftingCommandsModal();
+    } else if (targetId === "keys") {
+      showToast("Christmas Crate — akan segera hadir!");
+    }
+  }
+
   card.addEventListener("click", () => {
     if (!pathUiFlags.interactive) return;
     playClick(540);
     if (camState.lockedId === pathId) {
-      openPathDetailModal(pathId);
+      activatePathTarget(pathId);
     } else {
       camState.lockedId = pathId;
       camState.hoveredId = null;
-      const info = PATH_DETAILS[pathId];
-      showToast(`${info.title} — klik lagi atau "Lihat Detail" untuk info lengkap.`);
+      const labels = {
+        ranks: "Ranks — klik lagi untuk masuk via api unggun.",
+        vaults: "Player Vaults — klik lagi untuk masuk ke dalam peti.",
+        commands: "In-Game Commands — klik lagi untuk membuka Crafting Table.",
+        keys: "Christmas Crate — segera hadir.",
+      };
+      showToast(labels[pathId] || "Klik lagi untuk membuka.");
     }
   });
 });
 
 document.getElementById("btn-path-detail").addEventListener("click", () => {
   const active = camState.lockedId || camState.hoveredId;
-  if (active && active !== "portrait") openPathDetailModal(active);
+  if (!active || active === "portrait") return;
+  if (active === "ranks") {
+    playRanksFlameTransition("ranks.html");
+  } else if (active === "vaults") {
+    playVaultPortalTransition("vault.html");
+  } else if (active === "commands") {
+    openCraftingCommandsModal();
+  } else if (active === "keys") {
+    showToast("Christmas Crate — akan segera hadir!");
+  }
 });
 
 document.getElementById("btn-path-reset").addEventListener("click", () => {

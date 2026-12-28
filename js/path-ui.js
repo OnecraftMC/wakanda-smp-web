@@ -30,25 +30,29 @@ export const scrollTrackerDots = Array.from(
 
 export function updateScrollTracker(sp, activeId) {
   if (!scrollTrackerEl) return;
-  const visible = sp > 0.58;
+  const visible = !window.__wakandaLoading && sp > 0.58;
   scrollTrackerEl.classList.toggle("visible", visible);
+  const currentId = activeId || "portrait";
+  const idx = Math.max(0, PATH_SEQUENCE.indexOf(currentId));
   if (scrollTrackerFill) {
-    const idx = Math.max(0, PATH_SEQUENCE.indexOf(activeId || "portrait"));
-    const ratio = visible ? idx / (PATH_SEQUENCE.length - 1) : sp;
-    scrollTrackerFill.style.height = `${Math.round(Math.max(10, ratio * 100))}%`;
+    const ratio = idx / (PATH_SEQUENCE.length - 1);
+    const pct = `${Math.round(ratio * 100)}%`;
+    if (window.innerWidth <= 768) {
+      scrollTrackerFill.style.width = pct;
+      scrollTrackerFill.style.height = "100%";
+    } else {
+      scrollTrackerFill.style.height = pct;
+      scrollTrackerFill.style.width = "100%";
+    }
   }
   if (scrollTrackerLabel) {
-    const labels = {
-      portrait: "00",
-      ranks: "01",
-      vaults: "02",
-      commands: "03",
-      keys: "04",
-    };
-    scrollTrackerLabel.textContent = labels[activeId] || "00";
+    scrollTrackerLabel.textContent = `${idx + 1}/${PATH_SEQUENCE.length}`;
   }
-  scrollTrackerDots.forEach((dot) => {
-    dot.classList.toggle("active", dot.dataset.target === (activeId || "portrait"));
+  scrollTrackerDots.forEach((dot, dotIdx) => {
+    const isActive = dot.dataset.target === currentId;
+    dot.classList.toggle("active", isActive);
+    dot.classList.toggle("passed", dotIdx < idx);
+    dot.setAttribute("aria-current", isActive ? "step" : "false");
   });
 }
 
@@ -69,17 +73,21 @@ scrollTrackerDots.forEach((dot) => {
   });
 });
 
-// Smooth wheel-scroll handler inside the close-up section so scrolling steps
-// through the 4 hover cards while keeping the 3D close-up section intact!
+// Scroll-struggle (detent & cooldown) wheel handler inside the close-up section.
+// Prevents sudden frame jumps on trackpads/mice and keeps low-end devices smooth.
+const WHEEL_COOLDOWN_MS = 520;
+const WHEEL_DELTA_THRESHOLD = 95;
 let lastWheelStepMs = 0;
+let struggleTimer = null;
+
 window.addEventListener(
   "wheel",
   (e) => {
+    if (window.__wakandaLoading || window.__wakandaInactive) return;
     const modalEl = document.getElementById("modal-backdrop");
     const drawerEl = document.getElementById("dressing-drawer");
     if (modalEl && modalEl.classList.contains("open")) return;
     if (drawerEl && drawerEl.classList.contains("open")) return;
-    if (window.__wakandaInactive) return;
 
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     const sp = Math.min(1, Math.max(0, window.scrollY / maxScroll));
@@ -91,16 +99,33 @@ window.addEventListener(
 
     // Allow scrolling UP out of close-up only when already at index 0 (portrait)
     if (dir < 0 && pathUiFlags.cardScrollIndex <= 0 && !camState.lockedId) {
+      pathUiFlags.cardScrollAccum = 0;
       return;
     }
 
-    // Otherwise smoothly step across the 4 hover cards inside the close-up section
     e.preventDefault();
     const now = performance.now();
     pathUiFlags.lastRawScrollChangeMs = now;
-    if (now - lastWheelStepMs < 240) return;
+
+    // Reset accumulated scroll if user changes direction
+    if (pathUiFlags.cardScrollAccum !== 0 && Math.sign(pathUiFlags.cardScrollAccum) !== dir) {
+      pathUiFlags.cardScrollAccum = 0;
+    }
+
+    // Cooldown ("scroll struggle"): ignore rapid wheel ticks between camera transitions
+    if (now - lastWheelStepMs < WHEEL_COOLDOWN_MS) {
+      if (scrollTrackerEl) {
+        scrollTrackerEl.classList.add("struggling");
+        clearTimeout(struggleTimer);
+        struggleTimer = setTimeout(() => scrollTrackerEl.classList.remove("struggling"), 220);
+      }
+      return;
+    }
+
     pathUiFlags.cardScrollAccum += e.deltaY;
-    if (Math.abs(pathUiFlags.cardScrollAccum) < 42) return;
+    if (Math.abs(pathUiFlags.cardScrollAccum) < WHEEL_DELTA_THRESHOLD) {
+      return;
+    }
 
     pathUiFlags.cardScrollAccum = 0;
     lastWheelStepMs = now;
@@ -238,8 +263,12 @@ export function syncPathUI(activeId) {
   titleAccentSpan.textContent = preset.titleAccent;
   pathHeadingMain.appendChild(titleMainSpan);
   pathHeadingMain.appendChild(titleAccentSpan);
-  pathSubEl.textContent = preset.sub;
-  pathSubEl.setAttribute("aria-label", preset.sub);
+  const subText =
+    activeId === "portrait" && window.innerWidth <= 768
+      ? "Geser atau ketuk kartu di bawah untuk close-up 3D."
+      : preset.sub;
+  pathSubEl.textContent = subText;
+  pathSubEl.setAttribute("aria-label", subText);
   pathActionsEl.classList.toggle("visible", shouldShowActions);
 
   pathCards.forEach((card) => {

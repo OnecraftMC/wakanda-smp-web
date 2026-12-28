@@ -192,20 +192,22 @@
       <!-- Floating Nametag above 3D Player Head -->
       <div id="nametag">FrostWalker</div>
 
-      <!-- Left Semi-Transparent Scroll Tracker (visible inside close-up section) -->
-      <div id="closeup-scroll-tracker" class="closeup-scroll-tracker" aria-label="Scroll tracking close-up">
-        <div class="tracker-label" id="tracker-label">00</div>
-        <div class="tracker-track">
-          <div id="tracker-fill" class="tracker-fill"></div>
+      <!-- Left Vertical Stepper Scroll Tracker (visible inside close-up section) -->
+      <nav id="closeup-scroll-tracker" class="closeup-scroll-tracker" aria-label="Scroll tracking close-up">
+        <div class="tracker-label" id="tracker-label">1/5</div>
+        <div class="tracker-rail">
+          <div class="tracker-track" aria-hidden="true">
+            <div id="tracker-fill" class="tracker-fill"></div>
+          </div>
+          <div class="tracker-dots">
+            <button type="button" class="tracker-dot active" data-target="portrait" data-name="Karakter" aria-label="Karakter"></button>
+            <button type="button" class="tracker-dot" data-target="ranks" data-name="Ranks" aria-label="Ranks"></button>
+            <button type="button" class="tracker-dot" data-target="vaults" data-name="Vaults" aria-label="Player Vaults"></button>
+            <button type="button" class="tracker-dot" data-target="commands" data-name="Commands" aria-label="Commands"></button>
+            <button type="button" class="tracker-dot" data-target="keys" data-name="Crate" aria-label="Christmas Crate"></button>
+          </div>
         </div>
-        <div class="tracker-dots">
-          <button class="tracker-dot active" data-target="portrait" title="Karakter"></button>
-          <button class="tracker-dot" data-target="ranks" title="Ranks"></button>
-          <button class="tracker-dot" data-target="vaults" title="Player Vaults"></button>
-          <button class="tracker-dot" data-target="commands" title="Commands"></button>
-          <button class="tracker-dot" data-target="keys" title="Christmas Crate"></button>
-        </div>
-      </div>
+      </nav>
 
       <!-- Scroll-reveal Path UI (4 minimalist glassmorphism category cards) -->
       <section id="path-ui" aria-label="Choose Your Path">

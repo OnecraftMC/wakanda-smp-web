@@ -1312,43 +1312,70 @@
   opacity: 1;
 }
 
-/* Left semi-transparent scroll tracker inside close-up section */
+/* Strict scroll lock during loading screen */
+html.loading-lock,
+body.loading-lock {
+  overflow: hidden !important;
+  height: 100vh !important;
+  touch-action: none !important;
+  overscroll-behavior: none !important;
+}
+
+/* Left Vertical Stepper Scroll Tracker (close-up section) */
 .closeup-scroll-tracker {
   position: fixed;
-  left: 16px;
+  left: 18px;
   top: 50%;
-  transform: translateY(-50%) translateX(-14px);
+  transform: translateY(-50%) translateX(-16px);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
-  padding: 12px 8px;
-  border-radius: 999px;
-  background: rgba(10, 14, 20, 0.42);
+  gap: 12px;
+  padding: 12px 10px 14px;
+  border-radius: 18px;
+  background: rgba(9, 14, 22, 0.56);
   border: 1px solid rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(8px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   opacity: 0;
   pointer-events: none;
   z-index: 45;
-  transition: opacity 0.28s ease, transform 0.28s ease;
+  transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
 }
 .closeup-scroll-tracker.visible {
   opacity: 1;
   pointer-events: auto;
   transform: translateY(-50%) translateX(0);
 }
+.closeup-scroll-tracker.struggling {
+  border-color: rgba(78, 230, 200, 0.55);
+}
 .tracker-label {
-  font-size: 9px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  color: rgba(255, 255, 255, 0.85);
+  letter-spacing: 0.06em;
+  color: #4ee6c8;
+  line-height: 1;
+  white-space: nowrap;
+}
+.tracker-rail {
+  position: relative;
+  width: 18px;
+  height: 126px;
+  display: flex;
+  justify-content: center;
 }
 .tracker-track {
-  position: relative;
-  width: 3px;
-  height: 68px;
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 2px;
   border-radius: 99px;
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.18);
   overflow: hidden;
 }
 .tracker-fill {
@@ -1356,30 +1383,68 @@
   top: 0;
   left: 0;
   width: 100%;
-  height: 12%;
+  height: 0%;
   border-radius: 99px;
-  background: linear-gradient(180deg, #4ee6c8, #ff9c42);
-  transition: height 0.24s ease;
+  background: linear-gradient(180deg, #4ee6c8, #60a5fa);
+  transition: height 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .tracker-dots {
+  position: relative;
+  z-index: 2;
+  height: 100%;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  justify-content: space-between;
+  align-items: center;
 }
 .tracker-dot {
-  width: 8px;
-  height: 8px;
+  position: relative;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.45);
-  background: transparent;
+  border: 2px solid rgba(255, 255, 255, 0.38);
+  background: #0d1520;
   padding: 0;
   cursor: pointer;
-  transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.tracker-dot:hover {
+  border-color: #ffffff;
+  transform: scale(1.2);
+}
+.tracker-dot.passed {
+  background: rgba(78, 230, 200, 0.72);
+  border-color: #4ee6c8;
 }
 .tracker-dot.active {
   background: #4ee6c8;
-  border-color: #4ee6c8;
-  transform: scale(1.25);
+  border-color: #ffffff;
+  transform: scale(1.32);
+  box-shadow: 0 0 0 4px rgba(78, 230, 200, 0.22), 0 0 12px rgba(78, 230, 200, 0.65);
+}
+.tracker-dot::after {
+  content: attr(data-name);
+  position: absolute;
+  left: 20px;
+  top: 50%;
+  transform: translateY(-50%) translateX(-4px);
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: rgba(9, 14, 22, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #f3f7fb;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+.tracker-dot:hover::after,
+.tracker-dot:focus-visible::after {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
 }
 
 /* Page Visibility API Inactivity Modal */
@@ -1614,5 +1679,396 @@ code {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+
+/* === Unique Ranks Transition: Crimson Campfire Flame Surge === */
+.ranks-flame-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.ranks-flame-overlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+.flame-ring {
+  position: absolute;
+  width: 24vmax;
+  height: 24vmax;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffea7a 0%, #ff7b1b 28%, #dc2626 56%, #450a0a 78%, transparent 100%);
+  transform: scale(0.1);
+  transition: transform 0.72s cubic-bezier(0.7, 0, 0.2, 1);
+}
+.flame-core {
+  position: absolute;
+  width: 18vmax;
+  height: 18vmax;
+  border-radius: 42% 58% 60% 40% / 48% 42% 58% 52%;
+  background: radial-gradient(circle, #fff3b0 0%, #ff6b00 40%, #b91c1c 75%, #190707 100%);
+  transform: scale(0.05) rotate(0deg);
+  transition: transform 0.78s cubic-bezier(0.65, 0, 0.2, 1);
+}
+.ranks-flame-overlay.active .flame-ring {
+  transform: scale(9.5);
+}
+.ranks-flame-overlay.active .flame-core {
+  transform: scale(11.5) rotate(42deg);
+}
+
+/* === Unique Vault Transition: Blue Arcane Chest Portal Iris === */
+.vault-portal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: rgba(2, 8, 20, 0);
+  transition: background 0.55s ease;
+}
+.vault-portal-overlay.active {
+  pointer-events: auto;
+  background: rgba(2, 8, 20, 0.96);
+}
+.portal-ring {
+  position: absolute;
+  border-radius: 18%;
+  border: 3px solid rgba(99, 217, 255, 0.85);
+  box-shadow: 0 0 28px rgba(56, 189, 248, 0.75), inset 0 0 28px rgba(56, 189, 248, 0.4);
+  transform: scale(0.08) rotate(45deg);
+  opacity: 0;
+  transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+}
+.portal-ring-1 { width: 16vmax; height: 16vmax; }
+.portal-ring-2 { width: 28vmax; height: 28vmax; transition-delay: 0.08s; }
+.portal-ring-3 { width: 42vmax; height: 42vmax; transition-delay: 0.16s; }
+.portal-core {
+  position: absolute;
+  width: 14vmax;
+  height: 14vmax;
+  border-radius: 50%;
+  background: radial-gradient(circle, #e0f2fe 0%, #38bdf8 34%, #0369a1 68%, #04101d 100%);
+  transform: scale(0.05);
+  transition: transform 0.76s cubic-bezier(0.65, 0, 0.2, 1) 0.06s;
+}
+.vault-portal-overlay.active .portal-ring {
+  opacity: 1;
+  transform: scale(4.8) rotate(135deg);
+}
+.vault-portal-overlay.active .portal-core {
+  transform: scale(11.5);
+}
+
+/* === Authentic Minecraft 3x3 Crafting Table UI Modal === */
+.crafting-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 9400;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(5, 9, 14, 0.76);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+.crafting-modal.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+.craft-gui {
+  width: 100%;
+  max-width: 540px;
+  padding: 18px;
+  background: #c6c6c6;
+  border-top: 4px solid #ffffff;
+  border-left: 4px solid #ffffff;
+  border-right: 4px solid #555555;
+  border-bottom: 4px solid #555555;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  color: #202020;
+}
+.craft-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.craft-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  color: #2f2f2f;
+  letter-spacing: 0.03em;
+}
+.craft-close {
+  width: 28px;
+  height: 28px;
+  border: 2px solid #555555;
+  background: #a0a0a0;
+  color: #1f1f1f;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+.craft-close:hover { background: #dc2626; color: #fff; }
+.craft-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.craft-pill {
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #8b8b8b;
+  color: #ffffff;
+  border-top: 2px solid #d4d4d4;
+  border-left: 2px solid #d4d4d4;
+  border-right: 2px solid #3f3f3f;
+  border-bottom: 2px solid #3f3f3f;
+  cursor: pointer;
+}
+.craft-pill.active {
+  background: #2f855a;
+  border-top-color: #6ee7b7;
+  border-left-color: #6ee7b7;
+}
+.craft-bench {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 14px 10px;
+  background: #b5b5b5;
+  border: 2px inset #707070;
+}
+.craft-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 44px);
+  grid-template-rows: repeat(3, 44px);
+  gap: 4px;
+}
+.craft-slot {
+  width: 44px;
+  height: 44px;
+  background: #8b8b8b;
+  border-top: 2px solid #373737;
+  border-left: 2px solid #373737;
+  border-right: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.craft-token {
+  width: 30px;
+  height: 30px;
+  border: 2px solid rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 8px;
+  font-weight: 900;
+  color: #111827;
+  letter-spacing: 0.02em;
+}
+.craft-arrow {
+  font-size: 28px;
+  font-weight: 900;
+  color: #555555;
+}
+.craft-slot-output {
+  width: 68px;
+  height: 68px;
+  padding: 4px;
+  background: #7c7c7c;
+  text-align: center;
+}
+.craft-result-name {
+  font-size: 10px;
+  font-weight: 800;
+  color: #fef08a;
+  line-height: 1.25;
+  text-shadow: 1px 1px 0 #1f2937;
+}
+.craft-cmd-box {
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: #1d2128;
+  border: 2px solid #444;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.craft-cmd-meta { min-width: 0; }
+.craft-cmd-text {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: #4ee6c8;
+  word-break: break-word;
+}
+.craft-cmd-desc {
+  margin: 4px 0 0;
+  font-size: 11px;
+  color: #cbd5e1;
+  line-height: 1.4;
+}
+.craft-copy-btn {
+  flex-shrink: 0;
+  height: 34px;
+  padding: 0 14px;
+  font-size: 11px;
+}
+
+
+/* === Mobile Close-Up Section Polish (<= 768px) === */
+@media (max-width: 768px) {
+  .top-right-bar {
+    top: max(12px, env(safe-area-inset-top)) !important;
+    right: max(12px, env(safe-area-inset-right)) !important;
+    gap: 6px !important;
+  }
+  .top-right-bar #btn-social {
+    padding: 0 10px !important;
+    font-size: 11px !important;
+  }
+
+  /* Horizontal pill scroll tracker tucked cleanly below the top bar */
+  .closeup-scroll-tracker {
+    top: calc(max(12px, env(safe-area-inset-top)) + 52px) !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) translateY(-8px) !important;
+    flex-direction: row !important;
+    padding: 6px 12px !important;
+    gap: 10px !important;
+    border-radius: 999px !important;
+    background: rgba(8, 12, 20, 0.72) !important;
+  }
+  .closeup-scroll-tracker.visible {
+    transform: translateX(-50%) translateY(0) !important;
+  }
+  .tracker-rail {
+    width: 116px !important;
+    height: 14px !important;
+    align-items: center !important;
+  }
+  .tracker-track {
+    top: 50% !important;
+    bottom: auto !important;
+    left: 4px !important;
+    right: 4px !important;
+    transform: translateY(-50%) !important;
+    width: auto !important;
+    height: 2px !important;
+  }
+  .tracker-fill {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #4ee6c8, #60a5fa) !important;
+    transition: width 0.32s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+  .tracker-dots {
+    width: 100% !important;
+    height: auto !important;
+    flex-direction: row !important;
+    justify-content: space-between !important;
+  }
+  .tracker-dot::after {
+    display: none !important;
+  }
+
+  /* Move heading cleanly above the bottom card carousel with high contrast */
+  .path-heading-box {
+    position: fixed !important;
+    left: max(12px, env(safe-area-inset-left)) !important;
+    right: max(12px, env(safe-area-inset-right)) !important;
+    bottom: calc(max(14px, env(safe-area-inset-bottom)) + 74px) !important;
+    top: auto !important;
+    width: auto !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 10px 14px !important;
+    border-radius: 10px !important;
+    background: rgba(8, 12, 20, 0.78) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border-left: 3px solid #4ee6c8 !important;
+  }
+  .path-heading-main {
+    font-size: clamp(19px, 5.5vw, 24px) !important;
+    line-height: 1.08 !important;
+    margin: 0 0 4px !important;
+  }
+  .path-sub {
+    font-size: 11px !important;
+    line-height: 1.35 !important;
+    color: rgba(235, 244, 255, 0.92) !important;
+    margin: 0 !important;
+  }
+  .path-actions {
+    margin-top: 8px !important;
+  }
+
+  /* Bottom horizontal snap carousel for cards 01-04 (never covers character face!) */
+  .path-list {
+    position: fixed !important;
+    left: max(12px, env(safe-area-inset-left)) !important;
+    right: max(12px, env(safe-area-inset-right)) !important;
+    bottom: max(14px, env(safe-area-inset-bottom)) !important;
+    top: auto !important;
+    width: auto !important;
+    transform: none !important;
+    display: flex !important;
+    flex-direction: row !important;
+    gap: 10px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    scroll-snap-type: x mandatory !important;
+    -webkit-overflow-scrolling: touch !important;
+    padding: 2px 2px 4px !important;
+    scrollbar-width: none !important;
+  }
+  .path-list::-webkit-scrollbar {
+    display: none !important;
+  }
+  .path-list .path-card {
+    flex: 0 0 68% !important;
+    max-width: 230px !important;
+    min-height: 54px !important;
+    padding: 10px 12px !important;
+    scroll-snap-align: center !important;
+    background: rgba(8, 14, 22, 0.78) !important;
+    backdrop-filter: blur(10px) !important;
+  }
+}
+
+@media (max-width: 420px) {
+  .top-right-bar #btn-social {
+    font-size: 10px !important;
+    padding: 0 8px !important;
+  }
+  .path-list .path-card {
+    flex: 0 0 74% !important;
   }
 }

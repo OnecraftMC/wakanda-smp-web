@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ranks — Wakanda SMP</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    body.subpage {
+      margin: 0;
+      min-height: 100vh;
+      overflow-y: auto;
+      background: radial-gradient(circle at 50% 0%, #3d1212 0%, #140a0c 48%, #090b0f 100%);
+      color: #f3f4f6;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    .sub-wrap { max-width: 980px; margin: 0 auto; padding: 38px 20px 64px; }
+    .sub-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 30px; }
+    .sub-title { margin: 0; font-size: clamp(28px, 4vw, 40px); letter-spacing: 0.04em; color: #ff9c42; }
+    .sub-sub { margin: 6px 0 0; font-size: 14px; color: #d6c5bc; }
+    .rank-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 16px; }
+    .rank-card {
+      padding: 20px 18px;
+      background: rgba(24, 14, 16, 0.85);
+      border: 1px solid rgba(255, 130, 67, 0.35);
+      border-radius: 12px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .rank-card.featured { border-color: #ff6b35; box-shadow: 0 12px 40px rgba(220, 38, 38, 0.25); }
+    .rank-name { font-size: 18px; font-weight: 800; letter-spacing: 0.05em; }
+    .rank-list { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.7; color: #e5e7eb; }
+    .rank-price { margin-top: auto; font-size: 13px; font-weight: 700; color: #ffd43b; }
+  </style>
+</head>
+<body class="subpage">
+  <main class="sub-wrap">
+    <div class="sub-top">
+      <div>
+        <h1 class="sub-title">RANKS — CAMPFIRE</h1>
+        <p class="sub-sub">Pilih peringkat survival untuk prefix eksklusif, kuota sethome tambahan, dan benefit harian Wakanda SMP.</p>
+      </div>
+      <a class="mc-btn mc-btn-dark" href="index.html" style="text-decoration:none; padding:0 18px; height:40px; display:inline-flex; align-items:center;">← Kembali</a>
+    </div>
+
+    <section class="rank-grid" aria-label="Daftar Rank Wakanda SMP">
+      <article class="rank-card">
+        <div class="rank-name" style="color:#a3e635;">SCOUT</div>
+        <ul class="rank-list">
+          <li>Prefix [Scout] di chat</li>
+          <li>4 slot /sethome</li>
+          <li>1 bonus claim block/hari</li>
+          <li>Akses /hat</li>
+        </ul>
+        <div class="rank-price">Rp 15.000 / permanen</div>
+      </article>
+
+      <article class="rank-card">
+        <div class="rank-name" style="color:#38bdf8;">WARDEN</div>
+        <ul class="rank-list">
+          <li>Prefix [Warden] + warna nick</li>
+          <li>7 slot /sethome</li>
+          <li>3 slot /pv pribadi</li>
+          <li>Akses /workbench</li>
+        </ul>
+        <div class="rank-price">Rp 35.000 / permanen</div>
+      </article>
+
+      <article class="rank-card featured">
+        <div class="rank-name" style="color:#ff922b;">PALADIN</div>
+        <ul class="rank-list">
+          <li>Prefix [Paladin] + partikel api</li>
+          <li>10 slot /sethome</li>
+          <li>4 slot /pv pribadi</li>
+          <li>Prioritas antrean server</li>
+        </ul>
+        <div class="rank-price">Rp 65.000 / permanen</div>
+      </article>
+
+      <article class="rank-card">
+        <div class="rank-name" style="color:#ff6b6b;">MONARCH</div>
+        <ul class="rank-list">
+          <li>Prefix kustom &amp; glow nama</li>
+          <li>12 slot /sethome</li>
+          <li>5 slot /pv penuh (54 slot)</li>
+          <li>Semua perintah utilitas</li>
+        </ul>
+        <div class="rank-price">Rp 120.000 / permanen</div>
+      </article>
+    </section>
+  </main>
+</body>
+</html>

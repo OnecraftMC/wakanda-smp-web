@@ -5,6 +5,46 @@ export function initLoadingScreen() {
   const status = document.getElementById("loading-status");
   if (!screen || !fill || !pct || !status) return;
 
+  // True loading lock: prevent any scrolling or scroll-restoration jump while loading
+  window.__wakandaLoading = true;
+  if ("scrollRestoration" in history) {
+    history.scrollRestoration = "manual";
+  }
+  document.documentElement.classList.add("loading-lock");
+  document.body.classList.add("loading-lock");
+  window.scrollTo(0, 0);
+
+  const blockScrollKeys = new Set([
+    " ",
+    "ArrowUp",
+    "ArrowDown",
+    "PageUp",
+    "PageDown",
+    "Home",
+    "End",
+  ]);
+  const preventScroll = (e) => {
+    if (window.__wakandaLoading) e.preventDefault();
+  };
+  const preventKeyScroll = (e) => {
+    if (window.__wakandaLoading && blockScrollKeys.has(e.key)) {
+      e.preventDefault();
+    }
+  };
+  window.addEventListener("wheel", preventScroll, { passive: false, capture: true });
+  window.addEventListener("touchmove", preventScroll, { passive: false, capture: true });
+  window.addEventListener("keydown", preventKeyScroll, { passive: false, capture: true });
+
+  const unlockScroll = () => {
+    window.scrollTo(0, 0);
+    window.__wakandaLoading = false;
+    document.documentElement.classList.remove("loading-lock");
+    document.body.classList.remove("loading-lock");
+    window.removeEventListener("wheel", preventScroll, { capture: true });
+    window.removeEventListener("touchmove", preventScroll, { capture: true });
+    window.removeEventListener("keydown", preventKeyScroll, { capture: true });
+  };
+
   const minDuration = 2400;
   const startTime = performance.now();
   let pageLoaded = document.readyState === "complete";
@@ -26,6 +66,7 @@ export function initLoadingScreen() {
       status.textContent = "READY";
       setTimeout(() => {
         screen.classList.add("is-done");
+        unlockScroll();
         setTimeout(() => {
           if (screen.parentNode) screen.parentNode.removeChild(screen);
         }, 1050);

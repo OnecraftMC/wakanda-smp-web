@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Player Vaults — Wakanda SMP</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    body.subpage {
+      margin: 0;
+      min-height: 100vh;
+      overflow-y: auto;
+      background: radial-gradient(circle at 50% 0%, #0b2d4d 0%, #071324 50%, #040812 100%);
+      color: #f0f9ff;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    .sub-wrap { max-width: 960px; margin: 0 auto; padding: 38px 20px 64px; }
+    .sub-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
+    .sub-title { margin: 0; font-size: clamp(28px, 4vw, 40px); letter-spacing: 0.04em; color: #63d9ff; }
+    .sub-sub { margin: 6px 0 0; font-size: 14px; color: #b8d8ee; }
+    .vault-panel {
+      background: rgba(8, 22, 42, 0.85);
+      border: 1px solid rgba(99, 217, 255, 0.35);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), 0 0 40px rgba(56, 189, 248, 0.12);
+    }
+    .vault-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .vault-tab {
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid rgba(99, 217, 255, 0.35);
+      background: rgba(15, 38, 68, 0.7);
+      color: #bae6fd;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .vault-tab.active { background: #0ea5e9; color: #04101d; border-color: #7dd3fc; }
+    .vault-grid {
+      display: grid;
+      grid-template-columns: repeat(9, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .vault-slot {
+      aspect-ratio: 1;
+      border-radius: 6px;
+      background: rgba(4, 12, 24, 0.85);
+      border: 1px solid rgba(99, 217, 255, 0.2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; color: #7dd3fc; font-weight: 700;
+    }
+    .vault-slot.used {
+      background: rgba(14, 165, 233, 0.22);
+      border-color: rgba(125, 211, 252, 0.55);
+    }
+    .vault-info {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px; margin-top: 20px;
+    }
+    .vault-stat {
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: rgba(12, 30, 56, 0.75);
+      border: 1px solid rgba(99, 217, 255, 0.22);
+      font-size: 13px; color: #dbeafe;
+    }
+    .vault-stat strong { display: block; color: #63d9ff; margin-bottom: 4px; }
+  </style>
+</head>
+<body class="subpage">
+  <main class="sub-wrap">
+    <div class="sub-top">
+      <div>
+        <h1 class="sub-title">PLAYER VAULTS</h1>
+        <p class="sub-sub">Penyimpanan cloud pribadi anti-raid yang dapat diakses dari mana saja lewat perintah <code>/pv 1</code> sampai <code>/pv 5</code>.</p>
+      </div>
+      <a class="mc-btn mc-btn-dark" href="index.html" style="text-decoration:none; padding:0 18px; height:40px; display:inline-flex; align-items:center;">← Kembali</a>
+    </div>
+
+    <section class="vault-panel" aria-label="Pratinjau Vault">
+      <div class="vault-tabs">
+        <button type="button" class="vault-tab active">/pv 1 (Utama)</button>
+        <button type="button" class="vault-tab">/pv 2</button>
+        <button type="button" class="vault-tab">/pv 3</button>
+        <button type="button" class="vault-tab">/pv 4</button>
+        <button type="button" class="vault-tab">/pv 5</button>
+      </div>
+      <div class="vault-grid" id="vault-grid" aria-label="Grid 27 slot vault"></div>
+      <div class="vault-info">
+        <div class="vault-stat"><strong>Kapasitas Penuh</strong>Hingga 54 slot per vault sesuai rank kamu.</div>
+        <div class="vault-stat"><strong>Aman Anti-Grief</strong>Kebal dari ledakan creeper, TNT, dan raid base.</div>
+        <div class="vault-stat"><strong>Sinkron Otomatis</strong>Item selalu tersimpan lintas lokasi &amp; restart.</div>
+      </div>
+    </section>
+  </main>
+  <script>
+    const grid = document.getElementById("vault-grid");
+    const samples = { 0: "DIA", 1: "NET", 2: "EMR", 4: "ELY", 8: "KEY", 10: "GDL", 13: "TOT" };
+    for (let i = 0; i < 27; i++) {
+      const s = document.createElement("div");
+      s.className = "vault-slot" + (samples[i] ? " used" : "");
+      s.textContent = samples[i] || "";
+      grid.appendChild(s);
+    }
+    document.querySelectorAll(".vault-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".vault-tab").forEach((t) => t.classList.remove("active"));
+        tab.classList.add("active");
+      });
+    });
+  </script>
+</body>
+</html>

@@ -124,7 +124,18 @@ export function animate() {
   camState.desiredTarget.y +=
     smoothPointer.y * (activePreset.parallaxLook * 0.55);
 
-  const camLerp = 1 - Math.exp(-4.6 * dt);
+  if (window.__wakandaDiveTarget) {
+    camState.desiredPos.copy(window.__wakandaDiveTarget.pos);
+    camState.desiredTarget.copy(window.__wakandaDiveTarget.target);
+  } else if (camera.aspect < 1.0 && sp > 0.35) {
+    // Portrait mobile framing: pull camera back so Santa hat, face, and props stay clear above bottom UI
+    const isPortraitClose = activeCamId === "portrait";
+    camState.desiredPos.z += isPortraitClose ? 1.35 : 0.95;
+    camState.desiredPos.y += 0.12;
+    camState.desiredTarget.y -= isPortraitClose ? 0.28 : 0.16;
+  }
+
+  const camLerp = 1 - Math.exp((window.__wakandaDiveTarget ? -7.2 : -4.6) * dt);
   camState.currentPos.lerp(camState.desiredPos, camLerp);
   camState.currentTarget.lerp(camState.desiredTarget, camLerp);
 
