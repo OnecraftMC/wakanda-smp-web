@@ -9,7 +9,7 @@ import { farWorldGroup, grassGroup } from "./world.js";
 import { embers } from "./props.js";
 import { camera, renderer, isMobileDevice } from "./core.js";
 import { navigateWithBurn } from "./burn-transition.js";
-import { playRanksFlameTransition, playVaultPortalTransition, openCraftingCommandsModal } from "./closeup-transitions.js";
+import { playRanksFlameTransition, openCraftingTableFocus, closeCraftingTableFocus } from "./closeup-transitions.js";
 
 // ============================================================
 // LITE MODE (Replaces Custom GLSL Shader toggle)
@@ -286,12 +286,13 @@ pathCards.forEach((card) => {
   function activatePathTarget(targetId) {
     if (targetId === "ranks") {
       playRanksFlameTransition("ranks.html");
-    } else if (targetId === "vaults") {
-      playVaultPortalTransition("vault.html");
     } else if (targetId === "commands") {
-      openCraftingCommandsModal();
+      openCraftingTableFocus();
     } else if (targetId === "keys") {
-      showToast("Christmas Crate — akan segera hadir!");
+      // Crate uses the 3D chest model without a further dive/page
+      showToast("Crate — uji keberuntunganmu di dalam server!");
+    } else if (targetId === "about") {
+      openPathDetailModal("about");
     }
   }
 
@@ -305,9 +306,9 @@ pathCards.forEach((card) => {
       camState.hoveredId = null;
       const labels = {
         ranks: "Ranks — klik lagi untuk masuk via api unggun.",
-        vaults: "Player Vaults — klik lagi untuk masuk ke dalam peti.",
-        commands: "In-Game Commands — klik lagi untuk membuka Crafting Table.",
-        keys: "Christmas Crate — segera hadir.",
+        keys: "Crate — peti hadiah Wakanda SMP.",
+        commands: "In-Game Commands — klik lagi untuk fokus ke atas Crafting Table.",
+        about: "About — klik lagi untuk info Wakanda SMP.",
       };
       showToast(labels[pathId] || "Klik lagi untuk membuka.");
     }
@@ -319,12 +320,12 @@ document.getElementById("btn-path-detail").addEventListener("click", () => {
   if (!active || active === "portrait") return;
   if (active === "ranks") {
     playRanksFlameTransition("ranks.html");
-  } else if (active === "vaults") {
-    playVaultPortalTransition("vault.html");
   } else if (active === "commands") {
-    openCraftingCommandsModal();
+    openCraftingTableFocus();
   } else if (active === "keys") {
-    showToast("Christmas Crate — akan segera hadir!");
+    showToast("Crate — uji keberuntunganmu di dalam server!");
+  } else if (active === "about") {
+    openPathDetailModal("about");
   }
 });
 
@@ -332,6 +333,7 @@ document.getElementById("btn-path-reset").addEventListener("click", () => {
   playClick(380);
   camState.lockedId = null;
   camState.hoveredId = null;
+  closeCraftingTableFocus();
   syncPathUI("portrait");
   showToast("Kamera kembali ke karakter.");
 });
@@ -667,15 +669,14 @@ syncIpWidgetScroll();
 // ============================================================
 // Keyboard Shortcuts inside Close-Up Section (1-4 & Esc)
 // ============================================================
-const KEY_MAP = { "1": "ranks", "2": "vaults", "3": "commands", "4": "keys" };
+const KEY_MAP = { "1": "ranks", "2": "keys", "3": "commands", "4": "about" };
 document.addEventListener("keydown", (e) => {
   if (window.__wakandaLoading || window.__wakandaInactive) return;
   const tag = (e.target && e.target.tagName) || "";
   if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
   if (modalBackdrop.classList.contains("open")) return;
   if (dressingDrawer.classList.contains("open")) return;
-  const craftModal = document.getElementById("crafting-modal");
-  if (craftModal && craftModal.classList.contains("open")) return;
+
 
   if (!pathUiFlags.interactive) return;
 

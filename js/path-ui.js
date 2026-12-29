@@ -1,16 +1,17 @@
 import { CAMERA_PRESETS } from "./camera-presets.js";
 import { camState } from "./camera-state.js";
+import { closeCraftingTableFocus } from "./closeup-transitions.js";
 
 // Shared Path UI visibility & scroll activity flags
 export const pathUiFlags = {
   interactive: false,
   alpha: 0,
   lastRawScrollChangeMs: 0,
-  cardScrollIndex: 0, // 0=portrait, 1=ranks, 2=vaults, 3=commands, 4=keys
+  cardScrollIndex: 0, // 0=portrait, 1=ranks, 2=keys, 3=commands, 4=about
   cardScrollAccum: 0,
 };
 
-export const PATH_SEQUENCE = ["portrait", "ranks", "vaults", "commands", "keys"];
+export const PATH_SEQUENCE = ["portrait", "ranks", "keys", "commands", "about"];
 
 export const pathUiEl = document.getElementById("path-ui");
 export const pathBadgeEl = document.getElementById("path-cam-badge"); // optional (removed in v3)
@@ -69,6 +70,7 @@ scrollTrackerDots.forEach((dot) => {
       camState.hoveredId = null;
       pathUiFlags.cardScrollIndex = Math.max(0, PATH_SEQUENCE.indexOf(target));
     }
+    if (target !== 'commands') closeCraftingTableFocus();
     syncPathUI(target);
   });
 });
@@ -134,11 +136,18 @@ window.addEventListener(
       0,
       PATH_SEQUENCE.indexOf(camState.lockedId || camState.hoveredId || "portrait"),
     );
-    const nextIdx = Math.max(0, Math.min(PATH_SEQUENCE.length - 1, currentIdx + dir));
+    let nextIdx;
+    if (dir > 0 && currentIdx >= PATH_SEQUENCE.length - 1) {
+      // Return camera smoothly to character close-up after the last close-up card
+      nextIdx = 0;
+    } else {
+      nextIdx = Math.max(0, Math.min(PATH_SEQUENCE.length - 1, currentIdx + dir));
+    }
     pathUiFlags.cardScrollIndex = nextIdx;
     const nextId = PATH_SEQUENCE[nextIdx];
     camState.hoveredId = null;
     camState.lockedId = nextId === "portrait" ? null : nextId;
+    if (nextId !== 'commands') closeCraftingTableFocus();
     syncPathUI(nextId);
   },
   { passive: false },

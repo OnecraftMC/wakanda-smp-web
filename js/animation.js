@@ -9,7 +9,8 @@ import { playerState } from "./character.js";
 import { parts } from "./character.js";
 import { sunHaloUniforms, cloudGroup, campfireLight, lanternLight, tentLight, vaultLight } from "./sky.js";
 import { campfireFireTex } from "./textures.js";
-import { flames, smokePuffs, smokeGeo, embers, keyIconGroup, christmasBulbs } from "./props.js";
+import { flames, smokePuffs, smokeGeo, embers, christmasBulbs } from "./props.js";
+import { updateCraftingTableOverlay } from "./crafting-table-ui.js";
 import { vaultLidPivot, vaultCoreMat } from "./vault.js";
 import { pedestalGroup, contactShadow, snowGeo, snowMat, snowCount, fireflySeeds, snowPoints } from "./pedestal.js";
 import { dressingDrawer, menuColumn, nametagEl, modalBackdrop, liteModeState } from "./ui.js";
@@ -182,9 +183,6 @@ export function animate() {
   lanternLight.intensity = 1.8 + Math.sin(t * 4.5) * 0.22;
   tentLight.intensity =
     1.7 + Math.sin(t * 3.8) * 0.18 + Math.cos(t * 7.2) * 0.08;
-  // Gently bob & spin the miniature golden key icon above the crate inside tent doorway
-  keyIconGroup.position.y = 0.72 + Math.sin(t * 2.4) * 0.05;
-  keyIconGroup.rotation.y = t * 1.4;
 
   // Subtle Christmas fairy lights & ornament twinkle
   if (!liteModeState.enabled) {
@@ -195,14 +193,15 @@ export function animate() {
     }
   }
 
-  // Animate Player Vault chest lid opening smoothly when focused on Vaults
-  const targetLidAngle = activeCamId === "vaults" ? -0.98 : 0.0;
+  // Animate Crate chest lid opening smoothly when focused on Crate
+  const targetLidAngle = activeCamId === "keys" ? -0.98 : 0.0;
   vaultLidAngle +=
     (targetLidAngle - vaultLidAngle) * (1 - Math.exp(-5.0 * dt));
   vaultLidPivot.rotation.x = vaultLidAngle;
   const lidOpenNorm = Math.min(1, Math.abs(vaultLidAngle) / 0.98);
   vaultLight.intensity = 0;
   vaultCoreMat.opacity = 0.25 + lidOpenNorm * 0.65;
+  updateCraftingTableOverlay(dt, activeCamId);
 
   // Drift clouds gently across the night sky
   cloudGroup.children.forEach((c, idx) => {

@@ -2,7 +2,6 @@ import THREE from "./three.js";
 import { isMobileDevice } from "./core.js";
 import {
   blockMaterials,
-  makeVaultChestTexture,
   campfireFireTex,
   campfireSmokeTex,
   tCampfireLog,
@@ -107,56 +106,13 @@ export const tentLanternBase = new THREE.Mesh(
 );
 tentLanternBase.position.set(-1.0, 1.66, -5.85);
 
-// Small Crate Key mystery box tucked beside barrel inside left entrance
-export const miniCrate = new THREE.Mesh(
-  new THREE.BoxGeometry(0.42, 0.42, 0.42),
-  new THREE.MeshStandardMaterial({
-    map: makeVaultChestTexture(true),
-    roughness: 0.8,
-  }),
-);
-miniCrate.position.set(-1.62, 0.21, -5.55);
-miniCrate.rotation.y = 0.28;
-export const crateGlowStrip = new THREE.Mesh(
-  new THREE.BoxGeometry(0.14, 0.12, 0.06),
-  new THREE.MeshBasicMaterial({ color: 0xffcf48 }),
-);
-crateGlowStrip.position.set(0, 0.02, 0.22);
-miniCrate.add(crateGlowStrip);
-
-// Gentle floating miniature golden key icon right above mini crate
-export const keyIconGroup = new THREE.Group();
-export const keyGoldMat = new THREE.MeshBasicMaterial({ color: 0xffd84d });
-export const keyHead = new THREE.Mesh(
-  new THREE.BoxGeometry(0.16, 0.16, 0.05),
-  keyGoldMat,
-);
-keyHead.position.set(-0.1, 0, 0);
-export const keyStem = new THREE.Mesh(
-  new THREE.BoxGeometry(0.24, 0.05, 0.05),
-  keyGoldMat,
-);
-keyStem.position.set(0.08, 0, 0);
-export const keyTooth1 = new THREE.Mesh(
-  new THREE.BoxGeometry(0.05, 0.09, 0.05),
-  keyGoldMat,
-);
-keyTooth1.position.set(0.11, -0.06, 0);
-export const keyTooth2 = new THREE.Mesh(
-  new THREE.BoxGeometry(0.05, 0.07, 0.05),
-  keyGoldMat,
-);
-keyTooth2.position.set(0.18, -0.05, 0);
-keyIconGroup.add(keyHead, keyStem, keyTooth1, keyTooth2);
-keyIconGroup.position.set(-1.62, 0.72, -5.55);
+// Old mini crate & floating key removed — chest 3D model is now used for Crate.
 
 tentInteriorGroup.add(
   tentChain,
   tentLanternBody,
   tentLanternCap,
   tentLanternBase,
-  miniCrate,
-  keyIconGroup,
 );
 worldGroup.add(tentInteriorGroup);
 
