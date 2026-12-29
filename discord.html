@@ -4,42 +4,278 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Discord — Wakanda SMP</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/silkscreen@5.0.14/400.css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/silkscreen@5.0.14/700.css" />
-    <link rel="stylesheet" href="style.css" />
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: #1e1f22;
+        color: #dbdee1;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        display: flex;
+        flex-direction: column;
+      }
+      .dc-app {
+        flex: 1;
+        display: grid;
+        grid-template-columns: 72px 240px 1fr;
+        min-height: 100vh;
+      }
+      /* Leftmost server rail */
+      .rail {
+        background: #1e1f22;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 14px 0;
+        gap: 10px;
+        border-right: 1px solid #141517;
+      }
+      .srv-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 16px;
+        background: #5865f2;
+        color: #fff;
+        font-weight: 900;
+        font-size: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+      }
+      .rail-back {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: #313338;
+        color: #23a55a;
+        text-decoration: none;
+        font-weight: 800;
+        font-size: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: border-radius 0.16s ease, background 0.16s ease, color 0.16s ease;
+      }
+      .rail-back:hover { border-radius: 16px; background: #23a55a; color: #fff; }
+
+      /* Channel sidebar */
+      .sidebar {
+        background: #2b2d31;
+        display: flex;
+        flex-direction: column;
+      }
+      .srv-head {
+        height: 52px;
+        padding: 0 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-weight: 800;
+        font-size: 15px;
+        color: #f2f3f5;
+        border-bottom: 1px solid #1f2023;
+      }
+      .ch-group {
+        padding: 16px 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .ch-label {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: #949ba4;
+        padding: 0 8px 6px;
+        letter-spacing: 0.04em;
+      }
+      .ch-btn {
+        width: 100%;
+        text-align: left;
+        background: transparent;
+        border: none;
+        border-radius: 4px;
+        color: #949ba4;
+        padding: 7px 10px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .ch-btn:hover { background: #35373c; color: #dbdee1; }
+      .ch-btn.active { background: #404249; color: #ffffff; }
+      .member-count {
+        margin-top: auto;
+        padding: 12px 16px;
+        background: #232428;
+        font-size: 12px;
+        color: #949ba4;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .online-dot { width: 9px; height: 9px; border-radius: 50%; background: #23a55a; }
+
+      /* Chat viewport */
+      .chat {
+        background: #313338;
+        display: flex;
+        flex-direction: column;
+      }
+      .chat-head {
+        height: 52px;
+        padding: 0 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid #26282c;
+        font-weight: 700;
+        color: #f2f3f5;
+      }
+      .chat-topic { font-size: 12px; font-weight: 400; color: #949ba4; margin-left: 10px; }
+      .chat-body {
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        flex: 1;
+      }
+      .msg {
+        display: flex;
+        gap: 14px;
+        align-items: flex-start;
+      }
+      .avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #5865f2;
+        color: #fff;
+        font-weight: 800;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+      .msg-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+      .author { font-weight: 700; font-size: 15px; color: #f2f3f5; }
+      .role-tag {
+        font-size: 10px;
+        font-weight: 700;
+        padding: 2px 6px;
+        border-radius: 3px;
+        background: #5865f2;
+        color: #fff;
+        text-transform: uppercase;
+      }
+      .ts { font-size: 11px; color: #949ba4; }
+      .msg-text { margin: 0; font-size: 14px; line-height: 1.55; color: #dbdee1; max-width: 640px; }
+
+      .invite-card {
+        margin-top: auto;
+        background: #2b2d31;
+        border-radius: 8px;
+        padding: 16px 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+        max-width: 640px;
+      }
+      .inv-url { font-family: ui-monospace, monospace; font-size: 13px; color: #949ba4; margin-top: 2px; }
+      .inv-actions { display: flex; gap: 8px; }
+      .btn-blurple {
+        padding: 9px 16px;
+        border-radius: 4px;
+        background: #5865f2;
+        color: #fff;
+        border: none;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      .btn-blurple:hover { background: #4752c4; }
+      .btn-gray {
+        padding: 9px 14px;
+        border-radius: 4px;
+        background: #4e5058;
+        color: #fff;
+        border: none;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .btn-gray:hover { background: #6d6f78; }
+
+      .burn-transition-svg { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 9999; pointer-events: none; }
+      @media (max-width: 760px) {
+        .dc-app { grid-template-columns: 1fr; }
+        .rail { flex-direction: row; padding: 10px 14px; border-right: none; border-bottom: 1px solid #141517; }
+        .ch-group { flex-direction: row; overflow-x: auto; padding: 8px; }
+        .ch-label, .member-count { display: none; }
+        .ch-btn { width: auto; white-space: nowrap; }
+        .chat-topic { display: none; }
+      }
+    </style>
   </head>
-  <body class="subpage">
-    <div class="subpage-wrap">
-      <div class="subpage-topbar">
-        <a href="index.html" class="mc-btn" style="text-decoration:none; display:inline-flex; align-items:center; padding:0 16px; height:40px;">← Kembali</a>
-        <div style="font-size:12px; color:#a78bfa;">KOMUNITAS RESMI</div>
+  <body>
+    <div class="dc-app">
+      <div class="rail">
+        <a href="index.html" class="rail-back" title="Kembali ke Camp">←</a>
+        <div class="srv-icon" title="Wakanda SMP">WS</div>
       </div>
 
-      <section class="subpage-hero" style="border-left-color:#8b5cf6;">
-        <h1 style="margin:0 0 10px; font-size:clamp(22px, 4vw, 34px);">DISCORD <span style="color:#a78bfa;">WAKANDA SMP</span></h1>
-        <p style="margin:0; font-size:13px; color:#cbd5e1; font-family:system-ui, sans-serif; line-height:1.6;">
-          Bergabung bersama komunitas untuk pengumuman update, jadwal event akhir pekan, build contest, dan bantuan langsung dari staff.
-        </p>
-        <div class="ip-box">
-          <div class="ip-pill" style="border-color:rgba(167,139,250,0.5); color:#c4b5fd;">discord.gg/wakandasmp</div>
-          <a href="https://discord.com" target="_blank" rel="noopener" class="mc-btn mc-btn-purple" style="text-decoration:none; display:inline-flex; align-items:center; height:40px; padding:0 18px;">Buka Discord</a>
+      <aside class="sidebar">
+        <div class="srv-head">Wakanda SMP</div>
+        <div class="ch-group" role="tablist">
+          <div class="ch-label">Informasi &amp; Komunitas</div>
+          <button type="button" class="ch-btn active" data-ch="announcements"># announcements</button>
+          <button type="button" class="ch-btn" data-ch="winter-events"># winter-events</button>
+          <button type="button" class="ch-btn" data-ch="build-contest"># build-contest</button>
+          <button type="button" class="ch-btn" data-ch="trading-hall"># trading-hall</button>
+          <button type="button" class="ch-btn" data-ch="support-ticket"># support-ticket</button>
+        </div>
+        <div class="member-count">
+          <span class="online-dot"></span>
+          <span>842 anggota • 128 online</span>
+        </div>
+      </aside>
+
+      <section class="chat">
+        <header class="chat-head">
+          <div><span id="ch-title"># announcements</span><span class="chat-topic" id="ch-topic">Pengumuman resmi server</span></div>
+        </header>
+        <div class="chat-body">
+          <article class="msg">
+            <div class="avatar" id="msg-avatar">A</div>
+            <div>
+              <div class="msg-head">
+                <span class="author" id="msg-author">Admin</span>
+                <span class="role-tag" id="msg-role">STAFF</span>
+                <span class="ts">Hari ini pukul 20.00</span>
+              </div>
+              <p class="msg-text" id="msg-text">
+                Update Winter Edition resmi aktif! Area perkemahan kini bersalju dengan efek salju turun, hiasan Natal, topi Santa 3D, dan mode hemat Lite Mode untuk perangkat low-end.
+              </p>
+            </div>
+          </article>
+
+          <div class="invite-card">
+            <div>
+              <div style="font-weight:700; color:#f2f3f5; font-size:14px;">Bergabung ke Server Discord Resmi</div>
+              <div class="inv-url" id="inv-url">discord.gg/wakandasmp</div>
+            </div>
+            <div class="inv-actions">
+              <button type="button" class="btn-gray" id="btn-copy">Salin Link</button>
+              <a href="https://discord.com" target="_blank" rel="noopener" class="btn-blurple">Gabung</a>
+            </div>
+          </div>
         </div>
       </section>
-
-      <div class="subpage-grid">
-        <article class="subpage-card">
-          <h3>#announcements</h3>
-          <p>Update patch server, jadwal maintenance, dan info event musiman terbaru.</p>
-        </article>
-        <article class="subpage-card">
-          <h3>#build-contest</h3>
-          <p>Pamerkan karya camp atau base terbaikmu untuk memenangkan hadiah rank dan crate key.</p>
-        </article>
-        <article class="subpage-card">
-          <h3>#support-ticket</h3>
-          <p>Lapor bug, kendala akun, atau klaim hadiah dengan respons cepat dari moderator.</p>
-        </article>
-      </div>
     </div>
 
     <svg id="burn-transition-svg" class="burn-transition-svg" aria-hidden="true" preserveAspectRatio="none">
@@ -47,9 +283,43 @@
       <path fill="#ea580c"></path>
       <path fill="#f59e0b"></path>
       <path fill="#fef08a"></path>
-      <path fill="#090d10"></path>
+      <path fill="#1e1f22"></path>
     </svg>
-
     <script type="module" src="js/burn-transition.js"></script>
+    <script>
+      const DATA = {
+        "announcements": { topic: "Pengumuman resmi server", avatar: "A", bg: "#5865f2", author: "Admin", role: "STAFF", text: "Update Winter Edition resmi aktif! Area perkemahan kini bersalju dengan efek salju turun, hiasan Natal, topi Santa 3D, dan mode hemat Lite Mode untuk perangkat low-end." },
+        "winter-events": { topic: "Jadwal malam api unggun", avatar: "E", bg: "#e67e22", author: "EventHost", role: "HOST", text: "Malam Api Unggun & Drop Party berlangsung setiap Sabtu pukul 20.00 WIB di spawn utama. Siapkan ruang kosong di /pv sebelum event dimulai." },
+        "build-contest": { topic: "Lomba dekorasi musiman", avatar: "B", bg: "#23a55a", author: "LeadBuilder", role: "BUILDER", text: "Pamerkan kabin salju atau pohon Natal terbaikmu! Juara 1 berhak membawa pulang rank Paladin permanen dan 3 Christmas Crate Keys." },
+        "trading-hall": { topic: "Jual beli antar pemain", avatar: "M", bg: "#eab308", author: "EconomyMod", role: "MOD", text: "Gunakan format [WTB] / [WTS] beserta jumlah dan harga jelas untuk transaksi item langka atau buku enchant." },
+        "support-ticket": { topic: "Bantuan teknis & akun", avatar: "H", bg: "#38bdf8", author: "HelperBot", role: "BOT", text: "Mengalami kendala login Bedrock, bug claim, atau lupa lokasi base? Buat tiket privat di sini agar langsung ditangani staff." },
+      };
+      document.querySelectorAll(".ch-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".ch-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          const k = btn.dataset.ch;
+          const d = DATA[k];
+          document.getElementById("ch-title").textContent = "# " + k;
+          document.getElementById("ch-topic").textContent = d.topic;
+          const av = document.getElementById("msg-avatar");
+          av.textContent = d.avatar;
+          av.style.background = d.bg;
+          document.getElementById("msg-author").textContent = d.author;
+          document.getElementById("msg-role").textContent = d.role;
+          document.getElementById("msg-text").textContent = d.text;
+        });
+      });
+      document.getElementById("btn-copy").addEventListener("click", async () => {
+        const b = document.getElementById("btn-copy");
+        try {
+          await navigator.clipboard.writeText("https://discord.gg/wakandasmp");
+          b.textContent = "Tersalin!";
+        } catch {
+          b.textContent = "Gagal salin";
+        }
+        setTimeout(() => (b.textContent = "Salin Link"), 1800);
+      });
+    </script>
   </body>
 </html>

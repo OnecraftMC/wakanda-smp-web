@@ -213,6 +213,7 @@ playerRoot.position.set(1.32, 0.0, 0.55);
 scene.add(playerRoot);
 
 export let parts = {};
+let _frostBreathRef = null;
 export function buildPlayerModel(modelType) {
   while (playerRoot.children.length > 0) {
     const child = playerRoot.children.pop();
@@ -384,6 +385,10 @@ export function buildPlayerModel(modelType) {
     leftLegOuter,
   };
   applyLayerVisibility();
+  if (_frostBreathRef && headPivot) {
+    _frostBreathRef.position.set(0, 0.4, 4.35);
+    headPivot.add(_frostBreathRef);
+  }
 }
 
 export function applyLayerVisibility() {
@@ -413,3 +418,97 @@ export function loadDefaultSkin() {
 buildPlayerModel(playerState.modelType);
 loadDefaultSkin();
 
+
+// Volumetric cold-air frost breath (single draw-call THREE.Points + soft GLSL wisps)
+export const frostBreathCount = 14;
+export const frostBreathPuffs = [];
+export const frostBreathGroup = new THREE.Group();
+_frostBreathRef = frostBreathGroup;
+const breathPositions = new Float32Array(frostBreathCount * 3);
+const breathSizes = new Float32Array(frostBreathCount);
+const breathAlphas = new Float32Array(frostBreathCount);
+const breathSeeds = new Float32Array(frostBreathCount);
+
+for (let i = 0; i < frostBreathCount; i++) {
+  breathSeeds[i] = Math.random() * 100.0;
+  breathSizes[i] = 1.0;
+  breathAlphas[i] = 0.0;
+  frostBreathPuffs.push({
+    offset: i / frostBreathCount,
+    spreadX: (Math.random() - 0.5) * 1.15,
+    spreadY: (Math.random() - 0.5) * 0.45,
+    drift: 0.75 + Math.random() * 0.55,
+  });
+}
+
+export const frostBreathGeo = new THREE.BufferGeometry();
+frostBreathGeo.setAttribute("position", new THREE.BufferAttribute(breathPositions, 3));
+frostBreathGeo.setAttribute("aSize", new THREE.BufferAttribute(breathSizes, 1));
+frostBreathGeo.setAttribute("aAlpha", new THREE.BufferAttribute(breathAlphas, 1));
+frostBreathGeo.setAttribute("aSeed", new THREE.BufferAttribute(breathSeeds, 1));
+
+export const frostBreathMat = new THREE.ShaderMaterial({
+  uniforms: {
+    uTime: { value: 0 },
+    uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) },
+  },
+  vertexShader: `
+    attribute float aSize;
+    attribute float aAlpha;
+    attribute float aSeed;
+    uniform float uPixelRatio;
+    varying float vAlpha;
+    varying float vSeed;
+    void main() {
+      vAlpha = aAlpha;
+      vSeed = aSeed;
+      vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+      gl_Position = projectionMatrix * mvPos;
+      gl_PointSize = aSize * uPixelRatio * (185.0 / max(0.6, -mvPos.z));
+    }
+  `,
+  fragmentShader: `
+    uniform float uTime;
+    varying float vAlpha;
+    varying float vSeed;
+    float hash(vec2 p) {
+      return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+    }
+    float noise(vec2 p) {
+      vec2 i = floor(p);
+      vec2 f = fract(p);
+      vec2 u = f * f * (3.0 - 2.0 * f);
+      return mix(
+        mix(hash(i + vec2(0.0, 0.0)), hash(i + vec2(1.0, 0.0)), u.x),
+        mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
+        u.y
+      );
+    }
+    void main() {
+      vec2 uv = gl_PointCoord - 0.5;
+      float d = length(uv) * 2.0;
+      if (d > 1.0) discard;
+      float radial = pow(1.0 - d, 1.9);
+      vec2 nUv = uv * 3.8 + vec2(vSeed, uTime * 0.45);
+      float wisp = noise(nUv) * 0.6 + noise(nUv * 2.1 - vec2(uTime * 0.25, 0.0)) * 0.4;
+      float alpha = radial * smoothstep(0.18, 0.92, wisp + radial * 0.42) * vAlpha;
+      if (alpha < 0.01) discard;
+      vec3 col = mix(vec3(0.80, 0.90, 0.99), vec3(0.97, 0.99, 1.0), radial);
+      gl_FragColor = vec4(col, alpha);
+    }
+  `,
+  transparent: true,
+  depthWrite: false,
+});
+
+export const frostBreathPoints = new THREE.Points(frostBreathGeo, frostBreathMat);
+frostBreathGroup.add(frostBreathPoints);
+// Attach directly to headPivot at local mouth/chin height (y=0.4 -> world 24.4)
+// so volumetric frost breath turns and tilts seamlessly with the character's head!
+frostBreathGroup.position.set(0, 0.4, 4.35);
+if (parts.headPivot) {
+  parts.headPivot.add(frostBreathGroup);
+} else {
+  frostBreathGroup.position.set(0, 24.4, 4.35);
+  playerRoot.add(frostBreathGroup);
+}

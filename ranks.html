@@ -1,93 +1,770 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ranks — Wakanda SMP</title>
-  <link rel="stylesheet" href="style.css" />
-  <style>
-    body.subpage {
-      margin: 0;
-      min-height: 100vh;
-      overflow-y: auto;
-      background: radial-gradient(circle at 50% 0%, #3d1212 0%, #140a0c 48%, #090b0f 100%);
-      color: #f3f4f6;
-      font-family: system-ui, -apple-system, sans-serif;
-    }
-    .sub-wrap { max-width: 980px; margin: 0 auto; padding: 38px 20px 64px; }
-    .sub-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 30px; }
-    .sub-title { margin: 0; font-size: clamp(28px, 4vw, 40px); letter-spacing: 0.04em; color: #ff9c42; }
-    .sub-sub { margin: 6px 0 0; font-size: 14px; color: #d6c5bc; }
-    .rank-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 16px; }
-    .rank-card {
-      padding: 20px 18px;
-      background: rgba(24, 14, 16, 0.85);
-      border: 1px solid rgba(255, 130, 67, 0.35);
-      border-radius: 12px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-      display: flex; flex-direction: column; gap: 12px;
-    }
-    .rank-card.featured { border-color: #ff6b35; box-shadow: 0 12px 40px rgba(220, 38, 38, 0.25); }
-    .rank-name { font-size: 18px; font-weight: 800; letter-spacing: 0.05em; }
-    .rank-list { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.7; color: #e5e7eb; }
-    .rank-price { margin-top: auto; font-size: 13px; font-weight: 700; color: #ffd43b; }
-  </style>
-</head>
-<body class="subpage">
-  <main class="sub-wrap">
-    <div class="sub-top">
-      <div>
-        <h1 class="sub-title">RANKS — CAMPFIRE</h1>
-        <p class="sub-sub">Pilih peringkat survival untuk prefix eksklusif, kuota sethome tambahan, dan benefit harian Wakanda SMP.</p>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ranks — Wakanda SMP</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/silkscreen@5.0.14/400.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/silkscreen@5.0.14/700.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5.0.18/400.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5.0.18/700.css" />
+    <style>
+      :root {
+        --bg: #0c0705;
+        --bg-panel: #150d09;
+        --bg-panel-2: #1f140e;
+        --line: #3a2419;
+        --line-hot: #7c3f1d;
+        --ink: #f6ede4;
+        --ink-muted: #b39d8c;
+        --ember: #ff7b1b;
+        --gold: #fbbf24;
+        --crimson: #dc2626;
+        --font-pixel: "Silkscreen", ui-monospace, monospace;
+        --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+        --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      *, *::before, *::after {
+        box-sizing: border-box;
+      }
+
+      html, body {
+        margin: 0;
+        padding: 0;
+        min-height: 100%;
+        background-color: var(--bg);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body {
+        background-image:
+          radial-gradient(ellipse 80% 45% at 50% 108%, rgba(220, 38, 38, 0.24), transparent 70%),
+          radial-gradient(ellipse 55% 35% at 88% 8%, rgba(255, 123, 27, 0.14), transparent 68%),
+          linear-gradient(180deg, #0b0604 0%, #120a06 55%, #160a06 100%);
+        background-attachment: fixed;
+      }
+
+      /* Arrival reveal from campfire dive */
+      .reveal-flame {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        pointer-events: none;
+        background: radial-gradient(circle at 50% 50%, #ffea7a 0%, #ff7b1b 24%, #b91c1c 56%, #140606 100%);
+        animation: flameReveal 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+      @keyframes flameReveal {
+        0% { opacity: 1; transform: scale(1); }
+        100% { opacity: 0; transform: scale(1.65); }
+      }
+
+      .forge-shell {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 28px 24px 72px;
+      }
+
+      /* Minimal standalone header strip — no shared navbar */
+      .forge-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--line);
+        margin-bottom: 40px;
+      }
+
+      .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--ink);
+        text-decoration: none;
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        padding: 9px 14px;
+        background: var(--bg-panel);
+        border: 1px solid var(--line);
+        transition: border-color 0.16s ease, color 0.16s ease, background 0.16s ease;
+      }
+      .back-link:hover,
+      .back-link:focus-visible {
+        border-color: var(--ember);
+        color: var(--gold);
+        background: var(--bg-panel-2);
+        outline: none;
+      }
+
+      .forge-stamp {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        color: var(--ink-muted);
+        text-transform: uppercase;
+      }
+      .forge-stamp strong {
+        color: var(--ember);
+      }
+
+      /* Hero block */
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+        gap: 28px;
+        align-items: end;
+        margin-bottom: 36px;
+      }
+
+      .eyebrow {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.18em;
+        color: var(--ember);
+        text-transform: uppercase;
+        margin-bottom: 12px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .eyebrow::before {
+        content: "";
+        width: 8px;
+        height: 8px;
+        background: var(--ember);
+        box-shadow: 0 0 10px var(--ember);
+        display: inline-block;
+      }
+
+      h1 {
+        margin: 0 0 12px;
+        font-family: var(--font-pixel);
+        font-size: clamp(28px, 4.2vw, 46px);
+        line-height: 1.12;
+        letter-spacing: 0.02em;
+        color: #fff6ec;
+        text-shadow: 0 3px 0 #4a1406, 0 0 28px rgba(255, 123, 27, 0.25);
+      }
+
+      .lead {
+        margin: 0;
+        font-size: 15px;
+        line-height: 1.6;
+        color: var(--ink-muted);
+        max-width: 58ch;
+      }
+
+      .selected-pill {
+        background: var(--bg-panel);
+        border: 1px solid var(--line-hot);
+        padding: 16px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .selected-pill-label {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        letter-spacing: 0.14em;
+        color: var(--ink-muted);
+        text-transform: uppercase;
+      }
+      .selected-pill-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .selected-tier-name {
+        font-family: var(--font-pixel);
+        font-size: 18px;
+        color: var(--ember);
+      }
+      .selected-tier-price {
+        font-family: var(--font-mono);
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--gold);
+      }
+      .selected-cta {
+        margin-top: 4px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 9px 12px;
+        background: linear-gradient(180deg, #ff8d2b 0%, #c2410c 100%);
+        color: #160702;
+        text-decoration: none;
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 700;
+        border: 1px solid #fdba74;
+        transition: filter 0.14s ease;
+      }
+      .selected-cta:hover,
+      .selected-cta:focus-visible {
+        filter: brightness(1.1);
+        outline: none;
+      }
+
+      /* Live Minecraft Chat Prefix Simulator */
+      .console {
+        background: #080403;
+        border: 1px solid var(--line-hot);
+        box-shadow: inset 0 1px 0 rgba(255, 160, 74, 0.25), 0 18px 40px rgba(0, 0, 0, 0.45);
+        margin-bottom: 34px;
+      }
+      .console-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 16px;
+        background: #170d08;
+        border-bottom: 1px solid var(--line);
+        font-family: var(--font-mono);
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        color: var(--gold);
+        text-transform: uppercase;
+      }
+      .console-live {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: var(--ink-muted);
+      }
+      .console-dot {
+        width: 7px;
+        height: 7px;
+        background: #22c55e;
+        box-shadow: 0 0 8px #22c55e;
+      }
+      .console-body {
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .chat-screen {
+        padding: 15px 16px;
+        background: rgba(0, 0, 0, 0.62);
+        border-left: 3px solid var(--ember);
+        font-family: var(--font-mono);
+        font-size: 14px;
+        line-height: 1.65;
+        color: #f8fafc;
+        word-break: break-word;
+      }
+      .chat-time {
+        color: #6b5a4e;
+        margin-right: 8px;
+        font-size: 12px;
+      }
+      .chat-prefix {
+        font-weight: 700;
+        margin-right: 6px;
+      }
+      .chat-controls {
+        display: grid;
+        grid-template-columns: 180px minmax(0, 1fr);
+        gap: 10px;
+      }
+      .chat-input {
+        width: 100%;
+        padding: 10px 12px;
+        background: #120b07;
+        border: 1px solid var(--line);
+        color: var(--ink);
+        font-family: var(--font-mono);
+        font-size: 13px;
+      }
+      .chat-input:focus-visible {
+        border-color: var(--ember);
+        outline: none;
+      }
+      .preset-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+      .preset-label {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--ink-muted);
+      }
+      .preset-chip {
+        background: var(--bg-panel);
+        border: 1px solid var(--line);
+        color: var(--ink-muted);
+        font-family: var(--font-mono);
+        font-size: 11px;
+        padding: 5px 10px;
+        cursor: pointer;
+        transition: border-color 0.14s ease, color 0.14s ease;
+      }
+      .preset-chip:hover,
+      .preset-chip:focus-visible {
+        border-color: var(--ember);
+        color: var(--ink);
+        outline: none;
+      }
+
+      /* Tier cards */
+      .tiers-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 40px;
+      }
+      .rank-card {
+        position: relative;
+        background: var(--bg-panel);
+        border: 1px solid var(--line);
+        border-top: 4px solid var(--tier-color, var(--ember));
+        padding: 20px 18px 18px;
+        text-align: left;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        color: inherit;
+        transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+      }
+      .rank-card:hover {
+        background: var(--bg-panel-2);
+        border-color: var(--tier-color, var(--ember));
+        transform: translateY(-2px);
+      }
+      .rank-card:focus-visible {
+        outline: 2px solid var(--gold);
+        outline-offset: 2px;
+      }
+      .rank-card.selected {
+        background: #23140c;
+        border-color: var(--tier-color, var(--ember));
+        box-shadow: 0 0 0 1px var(--tier-color, var(--ember)), 0 12px 28px rgba(0, 0, 0, 0.45);
+      }
+      .rank-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .rank-name {
+        font-family: var(--font-pixel);
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--tier-color, var(--ember));
+      }
+      .rank-badge {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        padding: 2px 6px;
+        border: 1px solid var(--line);
+        color: var(--ink-muted);
+        text-transform: uppercase;
+      }
+      .rank-card.selected .rank-badge {
+        border-color: var(--tier-color, var(--ember));
+        color: var(--ink);
+      }
+      .rank-list {
+        margin: 0;
+        padding-left: 16px;
+        font-size: 13px;
+        line-height: 1.7;
+        color: #e4d8cd;
+      }
+      .rank-price {
+        margin-top: auto;
+        padding-top: 12px;
+        border-top: 1px solid var(--line);
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        font-family: var(--font-mono);
+      }
+      .rank-price strong {
+        font-size: 14px;
+        color: var(--gold);
+      }
+      .rank-price span {
+        font-size: 11px;
+        color: var(--ink-muted);
+      }
+
+      /* Forge spec table */
+      .table-section h2 {
+        margin: 0 0 14px;
+        font-family: var(--font-pixel);
+        font-size: 15px;
+        letter-spacing: 0.04em;
+        color: var(--gold);
+      }
+      .table-wrap {
+        overflow-x: auto;
+        border: 1px solid var(--line);
+        background: var(--bg-panel);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-family: var(--font-mono);
+        font-size: 12.5px;
+      }
+      th, td {
+        padding: 12px 14px;
+        text-align: left;
+        border-bottom: 1px solid var(--line);
+        white-space: nowrap;
+      }
+      th {
+        background: #1c110b;
+        color: var(--ink-muted);
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      tbody tr:last-child td {
+        border-bottom: none;
+      }
+      tbody tr:hover td {
+        background: rgba(255, 123, 27, 0.05);
+      }
+
+      @media (max-width: 960px) {
+        .hero {
+          grid-template-columns: 1fr;
+        }
+        .tiers-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 600px) {
+        .forge-shell {
+          padding: 18px 14px 56px;
+        }
+        .tiers-grid {
+          grid-template-columns: 1fr;
+        }
+        .chat-controls {
+          grid-template-columns: 1fr;
+        }
+        .forge-stamp {
+          display: none;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .reveal-flame {
+          animation: none;
+          display: none;
+        }
+        .rank-card {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="reveal-flame" aria-hidden="true"></div>
+
+    <div class="forge-shell">
+      <div class="forge-topbar">
+        <a href="index.html" class="back-link">← Kembali ke Camp</a>
+        <div class="forge-stamp">WAKANDA SMP • <strong>PLAY.WAKANDASMP.ID</strong></div>
       </div>
-      <a class="mc-btn mc-btn-dark" href="index.html" style="text-decoration:none; padding:0 18px; height:40px; display:inline-flex; align-items:center;">← Kembali</a>
+
+      <header class="hero">
+        <div>
+          <div class="eyebrow">Campfire Forge Tiers</div>
+          <h1>RANKS WAKANDA SMP</h1>
+          <p class="lead">
+            Pilih salah satu peringkat permanen di bawah untuk menguji tampilan prefix, glow nama, dan fitur
+            survival langsung di konsol chat Minecraft.
+          </p>
+        </div>
+
+        <aside class="selected-pill" aria-live="polite">
+          <div class="selected-pill-label">Rank Dipilih</div>
+          <div class="selected-pill-row">
+            <div class="selected-tier-name" id="selected-tier-name">PALADIN</div>
+            <div class="selected-tier-price" id="selected-tier-price">Rp 65.000</div>
+          </div>
+          <a href="marketplace.html" class="selected-cta">Buka Marketplace →</a>
+        </aside>
+      </header>
+
+      <section class="console" aria-label="Simulasi chat prefix Minecraft">
+        <div class="console-head">
+          <span>Simulasi Chat In-Game</span>
+          <span class="console-live"><span class="console-dot" aria-hidden="true"></span>Preview Langsung</span>
+        </div>
+        <div class="console-body">
+          <div class="chat-screen">
+            <span class="chat-time">[21:42]</span>
+            <span class="chat-prefix" id="preview-prefix" style="color:#ff922b;text-shadow:0 0 10px rgba(255,146,43,0.55);">[Paladin]</span>
+            <span id="preview-name" style="color:#ffedd5;">FrostWalker</span>:
+            <span id="preview-msg" style="color:#e5e7eb;">Halo camp! Siap survival malam ini?</span>
+          </div>
+
+          <div class="chat-controls">
+            <input
+              id="chat-name-input"
+              class="chat-input"
+              type="text"
+              maxlength="16"
+              value="FrostWalker"
+              aria-label="Username Minecraft"
+              placeholder="Username..."
+            />
+            <input
+              id="chat-msg-input"
+              class="chat-input"
+              type="text"
+              maxlength="80"
+              value="Halo camp! Siap survival malam ini?"
+              aria-label="Pesan contoh di chat"
+              placeholder="Ketik pesan contoh..."
+            />
+          </div>
+
+          <div class="preset-row">
+            <span class="preset-label">Coba pesan:</span>
+            <button type="button" class="preset-chip" data-msg="Halo camp! Siap survival malam ini?">Sapa camp</button>
+            <button type="button" class="preset-chip" data-msg="Ada yang mau trade emerald di spawn?">Trade spawn</button>
+            <button type="button" class="preset-chip" data-msg="Gas ekspedisi Nether bareng!">Ekspedisi Nether</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="tiers-grid" aria-label="Daftar rank permanen">
+        <button
+          type="button"
+          class="rank-card"
+          style="--tier-color:#a3e635;"
+          data-tier="SCOUT"
+          data-price="Rp 15.000"
+          data-prefix="[Scout]"
+          data-color="#a3e635"
+          data-glow="none"
+          data-name-color="#e5e7eb"
+        >
+          <div class="rank-head">
+            <span class="rank-name">SCOUT</span>
+            <span class="rank-badge">Dasar</span>
+          </div>
+          <ul class="rank-list">
+            <li>Prefix [Scout] di chat</li>
+            <li>4 slot /sethome</li>
+            <li>1 bonus claim block/hari</li>
+            <li>Akses /hat</li>
+          </ul>
+          <div class="rank-price">
+            <strong>Rp 15.000</strong>
+            <span>permanen</span>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          class="rank-card"
+          style="--tier-color:#38bdf8;"
+          data-tier="WARDEN"
+          data-price="Rp 35.000"
+          data-prefix="[Warden]"
+          data-color="#38bdf8"
+          data-glow="0 0 8px rgba(56,189,248,0.45)"
+          data-name-color="#bae6fd"
+        >
+          <div class="rank-head">
+            <span class="rank-name">WARDEN</span>
+            <span class="rank-badge">Populer</span>
+          </div>
+          <ul class="rank-list">
+            <li>Prefix [Warden] + warna nick</li>
+            <li>7 slot /sethome</li>
+            <li>3 slot /pv pribadi</li>
+            <li>Akses /workbench</li>
+          </ul>
+          <div class="rank-price">
+            <strong>Rp 35.000</strong>
+            <span>permanen</span>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          class="rank-card selected"
+          style="--tier-color:#ff922b;"
+          data-tier="PALADIN"
+          data-price="Rp 65.000"
+          data-prefix="[Paladin]"
+          data-color="#ff922b"
+          data-glow="0 0 10px rgba(255,146,43,0.55)"
+          data-name-color="#ffedd5"
+        >
+          <div class="rank-head">
+            <span class="rank-name">PALADIN</span>
+            <span class="rank-badge">Terpilih</span>
+          </div>
+          <ul class="rank-list">
+            <li>Prefix [Paladin] + partikel api</li>
+            <li>10 slot /sethome</li>
+            <li>4 slot /pv pribadi</li>
+            <li>Prioritas antrean server</li>
+          </ul>
+          <div class="rank-price">
+            <strong>Rp 65.000</strong>
+            <span>permanen</span>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          class="rank-card"
+          style="--tier-color:#ff6b6b;"
+          data-tier="MONARCH"
+          data-price="Rp 120.000"
+          data-prefix="[Monarch]"
+          data-color="#ff6b6b"
+          data-glow="0 0 14px rgba(255,107,107,0.75)"
+          data-name-color="#fef08a"
+        >
+          <div class="rank-head">
+            <span class="rank-name">MONARCH</span>
+            <span class="rank-badge">Maksimal</span>
+          </div>
+          <ul class="rank-list">
+            <li>Prefix kustom &amp; glow nama</li>
+            <li>12 slot /sethome</li>
+            <li>5 slot /pv penuh (54 slot)</li>
+            <li>Semua perintah utilitas</li>
+          </ul>
+          <div class="rank-price">
+            <strong>Rp 120.000</strong>
+            <span>permanen</span>
+          </div>
+        </button>
+      </section>
+
+      <section class="table-section" aria-label="Perbandingan fitur rank">
+        <h2>PERBANDINGAN SINGKAT</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Harga Permanen</th>
+                <th>/sethome</th>
+                <th>Player Vault</th>
+                <th>Bonus Utama</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="color:#a3e635;font-weight:700;">Scout</td>
+                <td>Rp 15.000</td>
+                <td>4 slot</td>
+                <td>1 slot</td>
+                <td>/hat &amp; claim block harian</td>
+              </tr>
+              <tr>
+                <td style="color:#38bdf8;font-weight:700;">Warden</td>
+                <td>Rp 35.000</td>
+                <td>7 slot</td>
+                <td>3 slot</td>
+                <td>/workbench &amp; warna nick</td>
+              </tr>
+              <tr>
+                <td style="color:#ff922b;font-weight:700;">Paladin</td>
+                <td>Rp 65.000</td>
+                <td>10 slot</td>
+                <td>4 slot</td>
+                <td>Partikel api &amp; prioritas antrean</td>
+              </tr>
+              <tr>
+                <td style="color:#ff6b6b;font-weight:700;">Monarch</td>
+                <td>Rp 120.000</td>
+                <td>12 slot</td>
+                <td>5 slot (54/pv)</td>
+                <td>Prefix kustom &amp; semua utilitas</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
     </div>
 
-    <section class="rank-grid" aria-label="Daftar Rank Wakanda SMP">
-      <article class="rank-card">
-        <div class="rank-name" style="color:#a3e635;">SCOUT</div>
-        <ul class="rank-list">
-          <li>Prefix [Scout] di chat</li>
-          <li>4 slot /sethome</li>
-          <li>1 bonus claim block/hari</li>
-          <li>Akses /hat</li>
-        </ul>
-        <div class="rank-price">Rp 15.000 / permanen</div>
-      </article>
+    <script>
+      const cards = document.querySelectorAll(".rank-card");
+      const prefixEl = document.getElementById("preview-prefix");
+      const nameEl = document.getElementById("preview-name");
+      const msgEl = document.getElementById("preview-msg");
+      const nameInput = document.getElementById("chat-name-input");
+      const msgInput = document.getElementById("chat-msg-input");
+      const tierNameEl = document.getElementById("selected-tier-name");
+      const tierPriceEl = document.getElementById("selected-tier-price");
 
-      <article class="rank-card">
-        <div class="rank-name" style="color:#38bdf8;">WARDEN</div>
-        <ul class="rank-list">
-          <li>Prefix [Warden] + warna nick</li>
-          <li>7 slot /sethome</li>
-          <li>3 slot /pv pribadi</li>
-          <li>Akses /workbench</li>
-        </ul>
-        <div class="rank-price">Rp 35.000 / permanen</div>
-      </article>
+      cards.forEach((card) => {
+        card.addEventListener("click", () => {
+          cards.forEach((c) => {
+            c.classList.remove("selected");
+            const badge = c.querySelector(".rank-badge");
+            if (badge && badge.textContent === "Terpilih") {
+              badge.textContent =
+                c.dataset.tier === "SCOUT"
+                  ? "Dasar"
+                  : c.dataset.tier === "WARDEN"
+                  ? "Populer"
+                  : c.dataset.tier === "MONARCH"
+                  ? "Maksimal"
+                  : "Standar";
+            }
+          });
+          card.classList.add("selected");
+          const activeBadge = card.querySelector(".rank-badge");
+          if (activeBadge) activeBadge.textContent = "Terpilih";
 
-      <article class="rank-card featured">
-        <div class="rank-name" style="color:#ff922b;">PALADIN</div>
-        <ul class="rank-list">
-          <li>Prefix [Paladin] + partikel api</li>
-          <li>10 slot /sethome</li>
-          <li>4 slot /pv pribadi</li>
-          <li>Prioritas antrean server</li>
-        </ul>
-        <div class="rank-price">Rp 65.000 / permanen</div>
-      </article>
+          prefixEl.textContent = card.dataset.prefix;
+          prefixEl.style.color = card.dataset.color;
+          prefixEl.style.textShadow = card.dataset.glow;
+          nameEl.style.color = card.dataset.nameColor;
 
-      <article class="rank-card">
-        <div class="rank-name" style="color:#ff6b6b;">MONARCH</div>
-        <ul class="rank-list">
-          <li>Prefix kustom &amp; glow nama</li>
-          <li>12 slot /sethome</li>
-          <li>5 slot /pv penuh (54 slot)</li>
-          <li>Semua perintah utilitas</li>
-        </ul>
-        <div class="rank-price">Rp 120.000 / permanen</div>
-      </article>
-    </section>
-  </main>
-</body>
+          tierNameEl.textContent = card.dataset.tier;
+          tierNameEl.style.color = card.dataset.color;
+          tierPriceEl.textContent = card.dataset.price;
+        });
+      });
+
+      nameInput.addEventListener("input", () => {
+        nameEl.textContent = nameInput.value.trim() || "FrostWalker";
+      });
+
+      msgInput.addEventListener("input", () => {
+        msgEl.textContent = msgInput.value.trim() || "Halo camp!";
+      });
+
+      document.querySelectorAll(".preset-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          msgInput.value = chip.dataset.msg;
+          msgEl.textContent = chip.dataset.msg;
+        });
+      });
+
+      setTimeout(() => {
+        const rev = document.querySelector(".reveal-flame");
+        if (rev) rev.remove();
+      }, 800);
+    </script>
+  </body>
 </html>

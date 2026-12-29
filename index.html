@@ -48,6 +48,28 @@
       <!-- Top Right Utility Bar -->
       <div class="top-right-bar interactive">
         <button
+          id="btn-ambient"
+          class="mc-btn icon-btn"
+          title="Suara Ambient Camp"
+          aria-label="Toggle suara ambient"
+          aria-pressed="false"
+        >
+          <svg
+            width="19"
+            height="19"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#1e1e1f"
+            stroke-width="2.2"
+            stroke-linecap="square"
+          >
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="22" y1="9" x2="16" y2="15"></line>
+            <line x1="16" y1="9" x2="22" y2="15"></line>
+          </svg>
+        </button>
+
+        <button
           id="btn-settings"
           class="mc-btn icon-btn"
           title="Settings"
@@ -188,6 +210,16 @@
       >
         ↓ SCROLL: CHOOSE YOUR PATH
       </button>
+
+      <!-- 1-Click Server IP Widget (Main Menu) -->
+      <div id="server-ip-widget" class="server-ip-widget" aria-label="Status Server Wakanda SMP">
+        <span class="srv-dot" aria-hidden="true"></span>
+        <div class="srv-meta">
+          <span class="srv-ip">play.wakandasmp.id</span>
+          <span class="srv-status">Online • 42 pemain</span>
+        </div>
+        <button id="btn-copy-ip" type="button" class="srv-copy-btn">Salin IP</button>
+      </div>
 
       <!-- Floating Nametag above 3D Player Head -->
       <div id="nametag">FrostWalker</div>

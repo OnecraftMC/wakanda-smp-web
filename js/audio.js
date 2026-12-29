@@ -1,16 +1,26 @@
 export const audioState = {
   ctx: null,
   enabled: true,
+  ambientOn: false,
+  windNode: null,
+  windGain: null,
+  crackleTimer: null,
 };
+
+function ensureAudioCtx() {
+  if (!audioState.ctx) {
+    audioState.ctx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if (audioState.ctx.state === "suspended") {
+    audioState.ctx.resume();
+  }
+  return audioState.ctx;
+}
 
 export function playClick(pitch = 420) {
   if (!audioState.enabled) return;
   try {
-    if (!audioState.ctx) {
-      audioState.ctx = new (window.AudioContext || window.webkitAudioContext)();
-    }
-    const ctx = audioState.ctx;
-    if (ctx.state === "suspended") ctx.resume();
+    const ctx = ensureAudioCtx();
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = "square";
@@ -28,6 +38,83 @@ export function playClick(pitch = 420) {
   } catch (e) {
     /* silent fallback */
   }
+}
+
+// Procedural winter wind + campfire crackle (zero external audio files!)
+export function setAmbientAudio(enable) {
+  audioState.ambientOn = Boolean(enable);
+  if (!enable) {
+    if (audioState.windNode) {
+      try { audioState.windNode.stop(); } catch (_) {}
+      audioState.windNode = null;
+    }
+    if (audioState.crackleTimer) {
+      clearInterval(audioState.crackleTimer);
+      audioState.crackleTimer = null;
+    }
+    return false;
+  }
+  try {
+    const ctx = ensureAudioCtx();
+    // Soft winter wind using low-pass filtered looping noise buffer
+    const bufLen = ctx.sampleRate * 2;
+    const buffer = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufLen; i++) {
+      data[i] = Math.random() * 2 - 1;
+    }
+    const wind = ctx.createBufferSource();
+    wind.buffer = buffer;
+    wind.loop = true;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = 340;
+
+    const gain = ctx.createGain();
+    gain.gain.value = 0.032;
+
+    wind.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    wind.start();
+
+    audioState.windNode = wind;
+    audioState.windGain = gain;
+
+    // Gentle randomized campfire crackles
+    audioState.crackleTimer = setInterval(() => {
+      if (!audioState.ambientOn || document.hidden || window.__wakandaInactive) return;
+      if (Math.random() > 0.55) return;
+      try {
+        const popLen = Math.floor(ctx.sampleRate * 0.025);
+        const popBuf = ctx.createBuffer(1, popLen, ctx.sampleRate);
+        const pData = popBuf.getChannelData(0);
+        for (let i = 0; i < popLen; i++) {
+          pData[i] = (Math.random() * 2 - 1) * (1 - i / popLen);
+        }
+        const src = ctx.createBufferSource();
+        src.buffer = popBuf;
+        const bp = ctx.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.frequency.value = 1200 + Math.random() * 1400;
+        const pg = ctx.createGain();
+        pg.gain.value = 0.018 + Math.random() * 0.022;
+        src.connect(bp);
+        bp.connect(pg);
+        pg.connect(ctx.destination);
+        src.start();
+      } catch (_) {}
+    }, 380);
+    return true;
+  } catch (e) {
+    audioState.ambientOn = false;
+    return false;
+  }
+}
+
+export function toggleAmbientAudio() {
+  return setAmbientAudio(!audioState.ambientOn);
 }
 
 let toastTimer = null;

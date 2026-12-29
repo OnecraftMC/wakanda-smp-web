@@ -1,0 +1,292 @@
+/* ============================================================
+   Wakanda SMP — Shared Subpage Design System (Minecraft-Tactile)
+   Sharp bevels, crisp contrast, zero generic glassmorphism.
+   ============================================================ */
+:root {
+  --sp-bg: #0c0f13;
+  --sp-surface: #141920;
+  --sp-surface-2: #1a212b;
+  --sp-border: #2a3442;
+  --sp-border-light: #3d4b5e;
+  --sp-text: #eef2f6;
+  --sp-muted: #9aa7b8;
+  --sp-emerald: #3ecf8e;
+  --sp-emerald-dark: #1d6b48;
+  --sp-amber: #f59e0b;
+  --sp-red: #e5484d;
+  --sp-sky: #38bdf8;
+  --sp-indigo: #7c83f5;
+  --sp-font-display: "Silkscreen", ui-monospace, SFMono-Regular, monospace;
+  --sp-font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --sp-font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body.sp-body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  background-color: var(--sp-bg);
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 32px 32px;
+  color: var(--sp-text);
+  font-family: var(--sp-font-body);
+  line-height: 1.5;
+  overflow-y: auto;
+  overflow-x: hidden;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* Accent tint strips per page (subtle, architectural) */
+body.theme-play { --sp-accent: #3ecf8e; }
+body.theme-ranks { --sp-accent: #f59e0b; }
+body.theme-vault { --sp-accent: #38bdf8; }
+body.theme-market { --sp-accent: #f472b6; }
+body.theme-discord { --sp-accent: #7c83f5; }
+
+.sp-nav {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(12, 15, 19, 0.94);
+  border-bottom: 2px solid var(--sp-border);
+  padding: 10px max(16px, env(safe-area-inset-left));
+}
+.sp-nav-inner {
+  max-width: 1040px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.sp-brand {
+  font-family: var(--sp-font-display);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--sp-text);
+  text-decoration: none;
+  letter-spacing: 0.04em;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.sp-brand-mark {
+  width: 12px;
+  height: 12px;
+  background: var(--sp-accent, var(--sp-emerald));
+  box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.35), inset 2px 2px 0 rgba(255, 255, 255, 0.35);
+}
+.sp-links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.sp-link {
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sp-muted);
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition: color 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+}
+.sp-link:hover {
+  color: var(--sp-text);
+  background: var(--sp-surface);
+}
+.sp-link.active {
+  color: var(--sp-accent, var(--sp-emerald));
+  border-color: var(--sp-border-light);
+  background: var(--sp-surface);
+}
+
+.sp-container {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 36px max(16px, env(safe-area-inset-left)) 72px;
+}
+
+.sp-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 22px;
+  border-bottom: 2px solid var(--sp-border);
+  margin-bottom: 28px;
+  flex-wrap: wrap;
+}
+.sp-eyebrow {
+  font-family: var(--sp-font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sp-accent, var(--sp-emerald));
+  margin-bottom: 8px;
+}
+.sp-title {
+  margin: 0;
+  font-family: var(--sp-font-display);
+  font-size: clamp(22px, 4vw, 34px);
+  line-height: 1.15;
+  color: var(--sp-text);
+}
+.sp-lead {
+  margin: 10px 0 0;
+  max-width: 620px;
+  font-size: 14px;
+  color: var(--sp-muted);
+}
+
+/* Tactile beveled Minecraft-style button */
+.sp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 16px;
+  font-family: var(--sp-font-body);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--sp-text);
+  background: var(--sp-surface-2);
+  border: 2px solid var(--sp-border-light);
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.08s ease, background 0.14s ease, border-color 0.14s ease;
+}
+.sp-btn:hover {
+  background: #232d3b;
+  border-color: #53647c;
+}
+.sp-btn:active {
+  transform: translateY(1px);
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.35);
+}
+.sp-btn-primary {
+  background: var(--sp-accent, var(--sp-emerald));
+  color: #091015;
+  border-color: rgba(255, 255, 255, 0.25);
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+}
+.sp-btn-primary:hover {
+  filter: brightness(1.08);
+  background: var(--sp-accent, var(--sp-emerald));
+}
+
+.sp-panel {
+  background: var(--sp-surface);
+  border: 2px solid var(--sp-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  padding: 20px;
+}
+
+.sp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 16px;
+}
+
+.sp-card {
+  background: var(--sp-surface);
+  border: 2px solid var(--sp-border);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sp-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sp-card h3 {
+  margin: 0;
+  font-family: var(--sp-font-display);
+  font-size: 13px;
+  color: var(--sp-text);
+}
+.sp-card p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--sp-muted);
+}
+.sp-tag {
+  font-family: var(--sp-font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 7px;
+  background: var(--sp-bg);
+  border: 1px solid var(--sp-border-light);
+  color: var(--sp-accent, var(--sp-emerald));
+  white-space: nowrap;
+}
+
+.sp-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sp-tab {
+  padding: 7px 13px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--sp-bg);
+  color: var(--sp-muted);
+  border: 2px solid var(--sp-border);
+  cursor: pointer;
+}
+.sp-tab:hover { color: var(--sp-text); }
+.sp-tab.active {
+  color: #091015;
+  background: var(--sp-accent, var(--sp-emerald));
+  border-color: var(--sp-accent, var(--sp-emerald));
+}
+
+.sp-mono { font-family: var(--sp-font-mono); }
+
+.sp-status-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background: #22c55e;
+  margin-right: 6px;
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.7);
+}
+
+/* Shared burn transition SVG compatibility */
+.burn-transition-svg {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 9999;
+  pointer-events: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--sp-accent, var(--sp-emerald));
+  outline-offset: 2px;
+}
+
+@media (max-width: 680px) {
+  .sp-container { padding-top: 24px; }
+  .sp-header { flex-direction: column; align-items: flex-start; }
+  .sp-nav-inner { gap: 8px; }
+}

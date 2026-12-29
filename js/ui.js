@@ -3,7 +3,7 @@ import { camState } from "./camera-state.js";
 import { pathUiFlags, scrambleText, syncPathUI, pathCards } from "./path-ui.js";
 import { getRawScrollProgress } from "./camera-runtime.js";
 import { playerState, applySkinCanvas, buildPlayerModel, shaderState } from "./character.js";
-import { audioState, playClick, showToast } from "./audio.js";
+import { audioState, playClick, showToast, toggleAmbientAudio } from "./audio.js";
 import { snowPoints } from "./pedestal.js";
 import { farWorldGroup, grassGroup } from "./world.js";
 import { embers } from "./props.js";
@@ -618,5 +618,77 @@ window.addEventListener("keydown", (e) => {
       syncPathUI("portrait");
       showToast("Kamera kembali ke karakter.");
     }
+  }
+});
+
+
+// ============================================================
+// Ambient Camp Audio Toggle (Web Audio API procedural)
+// ============================================================
+const ambientBtn = document.getElementById("btn-ambient");
+if (ambientBtn) {
+  ambientBtn.addEventListener("click", () => {
+    const on = toggleAmbientAudio();
+    ambientBtn.classList.toggle("ambient-active", on);
+    ambientBtn.setAttribute("aria-pressed", String(on));
+    playClick(on ? 580 : 340);
+    showToast(on ? "Ambient api & angin malam aktif." : "Ambient dinonaktifkan.");
+  });
+}
+
+// ============================================================
+// 1-Click Server IP Widget (auto-hides inside close-up section)
+// ============================================================
+const serverIpWidget = document.getElementById("server-ip-widget");
+const copyIpBtn = document.getElementById("btn-copy-ip");
+if (copyIpBtn) {
+  copyIpBtn.addEventListener("click", () => {
+    const ip = "play.wakandasmp.id";
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(ip).then(
+        () => showToast(`IP disalin: ${ip}`),
+        () => showToast(`Salin manual: ${ip}`),
+      );
+    } else {
+      showToast(`Salin manual: ${ip}`);
+    }
+    playClick(620);
+  });
+}
+function syncIpWidgetScroll() {
+  if (!serverIpWidget) return;
+  const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  const sp = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+  serverIpWidget.classList.toggle("is-hidden", sp > 0.25);
+}
+window.addEventListener("scroll", syncIpWidgetScroll, { passive: true });
+syncIpWidgetScroll();
+
+// ============================================================
+// Keyboard Shortcuts inside Close-Up Section (1-4 & Esc)
+// ============================================================
+const KEY_MAP = { "1": "ranks", "2": "vaults", "3": "commands", "4": "keys" };
+document.addEventListener("keydown", (e) => {
+  if (window.__wakandaLoading || window.__wakandaInactive) return;
+  const tag = (e.target && e.target.tagName) || "";
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+  if (modalBackdrop.classList.contains("open")) return;
+  if (dressingDrawer.classList.contains("open")) return;
+  const craftModal = document.getElementById("crafting-modal");
+  if (craftModal && craftModal.classList.contains("open")) return;
+
+  if (!pathUiFlags.interactive) return;
+
+  if (KEY_MAP[e.key]) {
+    const targetId = KEY_MAP[e.key];
+    camState.hoveredId = null;
+    camState.lockedId = targetId;
+    syncPathUI(targetId);
+    playClick(520);
+  } else if (e.key === "Escape") {
+    camState.hoveredId = null;
+    camState.lockedId = null;
+    syncPathUI("portrait");
+    playClick(360);
   }
 });

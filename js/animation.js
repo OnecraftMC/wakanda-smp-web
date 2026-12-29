@@ -4,7 +4,7 @@ import { camState, getActiveCamId } from "./camera-state.js";
 import { CAMERA_PRESETS } from "./camera-presets.js";
 import { pathUiFlags, syncPathUI, scrambleHeadingLines, pathUiEl, pathHeadingMain, updateScrollTracker } from "./path-ui.js";
 import { getRawScrollProgress, computePreciseHeadAngles, isDragging, pointerNDC, smoothPointer, playerBasePos, scrollState } from "./camera-runtime.js";
-import { charShaderUniforms, shaderState, playerRoot, playerScale } from "./character.js";
+import { charShaderUniforms, shaderState, playerRoot, playerScale, frostBreathPuffs, frostBreathGroup, frostBreathGeo, frostBreathMat } from "./character.js";
 import { playerState } from "./character.js";
 import { parts } from "./character.js";
 import { sunHaloUniforms, cloudGroup, campfireLight, lanternLight, tentLight, vaultLight } from "./sky.js";
@@ -209,6 +209,37 @@ export function animate() {
     c.position.x += (0.18 + (idx % 3) * 0.05) * dt;
     if (c.position.x > 80) c.position.x = -80;
   });
+
+  // Animate volumetric frost breath smoke (hidden in Lite Mode)
+  if (frostBreathGroup) {
+    frostBreathGroup.visible = !liteModeState.enabled;
+    if (!liteModeState.enabled) {
+      frostBreathMat.uniforms.uTime.value = t;
+      const posArr = frostBreathGeo.attributes.position.array;
+      const sizeArr = frostBreathGeo.attributes.aSize.array;
+      const alphaArr = frostBreathGeo.attributes.aAlpha.array;
+      // Exhale rhythm: gentle breath out for ~55% of each 3.6s cycle
+      const breathRate = 0.28;
+      for (let i = 0; i < frostBreathPuffs.length; i++) {
+        const p = frostBreathPuffs[i];
+        const phase = (t * breathRate + p.offset * 0.42) % 1;
+        if (phase > 0.62) {
+          alphaArr[i] = 0;
+          continue;
+        }
+        const u = phase / 0.62;
+        const swirl = Math.sin(t * 1.8 + i * 1.3) * 0.48 * u;
+        posArr[i * 3] = p.spreadX * (0.35 + u * 1.55) + swirl;
+        posArr[i * 3 + 1] = p.spreadY * u + u * 1.15;
+        posArr[i * 3 + 2] = u * 6.2 * p.drift;
+        sizeArr[i] = 0.36 + u * 0.92;
+        alphaArr[i] = Math.sin(u * Math.PI) * (0.28 - u * 0.08);
+      }
+      frostBreathGeo.attributes.position.needsUpdate = true;
+      frostBreathGeo.attributes.aSize.needsUpdate = true;
+      frostBreathGeo.attributes.aAlpha.needsUpdate = true;
+    }
+  }
 
   // Gently bob glowing fireflies through the forest camp
   if (playerState.showSnow && !liteModeState.enabled) {
