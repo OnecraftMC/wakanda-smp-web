@@ -175,7 +175,7 @@
           Satu alamat untuk Java Edition dan Bedrock Edition. Bangun markas, klaim lahan anti-grief, dan simpan item penting di Player Vault.
         </p>
         <div class="ip-bar">
-          <div class="ip-code" id="server-ip">play.wakandasmp.id</div>
+          <div class="ip-code" id="server-ip">wakandasmp.xyz</div>
           <button type="button" id="copy-ip" class="copy-btn">SALIN IP</button>
           <div id="copy-msg">Java: default port 25565 • Bedrock: port 19132</div>
         </div>
@@ -196,13 +196,13 @@
         <ol class="steps" id="steps-java">
           <li>Jalankan Minecraft Java versi <code>1.20.4</code> sampai <code>1.21.x</code>.</li>
           <li>Pilih <strong>Multiplayer → Add Server</strong>.</li>
-          <li>Masukkan Server Address <code>play.wakandasmp.id</code> lalu tekan <strong>Done</strong>.</li>
+          <li>Masukkan Server Address <code>wakandasmp.xyz</code> lalu tekan <strong>Done</strong>.</li>
           <li>Masuk ke spawn musim dingin dan jalankan <code>/kit starter</code>.</li>
         </ol>
         <ol class="steps" id="steps-bedrock" hidden>
           <li>Buka Minecraft Bedrock di Android, iOS, atau Windows.</li>
           <li>Masuk ke <strong>Play → Servers → Add Server</strong>.</li>
-          <li>Isi Address <code>play.wakandasmp.id</code> dan Port <code>19132</code>.</li>
+          <li>Isi Address <code>wakandasmp.xyz</code> dan Port <code>19132</code>.</li>
           <li>Simpan dan bergabung langsung bersama pemain Java.</li>
         </ol>
       </section>
@@ -235,11 +235,11 @@
       const msg = document.getElementById("copy-msg");
       document.getElementById("copy-ip").addEventListener("click", async () => {
         try {
-          await navigator.clipboard.writeText("play.wakandasmp.id");
+          await navigator.clipboard.writeText("wakandasmp.xyz");
           msg.textContent = "IP berhasil disalin ke clipboard.";
           msg.style.color = "#34d399";
         } catch {
-          msg.textContent = "Salin manual: play.wakandasmp.id";
+          msg.textContent = "Salin manual: wakandasmp.xyz";
         }
       });
       const j = document.getElementById("steps-java");

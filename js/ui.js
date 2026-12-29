@@ -427,9 +427,9 @@ const INBOX_ITEMS = [
     id: "n1",
     cat: "update",
     badge: "UPDATE",
-    title: "Patch v2.4 — Autumn Camp Overhaul",
+    title: "Christmas Event Started",
     time: "2 jam lalu",
-    body: "Tampilan camp kini bernuansa musim gugur dengan tenda white wool, asap campfire 2D ringan, dan Lite Mode untuk perangkat low-end.",
+    body: "Tampilan camp kini bernuansa musim salju, dan Lite Mode untuk perangkat low-end.",
     unread: true,
   },
   {
@@ -643,7 +643,7 @@ const serverIpWidget = document.getElementById("server-ip-widget");
 const copyIpBtn = document.getElementById("btn-copy-ip");
 if (copyIpBtn) {
   copyIpBtn.addEventListener("click", () => {
-    const ip = "play.wakandasmp.id";
+    const ip = "wakandasmp.xyz";
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(ip).then(
         () => showToast(`IP disalin: ${ip}`),
