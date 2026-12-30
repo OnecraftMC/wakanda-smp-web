@@ -140,12 +140,22 @@ export function computePreciseHeadAngles(maxYaw = 0.62, maxPitch = 0.30) {
 
 // Scroll progress helper driving smooth 3D character choreography
 export const scrollState = { smooth: 0, lastScramble: 0, prevRaw: 0 };
+export function getCloseUpScrollEnd() {
+  const spacer = document.getElementById("scroll-spacer");
+  if (!spacer) {
+    return Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  }
+  return Math.max(1, spacer.offsetHeight - window.innerHeight);
+}
+
 export function getRawScrollProgress() {
-  const maxScroll = Math.max(
-    1,
-    document.documentElement.scrollHeight - window.innerHeight,
-  );
-  return THREE.MathUtils.clamp(window.scrollY / maxScroll, 0, 1);
+  const closeEnd = getCloseUpScrollEnd();
+  return THREE.MathUtils.clamp(window.scrollY / closeEnd, 0, 1);
+}
+
+export function getAboutParallaxProgress() {
+  const closeEnd = getCloseUpScrollEnd();
+  return THREE.MathUtils.clamp((window.scrollY - closeEnd) / Math.max(1, window.innerHeight), 0, 1);
 }
 
 // Smooth scroll helper button at bottom of hero view
@@ -153,11 +163,7 @@ document
   .getElementById("btn-scroll-cue")
   .addEventListener("click", () => {
     playClick(500);
-    const maxScroll = Math.max(
-      0,
-      document.documentElement.scrollHeight - window.innerHeight,
-    );
-    window.scrollTo({ top: maxScroll, behavior: "smooth" });
+    window.scrollTo({ top: getCloseUpScrollEnd(), behavior: "smooth" });
   });
 
 // Build Wakanda SMP animated letter spans (Northbound-style hover physics)

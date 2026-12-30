@@ -1,7 +1,7 @@
 import { CAMERA_PRESETS, PATH_DETAILS } from "./camera-presets.js";
 import { camState } from "./camera-state.js";
-import { pathUiFlags, scrambleText, syncPathUI, pathCards } from "./path-ui.js";
-import { getRawScrollProgress } from "./camera-runtime.js";
+import { pathUiFlags, scrambleText, syncPathUI, pathCards, scrollToAboutSection } from "./path-ui.js";
+import { getRawScrollProgress, getCloseUpScrollEnd } from "./camera-runtime.js";
 import { playerState, applySkinCanvas, buildPlayerModel, shaderState } from "./character.js";
 import { audioState, playClick, showToast, toggleAmbientAudio } from "./audio.js";
 import { snowPoints } from "./pedestal.js";
@@ -275,6 +275,7 @@ pathCards.forEach((card) => {
       const drOpen = dressingDrawer.classList.contains("open");
       const isScrolling = performance.now() - pathUiFlags.lastRawScrollChangeMs < 220;
       if (drOpen || isScrolling || !pathUiFlags.interactive) return;
+      // Hovering `about` cleanly frames the character close-up step
       camState.hoveredId = pathId;
       if (titleEl) scrambleText(titleEl, titleEl.dataset.text, 220);
     });
@@ -292,13 +293,17 @@ pathCards.forEach((card) => {
       // Crate uses the 3D chest model without a further dive/page
       showToast("Crate — uji keberuntunganmu di dalam server!");
     } else if (targetId === "about") {
-      openPathDetailModal("about");
+      scrollToAboutSection();
     }
   }
 
   card.addEventListener("click", () => {
     if (!pathUiFlags.interactive) return;
     playClick(540);
+    if (pathId === "about") {
+      scrollToAboutSection();
+      return;
+    }
     if (camState.lockedId === pathId) {
       activatePathTarget(pathId);
     } else {
@@ -325,7 +330,7 @@ document.getElementById("btn-path-detail").addEventListener("click", () => {
   } else if (active === "keys") {
     showToast("Crate — uji keberuntunganmu di dalam server!");
   } else if (active === "about") {
-    openPathDetailModal("about");
+    scrollToAboutSection();
   }
 });
 
@@ -659,8 +664,8 @@ if (copyIpBtn) {
 }
 function syncIpWidgetScroll() {
   if (!serverIpWidget) return;
-  const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-  const sp = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+  const closeEnd = getCloseUpScrollEnd();
+  const sp = Math.min(1, Math.max(0, window.scrollY / closeEnd));
   serverIpWidget.classList.toggle("is-hidden", sp > 0.25);
 }
 window.addEventListener("scroll", syncIpWidgetScroll, { passive: true });
@@ -682,6 +687,11 @@ document.addEventListener("keydown", (e) => {
 
   if (KEY_MAP[e.key]) {
     const targetId = KEY_MAP[e.key];
+    if (targetId === "about") {
+      scrollToAboutSection();
+      playClick(520);
+      return;
+    }
     camState.hoveredId = null;
     camState.lockedId = targetId;
     syncPathUI(targetId);
@@ -693,3 +703,32 @@ document.addEventListener("keydown", (e) => {
     playClick(360);
   }
 });
+
+// ============================================================
+// About Section Actions (Copy IP & Back to Top)
+// ============================================================
+const aboutCopyBtn = document.getElementById("btn-about-copy-ip");
+if (aboutCopyBtn) {
+  aboutCopyBtn.addEventListener("click", () => {
+    const ip = "wakandasmp.xyz";
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(ip).then(
+        () => showToast(`IP disalin: ${ip}`),
+        () => showToast(`Salin manual: ${ip}`),
+      );
+    } else {
+      showToast(`Salin manual: ${ip}`);
+    }
+    playClick(620);
+  });
+}
+const aboutTopBtn = document.getElementById("btn-about-top");
+if (aboutTopBtn) {
+  aboutTopBtn.addEventListener("click", () => {
+    playClick(420);
+    camState.lockedId = null;
+    camState.hoveredId = null;
+    pathUiFlags.cardScrollIndex = 0;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+}

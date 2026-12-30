@@ -3,7 +3,7 @@ import { scene, camera, renderer } from "./core.js";
 import { camState, getActiveCamId } from "./camera-state.js";
 import { CAMERA_PRESETS } from "./camera-presets.js";
 import { pathUiFlags, syncPathUI, scrambleHeadingLines, pathUiEl, pathHeadingMain, updateScrollTracker } from "./path-ui.js";
-import { getRawScrollProgress, computePreciseHeadAngles, isDragging, pointerNDC, smoothPointer, playerBasePos, scrollState } from "./camera-runtime.js";
+import { getRawScrollProgress, getAboutParallaxProgress, computePreciseHeadAngles, isDragging, pointerNDC, smoothPointer, playerBasePos, scrollState } from "./camera-runtime.js";
 import { charShaderUniforms, shaderState, playerRoot, playerScale, frostBreathPuffs, frostBreathGroup, frostBreathGeo, frostBreathMat } from "./character.js";
 import { playerState } from "./character.js";
 import { parts } from "./character.js";
@@ -16,6 +16,12 @@ import { pedestalGroup, contactShadow, snowGeo, snowMat, snowCount, fireflySeeds
 import { dressingDrawer, menuColumn, nametagEl, modalBackdrop, liteModeState } from "./ui.js";
 
 export const clock = new THREE.Clock();
+// Cached DOM references for 60 FPS two-way parallax
+const sceneCanvasEl = document.getElementById("scene-canvas");
+const trackerEl = document.getElementById("closeup-scroll-tracker");
+const aboutBandEl = document.querySelector(".about-parallax-band");
+const aboutLeftEl = document.querySelector(".about-left");
+const aboutRightEl = document.querySelector(".about-right");
 export const tagWorldPos = new THREE.Vector3();
 export let vaultLidAngle = 0;
 export let sceneAnimTime = 0;
@@ -63,13 +69,47 @@ export function animate() {
     performance.now() - pathUiFlags.lastRawScrollChangeMs < 200 && sp > 0.01;
 
   const drOpen = dressingDrawer.classList.contains("open");
-  pathUiFlags.alpha = THREE.MathUtils.clamp((sp - 0.68) / 0.28, 0, 1);
-  pathUiFlags.interactive = pathUiFlags.alpha > 0.45 && !drOpen;
+  const aboutP = getAboutParallaxProgress();
+  const basePathAlpha = THREE.MathUtils.clamp((sp - 0.68) / 0.28, 0, 1);
+  const aboutFade = 1 - THREE.MathUtils.clamp(aboutP * 2.2, 0, 1);
+  pathUiFlags.alpha = basePathAlpha * aboutFade;
+  pathUiFlags.interactive = pathUiFlags.alpha > 0.45 && aboutP < 0.08 && !drOpen;
+
+  // Dynamic two-way parallax: upper 3D scene & close-up HUD glide upward as About rises
+  if (!liteModeState.enabled && aboutP > 0) {
+    const inv = 1 - aboutP;
+    const upperShift = -(aboutP * 14).toFixed(2);
+    const upperScale = (1 + aboutP * 0.045).toFixed(4);
+    if (sceneCanvasEl) {
+      sceneCanvasEl.style.transform = `translate3d(0, ${upperShift}vh, 0) scale(${upperScale})`;
+    }
+    if (pathUiEl) {
+      pathUiEl.style.transform = `translate3d(0, ${-(aboutP * 150).toFixed(1)}px, 0)`;
+    }
+    if (trackerEl) {
+      trackerEl.style.transform = `translate3d(0, calc(-50% - ${(aboutP * 110).toFixed(1)}px), 0)`;
+    }
+    if (aboutBandEl) aboutBandEl.style.transform = `translate3d(0, ${(inv * 34).toFixed(1)}px, 0)`;
+    if (aboutLeftEl) aboutLeftEl.style.transform = `translate3d(0, ${(inv * 56).toFixed(1)}px, 0)`;
+    if (aboutRightEl) aboutRightEl.style.transform = `translate3d(0, ${(inv * 86).toFixed(1)}px, 0)`;
+  } else {
+    if (sceneCanvasEl) sceneCanvasEl.style.transform = "";
+    if (pathUiEl) pathUiEl.style.transform = "";
+    if (trackerEl) trackerEl.style.transform = "";
+    if (aboutBandEl) aboutBandEl.style.transform = "";
+    if (aboutLeftEl) aboutLeftEl.style.transform = "";
+    if (aboutRightEl) aboutRightEl.style.transform = "";
+  }
 
   // Reset locked/hovered category automatically when scrolling back up or when UI becomes inactive
-  if (sp < 0.45 && (camState.lockedId || camState.hoveredId)) {
-    camState.lockedId = null;
-    camState.hoveredId = null;
+  if (sp < 0.45) {
+    // Always reset close-up step to portrait (0) when returning to Hero/menu
+    pathUiFlags.cardScrollIndex = 0;
+    pathUiFlags.cardScrollAccum = 0;
+    if (camState.lockedId || camState.hoveredId) {
+      camState.lockedId = null;
+      camState.hoveredId = null;
+    }
   } else if (!pathUiFlags.interactive && camState.hoveredId) {
     camState.hoveredId = null;
   }
@@ -82,7 +122,7 @@ export function animate() {
   pathHeadingMain.classList.toggle("fx-scrolling", isScrollingNow);
   pathHeadingMain.classList.toggle(
     "fx-portrait",
-    activeCamId === "portrait" && sp >= 0.5,
+    (activeCamId === "portrait" || activeCamId === "about") && sp >= 0.5,
   );
   if (
     isScrollingNow &&
@@ -335,7 +375,7 @@ export function animate() {
     ) {
       const breathe = Math.sin(t * 2.2) * 0.04;
       const isClosePortrait =
-        activeCamId === "portrait" && sp > 0.85;
+        (activeCamId === "portrait" || activeCamId === "about") && sp > 0.85;
       const targetLook = computePreciseHeadAngles(
         isClosePortrait ? 0.62 : 0.58,
         isClosePortrait ? 0.30 : 0.28,

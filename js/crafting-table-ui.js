@@ -127,7 +127,7 @@ export function isCraftingTableInteractive() {
 }
 
 export function updateCraftingTableOverlay(dt, activeCamId) {
-  const targetOpacity = state.active ? 1.0 : activeCamId === "commands" ? 0.86 : 0.0;
+  const targetOpacity = state.active ? 1.0 : 0.0;
   state.opacity += (targetOpacity - state.opacity) * (1 - Math.exp(-8.0 * dt));
   tableMat.opacity = state.opacity;
   craftingSurfaceMesh.visible = state.opacity > 0.02;
@@ -158,7 +158,7 @@ function hitTestCraftingTable(clientX, clientY) {
 }
 
 canvas.addEventListener("pointermove", (e) => {
-  if (!craftingSurfaceMesh.visible || tableMat.opacity < 0.25) return;
+  if (!state.active || !craftingSurfaceMesh.visible || tableMat.opacity < 0.25) return;
   const idx = hitTestCraftingTable(e.clientX, e.clientY);
   if (idx !== state.hoveredIdx) {
     state.hoveredIdx = idx;
@@ -168,7 +168,7 @@ canvas.addEventListener("pointermove", (e) => {
 });
 
 canvas.addEventListener("click", (e) => {
-  if (!craftingSurfaceMesh.visible || tableMat.opacity < 0.35) return;
+  if (!state.active || !craftingSurfaceMesh.visible || tableMat.opacity < 0.35) return;
   const idx = hitTestCraftingTable(e.clientX, e.clientY);
   if (idx < 0) return;
   const item = TABLE_COMMANDS[idx];

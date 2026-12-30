@@ -1,8 +1,12 @@
 import { CAMERA_PRESETS } from "./camera-presets.js";
 import { camState } from "./camera-state.js";
 import { closeCraftingTableFocus } from "./closeup-transitions.js";
+import { getCloseUpScrollEnd, getRawScrollProgress } from "./camera-runtime.js";
 
 // Shared Path UI visibility & scroll activity flags
+let isScrollingToAbout = false;
+let aboutScrollTimer = null;
+
 export const pathUiFlags = {
   interactive: false,
   alpha: 0,
@@ -29,9 +33,27 @@ export const scrollTrackerDots = Array.from(
   document.querySelectorAll(".tracker-dot"),
 );
 
+
+export function scrollToAboutSection() {
+  const aboutEl = document.getElementById("about-section");
+  if (!aboutEl) return;
+  isScrollingToAbout = true;
+  clearTimeout(aboutScrollTimer);
+  aboutScrollTimer = setTimeout(() => {
+    isScrollingToAbout = false;
+  }, 950);
+  closeCraftingTableFocus();
+  camState.hoveredId = null;
+  camState.lockedId = null;
+  pathUiFlags.cardScrollIndex = PATH_SEQUENCE.indexOf("about");
+  syncPathUI("about");
+  aboutEl.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
 export function updateScrollTracker(sp, activeId) {
   if (!scrollTrackerEl) return;
-  const visible = !window.__wakandaLoading && sp > 0.58;
+  const inAbout = window.scrollY > getCloseUpScrollEnd() + 40;
+  const visible = !window.__wakandaLoading && sp > 0.58 && !inAbout;
   scrollTrackerEl.classList.toggle("visible", visible);
   const currentId = activeId || "portrait";
   const idx = Math.max(0, PATH_SEQUENCE.indexOf(currentId));
@@ -61,6 +83,10 @@ scrollTrackerDots.forEach((dot) => {
   dot.addEventListener("click", () => {
     const target = dot.dataset.target;
     if (!target || !pathUiFlags.interactive) return;
+    if (target === "about") {
+      scrollToAboutSection();
+      return;
+    }
     if (target === "portrait") {
       camState.lockedId = null;
       camState.hoveredId = null;
@@ -91,8 +117,11 @@ window.addEventListener(
     if (modalEl && modalEl.classList.contains("open")) return;
     if (drawerEl && drawerEl.classList.contains("open")) return;
 
-    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    const sp = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+    const closeEnd = getCloseUpScrollEnd();
+    // Allow natural scrolling inside #about-section (below close-up)
+    if (isScrollingToAbout || window.scrollY > closeEnd + 24) return;
+
+    const sp = getRawScrollProgress();
     const inCloseUp = sp >= 0.88 && pathUiFlags.interactive;
     if (!inCloseUp) return;
 
@@ -132,22 +161,20 @@ window.addEventListener(
     pathUiFlags.cardScrollAccum = 0;
     lastWheelStepMs = now;
 
-    const currentIdx = Math.max(
-      0,
-      PATH_SEQUENCE.indexOf(camState.lockedId || camState.hoveredId || "portrait"),
-    );
-    let nextIdx;
+    const currentIdx = pathUiFlags.cardScrollIndex;
+
+    // Linear end: scrolling down after final portrait return glides into #about-section
     if (dir > 0 && currentIdx >= PATH_SEQUENCE.length - 1) {
-      // Return camera smoothly to character close-up after the last close-up card
-      nextIdx = 0;
-    } else {
-      nextIdx = Math.max(0, Math.min(PATH_SEQUENCE.length - 1, currentIdx + dir));
+      scrollToAboutSection();
+      return;
     }
+
+    const nextIdx = Math.max(0, Math.min(PATH_SEQUENCE.length - 1, currentIdx + dir));
     pathUiFlags.cardScrollIndex = nextIdx;
     const nextId = PATH_SEQUENCE[nextIdx];
     camState.hoveredId = null;
     camState.lockedId = nextId === "portrait" ? null : nextId;
-    if (nextId !== 'commands') closeCraftingTableFocus();
+    if (nextId !== "commands") closeCraftingTableFocus();
     syncPathUI(nextId);
   },
   { passive: false },

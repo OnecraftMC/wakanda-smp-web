@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Minecraft Night Camp UI — Procedural 3D Character</title>
+    <title>Wakanda SMP - Store</title>
     <!-- Minecraft Pixel Font (jsDelivr) -->
     <link
       rel="stylesheet"
@@ -43,6 +43,108 @@
     <canvas id="scene-canvas"></canvas>
     <div class="vignette"></div>
     <div id="scroll-spacer" aria-hidden="true"></div>
+
+    <!-- Standalone About Section with Parallax Transition (below Close-Up Section) -->
+    <section id="about-section" class="about-section" aria-label="Tentang Wakanda SMP">
+      <div class="about-snow-layer" aria-hidden="true"></div>
+      <div class="about-parallax-band" aria-hidden="true">
+        <div class="about-parallax-glow"></div>
+        <div class="about-top-brand">WAKANDA SMP</div>
+      </div>
+
+      <div class="about-inner">
+        <div class="about-grid">
+          <div class="about-left">
+            <div class="about-eyebrow">
+              <span class="about-snow" aria-hidden="true">❄</span>
+              TENTANG KAMI • WINTER SURVIVAL
+            </div>
+            <h2 class="about-title">
+              <span class="about-title-white">ABOUT</span>
+              <span class="about-title-cyan">WAKANDA.</span>
+            </h2>
+            <p class="about-desc">
+              Wakanda SMP adalah komunitas Minecraft Survival (Java &amp; Bedrock) yang santai dan ramah,
+              dirancang untuk pemain yang mencari petualangan survival murni dengan ekonomi seimbang.
+              Di musim dingin ini, nikmati suasana hangat bersama komunitas di dunia penuh tantangan,
+              event musiman seru, dan kebebasan bermain lintas platform.
+            </p>
+            <div class="about-info-strip" aria-label="Informasi server">
+              <span class="about-info-item">IP: <strong>wakandasmp.xyz</strong></span>
+              <span class="about-info-sep" aria-hidden="true"></span>
+              <span class="about-info-item">Port: <strong>19132</strong> (Bedrock)</span>
+              <span class="about-info-sep" aria-hidden="true"></span>
+              <span class="about-info-item">Java &amp; Bedrock</span>
+              <span class="about-info-sep" aria-hidden="true"></span>
+              <span class="about-info-item about-info-online">
+                <span class="about-online-dot" aria-hidden="true"></span>
+                Online • 42 pemain
+              </span>
+            </div>
+          </div>
+
+          <div class="about-right">
+            <div class="about-features-label">FITUR UNGGULAN</div>
+            <div class="about-feature-list">
+              <article class="about-feature-card accent-cyan">
+                <div class="about-feature-body">
+                  <h3><span>01 /</span> Survival Ekonomi</h3>
+                  <p>Sistem ekonomi seimbang dengan toko server, trading antar pemain, klaim wilayah aman, dan bebas pay-to-win.</p>
+                </div>
+                <div class="about-feature-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2l8 4.5v11L12 22l-8-4.5v-11L12 2z"></path>
+                    <path d="M12 22V12"></path>
+                    <path d="M20 6.5L12 12 4 6.5"></path>
+                  </svg>
+                </div>
+              </article>
+
+              <article class="about-feature-card accent-amber">
+                <div class="about-feature-body">
+                  <h3><span>02 /</span> Event Musiman</h3>
+                  <p>Petualangan festival musim dingin, boss fight bertema, dan tantangan berhadiah item eksklusif.</p>
+                </div>
+                <div class="about-feature-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2c1 4-2 6 0 10 2-2 3-5 3-5s3 3 3 7a6 6 0 1 1-12 0c0-4 3-7 6-12z"></path>
+                  </svg>
+                </div>
+              </article>
+
+              <article class="about-feature-card accent-teal">
+                <div class="about-feature-body">
+                  <h3><span>03 /</span> Komunitas Aktif</h3>
+                  <p>Komunitas ramah, bebas toxic, aktif 24/7 dengan staf yang sigap membantu pemain baru kapan saja.</p>
+                </div>
+                <div class="about-feature-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                  </svg>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+
+        <footer class="about-footer">
+          <div class="about-cta-group">
+            <button id="btn-about-copy-ip" type="button" class="about-btn-primary">
+              Salin IP
+            </button>
+            <a id="btn-about-discord" href="discord.html" class="about-btn-secondary">
+              Gabung Discord
+            </a>
+          </div>
+          <button id="btn-about-top" type="button" class="about-back-top">
+            ← Kembali ke Atas
+          </button>
+        </footer>
+      </div>
+    </section>
 
     <div class="hud">
       <!-- Top Right Utility Bar -->

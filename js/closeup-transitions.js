@@ -33,22 +33,26 @@ export function playRanksFlameTransition(url = "ranks.html") {
     overlay = document.createElement("div");
     overlay.id = "ranks-flame-overlay";
     overlay.className = "ranks-flame-overlay";
-    const core = document.createElement("div");
-    core.className = "flame-core";
-    const ring = document.createElement("div");
-    ring.className = "flame-ring";
-    overlay.appendChild(ring);
-    overlay.appendChild(core);
+    const wall = document.createElement("div");
+    wall.className = "flame-wall";
+    const crest = document.createElement("div");
+    crest.className = "flame-crest";
+    wall.appendChild(crest);
+    const embersLayer = document.createElement("div");
+    embersLayer.className = "flame-embers";
+    overlay.appendChild(wall);
+    overlay.appendChild(embersLayer);
     document.body.appendChild(overlay);
   }
 
+  // Trigger camera toward campfire, then sweep the fire wall bottom -> top
   setTimeout(() => {
     overlay.classList.add("active");
-  }, 340);
+  }, 220);
 
   setTimeout(() => {
     window.location.href = url;
-  }, 1120);
+  }, 1060);
 }
 
 // ============================================================
