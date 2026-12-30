@@ -2,7 +2,7 @@ import THREE from "./three.js";
 import { scene, camera, renderer } from "./core.js";
 import { camState, getActiveCamId } from "./camera-state.js";
 import { CAMERA_PRESETS } from "./camera-presets.js";
-import { pathUiFlags, syncPathUI, scrambleHeadingLines, pathUiEl, pathHeadingMain, updateScrollTracker } from "./path-ui.js";
+import { pathUiFlags, resetCloseUpState, syncPathUI, scrambleHeadingLines, pathUiEl, pathHeadingMain, updateScrollTracker } from "./path-ui.js";
 import { getRawScrollProgress, getAboutParallaxProgress, computePreciseHeadAngles, isDragging, pointerNDC, smoothPointer, playerBasePos, scrollState } from "./camera-runtime.js";
 import { charShaderUniforms, shaderState, playerRoot, playerScale, frostBreathPuffs, frostBreathGroup, frostBreathGeo, frostBreathMat } from "./character.js";
 import { playerState } from "./character.js";
@@ -19,6 +19,8 @@ export const clock = new THREE.Clock();
 // Cached DOM references for 60 FPS two-way parallax
 const sceneCanvasEl = document.getElementById("scene-canvas");
 const trackerEl = document.getElementById("closeup-scroll-tracker");
+const aboutSectionEl = document.getElementById("about-section");
+const aboutBgImgEl = document.querySelector(".about-bg-img");
 const aboutBandEl = document.querySelector(".about-parallax-band");
 const aboutLeftEl = document.querySelector(".about-left");
 const aboutRightEl = document.querySelector(".about-right");
@@ -69,17 +71,40 @@ export function animate() {
     performance.now() - pathUiFlags.lastRawScrollChangeMs < 200 && sp > 0.01;
 
   const drOpen = dressingDrawer.classList.contains("open");
+  const closeEndPx = (typeof window.__wakandaGetCloseEnd === "function") ? window.__wakandaGetCloseEnd() : 0;
+  if (closeEndPx > 0 && !pathUiFlags.allowAboutScroll && window.scrollY > closeEndPx) {
+    window.scrollTo({ top: closeEndPx, behavior: "auto" });
+  } else if (closeEndPx > 0 && pathUiFlags.allowAboutScroll && window.scrollY < closeEndPx - 24) {
+    pathUiFlags.allowAboutScroll = false;
+  }
   const aboutP = getAboutParallaxProgress();
   const basePathAlpha = THREE.MathUtils.clamp((sp - 0.68) / 0.28, 0, 1);
   const aboutFade = 1 - THREE.MathUtils.clamp(aboutP * 2.2, 0, 1);
   pathUiFlags.alpha = basePathAlpha * aboutFade;
   pathUiFlags.interactive = pathUiFlags.alpha > 0.45 && aboutP < 0.08 && !drOpen;
 
-  // Dynamic two-way parallax: upper 3D scene & close-up HUD glide upward as About rises
+  // Track Hero -> Close-Up entry so residual wheel momentum never skips portrait
+  const inCloseUpNow = rawScroll >= 0.86 && aboutP < 0.08;
+  if (inCloseUpNow && !pathUiFlags.wasInCloseUp && rawScroll < 0.999) {
+    pathUiFlags.closeUpEntryLockUntil = performance.now() + 480;
+  }
+  pathUiFlags.wasInCloseUp = inCloseUpNow;
+
+  // Dynamic tapered (/\) About section reveal + two-way parallax
   if (!liteModeState.enabled && aboutP > 0) {
     const inv = 1 - aboutP;
+    const taperDrop = (inv * 22).toFixed(2);
+    const sideInset = (inv * 9).toFixed(2);
     const upperShift = -(aboutP * 14).toFixed(2);
     const upperScale = (1 + aboutP * 0.045).toFixed(4);
+    const bgScale = (1.08 - aboutP * 0.08).toFixed(4);
+    const bgShift = (inv * 5.5).toFixed(2);
+    if (aboutSectionEl) {
+      aboutSectionEl.style.clipPath = `polygon(${sideInset}% ${taperDrop}%, 50% 0%, ${(100 - Number(sideInset)).toFixed(2)}% ${taperDrop}%, 100% 100%, 0% 100%)`;
+    }
+    if (aboutBgImgEl) {
+      aboutBgImgEl.style.transform = `translate3d(0, ${bgShift}%, 0) scale(${bgScale})`;
+    }
     if (sceneCanvasEl) {
       sceneCanvasEl.style.transform = `translate3d(0, ${upperShift}vh, 0) scale(${upperScale})`;
     }
@@ -93,6 +118,8 @@ export function animate() {
     if (aboutLeftEl) aboutLeftEl.style.transform = `translate3d(0, ${(inv * 56).toFixed(1)}px, 0)`;
     if (aboutRightEl) aboutRightEl.style.transform = `translate3d(0, ${(inv * 86).toFixed(1)}px, 0)`;
   } else {
+    if (aboutSectionEl) aboutSectionEl.style.clipPath = "";
+    if (aboutBgImgEl) aboutBgImgEl.style.transform = "";
     if (sceneCanvasEl) sceneCanvasEl.style.transform = "";
     if (pathUiEl) pathUiEl.style.transform = "";
     if (trackerEl) trackerEl.style.transform = "";
@@ -101,15 +128,9 @@ export function animate() {
     if (aboutRightEl) aboutRightEl.style.transform = "";
   }
 
-  // Reset locked/hovered category automatically when scrolling back up or when UI becomes inactive
-  if (sp < 0.45) {
-    // Always reset close-up step to portrait (0) when returning to Hero/menu
-    pathUiFlags.cardScrollIndex = 0;
-    pathUiFlags.cardScrollAccum = 0;
-    if (camState.lockedId || camState.hoveredId) {
-      camState.lockedId = null;
-      camState.hoveredId = null;
-    }
+  // Immediately reset close-up step to portrait (0) when rawScroll drops back toward Hero
+  if (rawScroll < 0.5 || sp < 0.45) {
+    resetCloseUpState();
   } else if (!pathUiFlags.interactive && camState.hoveredId) {
     camState.hoveredId = null;
   }

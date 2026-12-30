@@ -57,7 +57,7 @@ export const CAMERA_PRESETS = {
     id: "about",
     badge: "",
     badgeClass: "",
-    accent: "#4ee6c8",
+    accent: "#38e8df",
     titleMain: "ABOUT",
     titleAccent: "WAKANDA.",
     sub: "Scroll sekali lagi atau klik kartu untuk membuka section About.",

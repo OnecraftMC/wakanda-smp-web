@@ -168,6 +168,8 @@
         gap: 6px;
       }
       .cat-link {
+        position: relative;
+        overflow: hidden;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -179,13 +181,37 @@
         color: #b7cae4;
         background: transparent;
         border: 1px solid transparent;
-        transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+        --mx: 50%;
+        --my: 50%;
+        transform: translate3d(0, 0, 0);
+        transform-style: preserve-3d;
+        will-change: transform;
+        transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease;
+      }
+      .cat-link::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        opacity: 0;
+        background: radial-gradient(120px circle at var(--mx) var(--my), rgba(34, 211, 238, 0.28), transparent 70%);
+        transition: opacity 0.18s ease;
+      }
+      .cat-link > span {
+        position: relative;
+        z-index: 1;
       }
       .cat-link:hover,
       .cat-link:focus-visible {
-        background: rgba(34, 211, 238, 0.08);
+        background: rgba(34, 211, 238, 0.1);
+        border-color: rgba(34, 211, 238, 0.42);
         color: #ffffff;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32), 0 0 14px rgba(34, 211, 238, 0.16);
         outline: none;
+      }
+      .cat-link:hover::before,
+      .cat-link:focus-visible::before {
+        opacity: 1;
       }
       .cat-link.active {
         background: rgba(34, 211, 238, 0.13);
@@ -391,63 +417,69 @@
       .cards-grid {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 20px;
+        gap: 64px 24px;
+        padding-top: 52px;
       }
       .store-card {
         position: relative;
-        background: linear-gradient(180deg, #0b1830 0%, #071122 100%);
+        overflow: visible;
+        background: linear-gradient(180deg, rgba(11, 24, 48, 0.94) 0%, rgba(7, 17, 34, 0.98) 100%);
         border: 1px solid var(--line);
         border-top: 3px solid var(--col-color, #22d3ee);
-        padding: 18px;
+        padding: 18px 18px 20px;
         display: flex;
         flex-direction: column;
         gap: 14px;
-        transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
       }
       .store-card:hover,
       .store-card.col-active {
-        transform: translateY(-4px);
+        transform: translateY(-6px);
         border-color: var(--col-color, #22d3ee);
-        box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5), 0 0 22px color-mix(in srgb, var(--col-color, #22d3ee) 18%, transparent);
+        box-shadow: 0 20px 42px rgba(0, 0, 0, 0.56), 0 0 26px color-mix(in srgb, var(--col-color, #22d3ee) 22%, transparent);
       }
       .card-badge {
         position: absolute;
-        top: 14px;
-        left: 14px;
-        z-index: 2;
+        top: 12px;
+        left: 12px;
+        z-index: 4;
         font-family: var(--font-mono);
         font-size: 9.5px;
         font-weight: 700;
         letter-spacing: 0.1em;
         padding: 4px 8px;
-        background: rgba(5, 10, 20, 0.85);
+        background: rgba(5, 10, 20, 0.88);
         border: 1px solid var(--col-color, #22d3ee);
         color: var(--col-color, #22d3ee);
         text-transform: uppercase;
       }
       .card-art-box {
-        height: 188px;
+        position: relative;
+        height: 205px;
         display: flex;
         align-items: flex-end;
         justify-content: center;
-        padding: 16px 12px 6px;
-        background:
-          radial-gradient(ellipse 68% 60% at 50% 72%, color-mix(in srgb, var(--col-color, #22d3ee) 26%, transparent), transparent 72%),
-          #060d1c;
-        border: 1px solid rgba(255, 255, 255, 0.06);
-        overflow: hidden;
+        padding: 0 4px 0;
+        margin-top: -18px;
+        background: radial-gradient(ellipse 72% 62% at 50% 70%, color-mix(in srgb, var(--col-color, #22d3ee) 30%, transparent), transparent 72%);
+        overflow: visible;
       }
       .card-art-box img {
-        max-height: 168px;
-        max-width: 100%;
+        height: 268px;
+        max-width: 118%;
         width: auto;
-        height: auto;
         object-fit: contain;
-        filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.7));
-        transition: transform 0.22s ease;
+        position: relative;
+        z-index: 2;
+        transform: translateY(-8px);
+        filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.78));
+        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.28s ease;
+        pointer-events: none;
       }
-      .store-card:hover .card-art-box img {
-        transform: translateY(-5px) scale(1.04);
+      .store-card:hover .card-art-box img,
+      .store-card.col-active .card-art-box img {
+        transform: translateY(-20px) scale(1.07);
+        filter: drop-shadow(0 24px 30px rgba(0, 0, 0, 0.84)) drop-shadow(0 0 18px color-mix(in srgb, var(--col-color, #22d3ee) 32%, transparent));
       }
       .card-meta {
         text-align: center;
@@ -802,6 +834,31 @@
 
         cardsGrid.appendChild(card);
       });
+
+      // Pointer-tracking spotlight & subtle magnetic tilt on sidebar categories
+      const canHoverFine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (canHoverFine && !reduceMotion) {
+        document.querySelectorAll(".cat-link").forEach((link) => {
+          link.addEventListener("pointermove", (e) => {
+            const rect = link.getBoundingClientRect();
+            const px = (e.clientX - rect.left) / rect.width;
+            const py = (e.clientY - rect.top) / rect.height;
+            link.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
+            link.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
+            const tx = ((px - 0.5) * 9).toFixed(2);
+            const ty = ((py - 0.5) * 5).toFixed(2);
+            const rx = ((0.5 - py) * 7).toFixed(2);
+            const ry = ((px - 0.5) * 7).toFixed(2);
+            link.style.transform = `perspective(420px) translate3d(${tx}px, ${ty}px, 0) rotateX(${rx}deg) rotateY(${ry}deg)`;
+          });
+          link.addEventListener("pointerleave", () => {
+            link.style.transform = "";
+            link.style.setProperty("--mx", "50%");
+            link.style.setProperty("--my", "50%");
+          });
+        });
+      }
 
       applyHighlight();
       setTimeout(() => {

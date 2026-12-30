@@ -13,7 +13,22 @@ export const pathUiFlags = {
   lastRawScrollChangeMs: 0,
   cardScrollIndex: 0, // 0=portrait, 1=ranks, 2=keys, 3=commands, 4=about
   cardScrollAccum: 0,
+  closeUpEntryLockUntil: 0,
+  wasInCloseUp: false,
+  allowAboutScroll: false,
 };
+
+window.__wakandaGetCloseEnd = getCloseUpScrollEnd;
+
+export function resetCloseUpState() {
+  pathUiFlags.cardScrollIndex = 0;
+  pathUiFlags.cardScrollAccum = 0;
+  pathUiFlags.allowAboutScroll = false;
+  if (camState.lockedId || camState.hoveredId) {
+    camState.lockedId = null;
+    camState.hoveredId = null;
+  }
+}
 
 export const PATH_SEQUENCE = ["portrait", "ranks", "keys", "commands", "about"];
 
@@ -37,6 +52,7 @@ export const scrollTrackerDots = Array.from(
 export function scrollToAboutSection() {
   const aboutEl = document.getElementById("about-section");
   if (!aboutEl) return;
+  pathUiFlags.allowAboutScroll = true;
   isScrollingToAbout = true;
   clearTimeout(aboutScrollTimer);
   aboutScrollTimer = setTimeout(() => {
@@ -118,15 +134,27 @@ window.addEventListener(
     if (drawerEl && drawerEl.classList.contains("open")) return;
 
     const closeEnd = getCloseUpScrollEnd();
-    // Allow natural scrolling inside #about-section (below close-up)
-    if (isScrollingToAbout || window.scrollY > closeEnd + 24) return;
-
-    const sp = getRawScrollProgress();
-    const inCloseUp = sp >= 0.88 && pathUiFlags.interactive;
-    if (!inCloseUp) return;
+    // Allow natural scrolling inside #about-section only when intentionally unlocked
+    if (isScrollingToAbout || (pathUiFlags.allowAboutScroll && window.scrollY > closeEnd + 24)) return;
 
     const dir = e.deltaY > 0 ? 1 : e.deltaY < 0 ? -1 : 0;
     if (dir === 0) return;
+
+    // Hard stop: prevent fast Hero->CloseUp wheel momentum from jumping straight past closeEnd into #about-section
+    if (dir > 0 && !pathUiFlags.allowAboutScroll && window.scrollY + e.deltaY >= closeEnd) {
+      e.preventDefault();
+      if (window.scrollY < closeEnd) {
+        window.scrollTo({ top: closeEnd, behavior: "auto" });
+        pathUiFlags.lastRawScrollChangeMs = performance.now();
+        pathUiFlags.closeUpEntryLockUntil = performance.now() + 480;
+        pathUiFlags.cardScrollAccum = 0;
+        return;
+      }
+    }
+
+    const sp = getRawScrollProgress();
+    const inCloseUp = sp >= 0.85 && pathUiFlags.interactive;
+    if (!inCloseUp) return;
 
     // Allow scrolling UP out of close-up only when already at index 0 (portrait)
     if (dir < 0 && pathUiFlags.cardScrollIndex <= 0 && !camState.lockedId) {
@@ -141,6 +169,12 @@ window.addEventListener(
     // Reset accumulated scroll if user changes direction
     if (pathUiFlags.cardScrollAccum !== 0 && Math.sign(pathUiFlags.cardScrollAccum) !== dir) {
       pathUiFlags.cardScrollAccum = 0;
+    }
+
+    // Entry lock: prevent leftover Hero wheel momentum from skipping past portrait
+    if (now < pathUiFlags.closeUpEntryLockUntil) {
+      pathUiFlags.cardScrollAccum = 0;
+      return;
     }
 
     // Cooldown ("scroll struggle"): ignore rapid wheel ticks between camera transitions
@@ -163,8 +197,8 @@ window.addEventListener(
 
     const currentIdx = pathUiFlags.cardScrollIndex;
 
-    // Linear end: scrolling down after final portrait return glides into #about-section
-    if (dir > 0 && currentIdx >= PATH_SEQUENCE.length - 1) {
+    // Linear end: scrolling down only from the distinct `about` close-up step enters #about-section
+    if (dir > 0 && currentIdx >= PATH_SEQUENCE.length - 1 && camState.lockedId === "about") {
       scrollToAboutSection();
       return;
     }
