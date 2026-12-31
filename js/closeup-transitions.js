@@ -45,17 +45,15 @@ export function playRanksFlameTransition(url = "ranks.html") {
     document.body.appendChild(overlay);
   }
 
-  setTimeout(() => {
-    overlay.classList.add("active");
-  }, 220);
-
-  setTimeout(() => {
-    window.location.href = url;
-  }, 1060);
+  setTimeout(() => overlay.classList.add("active"), 220);
+  setTimeout(() => { window.location.href = url; }, 1060);
 }
 
 // ============================================================
-// 2. Tent 2x1 Painting Focus Mode (arrows shown ONLY in focused mode!)
+// 2. Tent 2x1 Painting Focus Mode
+//    - Hides side hover cards & scroll tracker via body.painting-focused
+//    - Flanks ← and → arrows on left/right sides of the painting
+//    - Keeps bottom navigation bar with title, Buka Halaman & Exit (Esc)
 // ============================================================
 function syncPaintingHud() {
   const hud = document.getElementById("tent-painting-hud");
@@ -65,26 +63,48 @@ function syncPaintingHud() {
   if (titleEl) titleEl.textContent = cur.title;
   if (countEl) countEl.textContent = `${tentPaintingState.index + 1}/${PAINTINGS.length}`;
   if (hud) hud.classList.toggle("visible", tentPaintingState.focused);
+  document.body.classList.toggle("painting-focused", Boolean(tentPaintingState.focused));
+}
+
+function ensurePaintingSideArrows() {
+  if (!document.getElementById("painting-arrow-prev")) {
+    const prevBtn = document.createElement("button");
+    prevBtn.type = "button";
+    prevBtn.id = "painting-arrow-prev";
+    prevBtn.className = "painting-side-arrow prev";
+    prevBtn.setAttribute("aria-label", "Painting sebelumnya");
+    prevBtn.textContent = "←";
+    prevBtn.addEventListener("click", () => {
+      stepPainting(-1);
+      syncPaintingHud();
+      playClick();
+    });
+    document.body.appendChild(prevBtn);
+  }
+  if (!document.getElementById("painting-arrow-next")) {
+    const nextBtn = document.createElement("button");
+    nextBtn.type = "button";
+    nextBtn.id = "painting-arrow-next";
+    nextBtn.className = "painting-side-arrow next";
+    nextBtn.setAttribute("aria-label", "Painting berikutnya");
+    nextBtn.textContent = "→";
+    nextBtn.addEventListener("click", () => {
+      stepPainting(1);
+      syncPaintingHud();
+      playClick();
+    });
+    document.body.appendChild(nextBtn);
+  }
 }
 
 function ensurePaintingHud() {
+  ensurePaintingSideArrows();
   let hud = document.getElementById("tent-painting-hud");
   if (hud) return hud;
 
   hud = document.createElement("div");
   hud.id = "tent-painting-hud";
   hud.className = "tent-painting-hud";
-
-  const prevBtn = document.createElement("button");
-  prevBtn.type = "button";
-  prevBtn.className = "painting-arrow-btn";
-  prevBtn.setAttribute("aria-label", "Painting sebelumnya");
-  prevBtn.textContent = "←";
-  prevBtn.addEventListener("click", () => {
-    stepPainting(-1);
-    syncPaintingHud();
-    playClick(460);
-  });
 
   const info = document.createElement("div");
   info.className = "painting-info";
@@ -96,23 +116,6 @@ function ensurePaintingHud() {
   countEl.className = "painting-counter";
   info.append(titleEl, countEl);
 
-  const nextBtn = document.createElement("button");
-  nextBtn.type = "button";
-  nextBtn.className = "painting-arrow-btn";
-  nextBtn.setAttribute("aria-label", "Painting berikutnya");
-  nextBtn.textContent = "→";
-  nextBtn.addEventListener("click", () => {
-    stepPainting(1);
-    syncPaintingHud();
-    playClick(540);
-  });
-
-  const exitBtn = document.createElement("button");
-  exitBtn.type = "button";
-  exitBtn.className = "painting-exit-btn";
-  exitBtn.textContent = "Keluar (Esc)";
-  exitBtn.addEventListener("click", closeTentPaintingFocus);
-
   const openBtn = document.createElement("button");
   openBtn.type = "button";
   openBtn.id = "painting-open-btn";
@@ -123,27 +126,34 @@ function ensurePaintingHud() {
   openBtn.textContent = "Buka Halaman";
   openBtn.addEventListener("click", () => {
     const cur = getCurrentPainting();
-    playClick(560);
+    playClick();
     navigateWithBurn(`painting-${cur.id}.html`);
   });
 
-  hud.append(prevBtn, info, nextBtn, openBtn, exitBtn);
+  const exitBtn = document.createElement("button");
+  exitBtn.type = "button";
+  exitBtn.className = "painting-exit-btn";
+  exitBtn.textContent = "Keluar (Esc)";
+  exitBtn.addEventListener("click", closeTentPaintingFocus);
+
+  hud.append(info, openBtn, exitBtn);
   document.body.appendChild(hud);
   return hud;
 }
 
 export function closeTentPaintingFocus() {
-  if (!tentPaintingState.focused && !window.__wakandaDiveTarget) return;
+  if (!tentPaintingState.focused && !window.__wakandaDiveTarget && !document.body.classList.contains("painting-focused")) return;
   tentPaintingState.focused = false;
   clearCameraDive();
+  document.body.classList.remove("painting-focused");
   syncPaintingHud();
-  playClick(340);
+  playClick();
 }
 
 export function openTentPaintingFocus() {
   camState.lockedId = "tent";
   tentPaintingState.focused = true;
-  playClick(520);
+  playClick();
   startCameraDive([-0.22, 1.50, -6.55], [-2.46, 1.50, -6.55]);
   ensurePaintingHud();
   syncPaintingHud();
@@ -156,10 +166,10 @@ document.addEventListener("keydown", (e) => {
   } else if (e.key === "ArrowLeft") {
     stepPainting(-1);
     syncPaintingHud();
-    playClick(460);
+    playClick();
   } else if (e.key === "ArrowRight") {
     stepPainting(1);
     syncPaintingHud();
-    playClick(540);
+    playClick();
   }
 });

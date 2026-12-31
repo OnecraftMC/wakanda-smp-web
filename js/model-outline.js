@@ -6,11 +6,12 @@ import { vaultBase, vaultLidMesh, vaultClasp } from "./vault.js";
 import { tentPaintingMesh, tentPaintingState, getCurrentPainting } from "./tent-painting.js";
 import { playRanksFlameTransition, openTentPaintingFocus } from "./closeup-transitions.js";
 import { navigateWithBurn } from "./burn-transition.js";
-import { showToast, playClick } from "./audio.js";
+import { showToast, playClick, playHover } from "./audio.js";
 
 // ============================================================
-// Hover Outline System (Active ONLY in Focused Mode)
+// Thick Hover Outline System (Active ONLY in Focused Mode)
 // Targets: Campfire (ranks), Chest/Crate (keys), Painting 1-5 (tent/about)
+// Uses dual BackSide shells + crisp EdgesGeometry for thick WebGL outlines
 // ============================================================
 
 const raycaster = new THREE.Raycaster();
@@ -30,7 +31,6 @@ const BLOCK_UI_SELECTOR = [
   ".tent-painting-hud",
 ].join(", ");
 
-// Distinct outline color for each of the 5 paintings
 const PAINTING_OUTLINE_COLORS = {
   pool: 0x38bdf8,    // Aqua Oasis
   courbet: 0xf87171, // Classic Crimson
@@ -42,25 +42,31 @@ const PAINTING_OUTLINE_COLORS = {
 const OUTLINE_CONFIGS = {
   ranks: {
     color: 0xff9c42,
-    haloOpacity: 0.22,
-    edgeOpacity: 0.95,
-    scale: 1.055,
+    edgeOpacity: 1.0,
+    innerOpacity: 0.86,
+    outerOpacity: 0.34,
+    innerScale: 1.095,
+    outerScale: 1.16,
   },
   keys: {
     color: 0x63d9ff,
-    haloOpacity: 0.22,
-    edgeOpacity: 0.95,
-    scale: 1.045,
+    edgeOpacity: 1.0,
+    innerOpacity: 0.86,
+    outerOpacity: 0.34,
+    innerScale: 1.08,
+    outerScale: 1.135,
   },
   tent: {
     color: 0x38bdf8,
-    haloOpacity: 0.24,
-    edgeOpacity: 0.98,
-    scale: 1.04,
+    edgeOpacity: 1.0,
+    innerOpacity: 0.88,
+    outerOpacity: 0.36,
+    innerScale: 1.065,
+    outerScale: 1.115,
   },
 };
 
-function attachOutline(mesh, color, scaleFactor) {
+function attachOutline(mesh, cfg) {
   if (!mesh || !mesh.geometry) return null;
 
   const holder = new THREE.Group();
@@ -68,32 +74,46 @@ function attachOutline(mesh, color, scaleFactor) {
   holder.userData.isOutlineLayer = true;
   holder.raycast = () => {};
 
+  // 1. Crisp Minecraft-style wireframe edges
   const edgeGeo = new THREE.EdgesGeometry(mesh.geometry, 25);
   const edgeMat = new THREE.LineBasicMaterial({
-    color,
+    color: cfg.color,
     transparent: true,
     opacity: 0,
     depthTest: true,
   });
   const edges = new THREE.LineSegments(edgeGeo, edgeMat);
-  edges.scale.setScalar(1.018);
+  edges.scale.setScalar(1.028);
   edges.raycast = () => {};
 
-  const haloMat = new THREE.MeshBasicMaterial({
-    color,
+  // 2. Thick solid inner BackSide outline shell
+  const innerMat = new THREE.MeshBasicMaterial({
+    color: cfg.color,
     side: THREE.BackSide,
     transparent: true,
     opacity: 0,
     depthWrite: false,
   });
-  const halo = new THREE.Mesh(mesh.geometry, haloMat);
-  halo.scale.setScalar(scaleFactor);
-  halo.raycast = () => {};
+  const innerHull = new THREE.Mesh(mesh.geometry, innerMat);
+  innerHull.scale.setScalar(cfg.innerScale);
+  innerHull.raycast = () => {};
 
-  holder.add(edges, halo);
+  // 3. Wide soft outer glow halo shell
+  const outerMat = new THREE.MeshBasicMaterial({
+    color: cfg.color,
+    side: THREE.BackSide,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+  });
+  const outerHull = new THREE.Mesh(mesh.geometry, outerMat);
+  outerHull.scale.setScalar(cfg.outerScale);
+  outerHull.raycast = () => {};
+
+  holder.add(edges, innerHull, outerHull);
   mesh.add(holder);
 
-  return { holder, edgeMat, haloMat };
+  return { holder, edgeMat, innerMat, outerMat };
 }
 
 function collectCampfireSolidMeshes() {
@@ -120,6 +140,7 @@ const outlineLayers = {
 
 const outlineState = {
   hoveredTarget: null,
+  prevHoveredTarget: null,
   strength: { ranks: 0, keys: 0, tent: 0 },
   lastPaintingId: null,
 };
@@ -127,7 +148,7 @@ const outlineState = {
 Object.keys(TARGET_MESHES).forEach((id) => {
   const cfg = OUTLINE_CONFIGS[id];
   TARGET_MESHES[id].forEach((mesh) => {
-    const layer = attachOutline(mesh, cfg.color, cfg.scale);
+    const layer = attachOutline(mesh, cfg);
     if (layer) outlineLayers[id].push(layer);
   });
 });
@@ -151,7 +172,8 @@ function syncPaintingOutlineColor() {
   OUTLINE_CONFIGS.tent.color = hex;
   outlineLayers.tent.forEach((l) => {
     l.edgeMat.color.setHex(hex);
-    l.haloMat.color.setHex(hex);
+    l.innerMat.color.setHex(hex);
+    l.outerMat.color.setHex(hex);
   });
 }
 
@@ -187,16 +209,18 @@ window.addEventListener("click", (e) => {
   if (!focusedId || outlineState.hoveredTarget !== focusedId) return;
 
   if (focusedId === "ranks") {
+    playClick();
     playRanksFlameTransition("ranks.html");
   } else if (focusedId === "keys") {
-    playClick(540);
+    playClick();
     showToast("Crate — uji keberuntunganmu di dalam server!");
   } else if (focusedId === "tent") {
     const cur = getCurrentPainting();
     if (!tentPaintingState.focused) {
+      playClick();
       openTentPaintingFocus();
     } else if (cur && cur.id) {
-      playClick(560);
+      playClick();
       navigateWithBurn(`painting-${cur.id}.html`);
     }
   }
@@ -217,14 +241,23 @@ export function updateModelOutlines(t, dt) {
     outlineState.hoveredTarget = null;
   }
 
+  // Trigger hud_bubble hover sound strictly when entering a 3D model hover
+  if (
+    outlineState.hoveredTarget &&
+    outlineState.hoveredTarget !== outlineState.prevHoveredTarget
+  ) {
+    playHover();
+  }
+  outlineState.prevHoveredTarget = outlineState.hoveredTarget;
+
   const shouldPointer = Boolean(outlineState.hoveredTarget);
   if (shouldPointer !== lastCursorPointer) {
     lastCursorPointer = shouldPointer;
     document.body.style.cursor = shouldPointer ? "pointer" : "";
   }
 
-  const lerpRate = 1 - Math.exp(-12 * Math.min(dt, 0.05));
-  const pulse = 0.85 + 0.15 * Math.sin(t * 6.0);
+  const lerpRate = 1 - Math.exp(-14 * Math.min(dt, 0.05));
+  const pulse = 0.88 + 0.12 * Math.sin(t * 6.0);
 
   Object.keys(outlineLayers).forEach((id) => {
     const targetVal = outlineState.hoveredTarget === id ? 1.0 : 0.0;
@@ -237,8 +270,9 @@ export function updateModelOutlines(t, dt) {
       const l = layers[i];
       l.holder.visible = show;
       if (show) {
-        l.edgeMat.opacity = s * cfg.edgeOpacity * pulse;
-        l.haloMat.opacity = s * cfg.haloOpacity * pulse;
+        l.edgeMat.opacity = s * cfg.edgeOpacity;
+        l.innerMat.opacity = s * cfg.innerOpacity * pulse;
+        l.outerMat.opacity = s * cfg.outerOpacity * pulse;
       }
     }
   });

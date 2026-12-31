@@ -423,87 +423,114 @@ document.getElementById("btn-settings").addEventListener("click", () => {
 });
 
 // ============================================================
-// Inbox / Notification Modal (Updates, Events, Notifications)
+// Inbox / Notification Modal (Real history only — mockup items removed)
 // ============================================================
-const INBOX_ITEMS = [
-  {
-    id: "n1",
-    cat: "update",
-    badge: "UPDATE",
-    title: "Christmas Event Started",
-    time: "2 jam lalu",
-    body: "Tampilan camp kini bernuansa musim salju, dan Lite Mode untuk perangkat low-end.",
-    unread: true,
-  },
-  {
-    id: "n2",
-    cat: "event",
-    badge: "EVENT",
-    title: "Weekend Double Vote & Crate Drop",
-    time: "Hari ini • 20:00 WIB",
-    body: "Ikuti vote harian dan kumpulkan 2x Crate Key spesial akhir pekan di area Tenda Camp.",
-    unread: true,
-  },
-  {
-    id: "n3",
-    cat: "notif",
-    badge: "INFO",
-    title: "Pemeliharaan Rutin Selesai",
-    time: "Kemarin",
-    body: "Backup dunia Survival telah selesai dan TPS server stabil di 20.0. Selamat bermain!",
-    unread: false,
-  },
-  {
-    id: "n4",
-    cat: "event",
-    badge: "EVENT",
-    title: "Build Contest: Cozy Campfire",
-    time: "28 Des 2026",
-    body: "Daftarkan build terbaikmu di Discord channel #build-contest untuk hadiah rank bulanan.",
-    unread: false,
-  },
-];
+const CHRISTMAS_VIDEO_EMBED = "https://drive.google.com/file/d/1BSOGAj7y5BVUBkwTuPLP2VBS_mVc_Pz-/preview";
+const INBOX_STORAGE_KEY = "wakanda_inbox_history_v1";
+
+function loadInboxHistory() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(INBOX_STORAGE_KEY) || "[]");
+    return Array.isArray(raw) ? raw : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function saveInboxHistory() {
+  try {
+    localStorage.setItem(INBOX_STORAGE_KEY, JSON.stringify(INBOX_ITEMS));
+  } catch (_) {}
+}
+
+const INBOX_ITEMS = loadInboxHistory();
+
+function pushInboxNotification(item) {
+  if (!item || !item.id) return;
+  const existing = INBOX_ITEMS.find((x) => x.id === item.id);
+  if (existing) {
+    existing.time = item.time;
+    existing.unread = true;
+  } else {
+    INBOX_ITEMS.unshift(item);
+  }
+  saveInboxHistory();
+  const dot = document.getElementById("inbox-dot");
+  if (dot) dot.style.display = "block";
+}
+
+export function openChristmasVideoModal() {
+  openModal(
+    "Christmas With Wakanda-SMP",
+    `
+    <div class="video-embed-wrap">
+      <iframe
+        src="${CHRISTMAS_VIDEO_EMBED}"
+        allow="autoplay; fullscreen"
+        allowfullscreen
+        title="Christmas With Wakanda-SMP Video"
+      ></iframe>
+    </div>
+    <p style="margin:12px 0 0;font-size:12.5px;color:#cbd5e1;line-height:1.5;">
+      Selamat menikmati video spesial <strong>Christmas With Wakanda-SMP</strong>. Video ini tersimpan di riwayat <strong>Inbox</strong> agar bisa kamu tonton ulang kapan saja.
+    </p>
+    `,
+  );
+}
 
 function renderInboxModal(filter = "all") {
   const list = filter === "all" ? INBOX_ITEMS : INBOX_ITEMS.filter((i) => i.cat === filter);
   const unreadCount = INBOX_ITEMS.filter((i) => i.unread).length;
-  openModal(
-    `Inbox & Notifikasi${unreadCount ? ` (${unreadCount})` : ""}`,
-    `
-    <div class="modal-tabs" role="tablist">
-      <button class="modal-tab ${filter === "all" ? "active" : ""}" data-tab="all">Semua</button>
-      <button class="modal-tab ${filter === "update" ? "active" : ""}" data-tab="update">Update</button>
-      <button class="modal-tab ${filter === "event" ? "active" : ""}" data-tab="event">Event</button>
-      <button class="modal-tab ${filter === "notif" ? "active" : ""}" data-tab="notif">Notifikasi</button>
-    </div>
-    <div class="rich-list">
-      ${list
+  const listHtml = list.length
+    ? list
         .map(
           (item) => `
-        <div class="rich-card ${item.unread ? "is-unread" : ""}">
+        <div class="rich-card ${item.unread ? "is-unread" : ""} ${item.videoId === "christmas" ? "is-clickable" : ""}" data-inbox-id="${item.id}">
           <div class="rich-card-head">
-            <span class="pill-tag tag-${item.cat}">${item.badge}</span>
-            <span class="rich-time">${item.time}</span>
+            <span class="pill-tag tag-${item.cat || "event"}">${item.badge || "EVENT"}</span>
+            <span class="rich-time">${item.time || "Baru saja"}</span>
           </div>
           <div class="list-item-title">${item.title}</div>
           <div class="list-item-sub" style="line-height:1.45;">${item.body}</div>
         </div>
       `,
         )
-        .join("")}
+        .join("")
+    : `<div class="rich-card" style="text-align:center;color:#94a3b8;">Belum ada notifikasi di riwayat inbox.</div>`;
+
+  openModal(
+    `Inbox & Notifikasi${unreadCount ? ` (${unreadCount})` : ""}`,
+    `
+    <div class="modal-tabs" role="tablist">
+      <button class="modal-tab ${filter === "all" ? "active" : ""}" data-tab="all">Semua</button>
+      <button class="modal-tab ${filter === "event" ? "active" : ""}" data-tab="event">Event</button>
+      <button class="modal-tab ${filter === "notif" ? "active" : ""}" data-tab="notif">Notifikasi</button>
     </div>
-    <button id="btn-mark-all-read" class="toggle-btn" style="margin-top:4px;">Tandai Semua Dibaca</button>
+    <div class="rich-list">
+      ${listHtml}
+    </div>
+    ${INBOX_ITEMS.length ? '<button id="btn-mark-all-read" class="toggle-btn" style="margin-top:4px;">Tandai Semua Dibaca</button>' : ""}
     `,
   );
   modalBody.querySelectorAll(".modal-tab").forEach((tab) => {
     tab.addEventListener("click", () => renderInboxModal(tab.dataset.tab));
   });
+  modalBody.querySelectorAll(".rich-card.is-clickable").forEach((card) => {
+    card.addEventListener("click", () => {
+      const id = card.dataset.inboxId;
+      const item = INBOX_ITEMS.find((x) => x.id === id);
+      if (item && item.videoId === "christmas") {
+        item.unread = false;
+        saveInboxHistory();
+        openChristmasVideoModal();
+      }
+    });
+  });
   const markBtn = document.getElementById("btn-mark-all-read");
   if (markBtn) {
     markBtn.addEventListener("click", () => {
-      INBOX_ITEMS.forEach((i) => {
-        i.unread = false;
-      });
+      INBOX_ITEMS.forEach((i) => { i.unread = false; });
+      saveInboxHistory();
       const dot = document.getElementById("inbox-dot");
       if (dot) dot.style.display = "none";
       renderInboxModal(filter);
@@ -517,6 +544,40 @@ document.getElementById("btn-inbox").addEventListener("click", () => {
   if (dot) dot.style.display = "none";
   renderInboxModal("all");
 });
+
+// Show "Christmas With Wakanda-SMP" Minecraft toast from the left on initial load
+function launchChristmasToast() {
+  const nowStr = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) + " WIB";
+  let pushed = false;
+  const recordInInbox = () => {
+    if (pushed) return;
+    pushed = true;
+    pushInboxNotification({
+      id: "christmas-wakanda-video",
+      cat: "event",
+      badge: "VIDEO",
+      title: "Christmas With Wakanda-SMP",
+      time: `Hari ini • ${nowStr}`,
+      body: "Klik untuk menonton video spesial Christmas With Wakanda-SMP.",
+      videoId: "christmas",
+      unread: true,
+    });
+  };
+  showToast({
+    title: "Christmas With Wakanda-SMP",
+    sub: "Klik untuk menonton video spesial ▸",
+    iconImg: "assets/wakanda-logo.png",
+    duration: 7500,
+    onClick: () => {
+      recordInInbox();
+      openChristmasVideoModal();
+    },
+    onFinish: recordInInbox,
+  });
+}
+
+// Delay slightly so it appears right after loading screen clears
+setTimeout(launchChristmasToast, 1800);
 
 // ============================================================
 // Social Modal (Friends List with Search & Status)

@@ -112,6 +112,7 @@ window.addEventListener(
     if (dir === 0) return;
 
     const sp = getRawScrollProgress();
+    if (document.body.classList.contains('painting-focused')) return;
     const inCloseUp = sp >= 0.88 && pathUiFlags.interactive;
     if (!inCloseUp) return;
 
