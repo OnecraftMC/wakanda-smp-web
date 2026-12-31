@@ -1,15 +1,15 @@
 import { CAMERA_PRESETS, PATH_DETAILS } from "./camera-presets.js";
 import { camState } from "./camera-state.js";
-import { pathUiFlags, scrambleText, syncPathUI, pathCards, scrollToAboutSection } from "./path-ui.js";
+import { pathUiFlags, scrambleText, syncPathUI, pathCards } from "./path-ui.js";
 import { getRawScrollProgress, getCloseUpScrollEnd } from "./camera-runtime.js";
-import { playerState, applySkinCanvas, buildPlayerModel, shaderState } from "./character.js";
+import { playerState, applySkinCanvas, buildPlayerModel, applyAccessoryVisibility, shaderState } from "./character.js";
 import { audioState, playClick, showToast, toggleAmbientAudio } from "./audio.js";
 import { snowPoints } from "./pedestal.js";
 import { farWorldGroup, grassGroup } from "./world.js";
 import { embers } from "./props.js";
 import { camera, renderer, isMobileDevice } from "./core.js";
 import { navigateWithBurn } from "./burn-transition.js";
-import { playRanksFlameTransition, openCraftingTableFocus, closeCraftingTableFocus } from "./closeup-transitions.js";
+import { playRanksFlameTransition, openTentPaintingFocus, closeTentPaintingFocus } from "./closeup-transitions.js";
 
 // ============================================================
 // LITE MODE (Replaces Custom GLSL Shader toggle)
@@ -287,23 +287,18 @@ pathCards.forEach((card) => {
   function activatePathTarget(targetId) {
     if (targetId === "ranks") {
       playRanksFlameTransition("ranks.html");
-    } else if (targetId === "commands") {
-      openCraftingTableFocus();
+    } else if (targetId === "tent") {
+      openTentPaintingFocus();
     } else if (targetId === "keys") {
       // Crate uses the 3D chest model without a further dive/page
       showToast("Crate — uji keberuntunganmu di dalam server!");
-    } else if (targetId === "about") {
-      scrollToAboutSection();
     }
   }
 
   card.addEventListener("click", () => {
     if (!pathUiFlags.interactive) return;
     playClick(540);
-    if (pathId === "about") {
-      scrollToAboutSection();
-      return;
-    }
+
     if (camState.lockedId === pathId) {
       activatePathTarget(pathId);
     } else {
@@ -312,8 +307,8 @@ pathCards.forEach((card) => {
       const labels = {
         ranks: "Ranks — klik lagi untuk masuk via api unggun.",
         keys: "Crate — peti hadiah Wakanda SMP.",
-        commands: "In-Game Commands — klik lagi untuk fokus ke atas Crafting Table.",
-        about: "About — klik lagi untuk info Wakanda SMP.",
+        tent: "Galeri Tenda — klik lagi untuk fokus ke painting 2x1.",
+        
       };
       showToast(labels[pathId] || "Klik lagi untuk membuka.");
     }
@@ -325,12 +320,11 @@ document.getElementById("btn-path-detail").addEventListener("click", () => {
   if (!active || active === "portrait") return;
   if (active === "ranks") {
     playRanksFlameTransition("ranks.html");
-  } else if (active === "commands") {
-    openCraftingTableFocus();
+  } else if (active === "tent") {
+    openTentPaintingFocus();
   } else if (active === "keys") {
     showToast("Crate — uji keberuntunganmu di dalam server!");
-  } else if (active === "about") {
-    scrollToAboutSection();
+
   }
 });
 
@@ -338,7 +332,7 @@ document.getElementById("btn-path-reset").addEventListener("click", () => {
   playClick(380);
   camState.lockedId = null;
   camState.hoveredId = null;
-  closeCraftingTableFocus();
+  closeTentPaintingFocus();
   syncPathUI("portrait");
   showToast("Kamera kembali ke karakter.");
 });
@@ -535,7 +529,10 @@ const FRIENDS = [
 
 const onlineCount = FRIENDS.filter((f) => f.status !== "offline").length;
 const socialLabelEl = document.getElementById("social-label");
-if (socialLabelEl) socialLabelEl.textContent = `Social (${onlineCount})`;
+if (socialLabelEl) socialLabelEl.textContent = "WhatsApp";
+
+// Link undangan grup WhatsApp — isi URL grup di sini bila sudah tersedia.
+const WHATSAPP_GROUP_URL = "";
 
 function renderSocialModal(query = "") {
   const q = query.trim().toLowerCase();
@@ -584,7 +581,44 @@ function renderSocialModal(query = "") {
   });
 }
 
-document.getElementById("btn-social").addEventListener("click", () => renderSocialModal(""));
+const waGroupModal = document.getElementById("wa-group-modal");
+const waCancelBtn = document.getElementById("wa-cancel-btn");
+const waJoinBtn = document.getElementById("wa-join-btn");
+
+function openWaGroupModal() {
+  if (!waGroupModal) return;
+  playClick(460);
+  waGroupModal.hidden = false;
+}
+
+function closeWaGroupModal() {
+  if (!waGroupModal) return;
+  playClick(340);
+  waGroupModal.hidden = true;
+}
+
+document.getElementById("btn-social").addEventListener("click", openWaGroupModal);
+if (waCancelBtn) waCancelBtn.addEventListener("click", closeWaGroupModal);
+if (waGroupModal) {
+  waGroupModal.addEventListener("click", (e) => {
+    if (e.target === waGroupModal) closeWaGroupModal();
+  });
+}
+if (waJoinBtn) {
+  waJoinBtn.addEventListener("click", () => {
+    playClick(540);
+    if (WHATSAPP_GROUP_URL && WHATSAPP_GROUP_URL.trim()) {
+      window.open(WHATSAPP_GROUP_URL.trim(), "_blank", "noopener,noreferrer");
+    } else {
+      showToast("Link grup WhatsApp belum diisi.");
+    }
+  });
+}
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && waGroupModal && !waGroupModal.hidden) {
+    closeWaGroupModal();
+  }
+});
 
 // ============================================================
 // Page Visibility API — Inactivity Overlay Modal
@@ -674,7 +708,7 @@ syncIpWidgetScroll();
 // ============================================================
 // Keyboard Shortcuts inside Close-Up Section (1-4 & Esc)
 // ============================================================
-const KEY_MAP = { "1": "ranks", "2": "keys", "3": "commands", "4": "about" };
+const KEY_MAP = { "1": "ranks", "2": "keys", "3": "tent", "4": "about" };
 document.addEventListener("keydown", (e) => {
   if (window.__wakandaLoading || window.__wakandaInactive) return;
   const tag = (e.target && e.target.tagName) || "";
@@ -726,9 +760,75 @@ const aboutTopBtn = document.getElementById("btn-about-top");
 if (aboutTopBtn) {
   aboutTopBtn.addEventListener("click", () => {
     playClick(420);
-    camState.lockedId = null;
-    camState.hoveredId = null;
-    pathUiFlags.cardScrollIndex = 0;
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    closeAboutSection(true);
+  });
+}
+
+// ============================================================
+// 3D Character Accessory Customizer (Demo Panel)
+// ============================================================
+const customizerPanel = document.getElementById("customizer-panel");
+const openCustomizerBtn = document.getElementById("btn-open-customizer");
+const closeCustomizerBtn = document.getElementById("close-customizer");
+const accResetBtn = document.getElementById("btn-acc-reset");
+const accToggles = Array.from(document.querySelectorAll(".acc-toggle"));
+
+function syncAccButtons() {
+  const acc = playerState.accessories;
+  accToggles.forEach((btn) => {
+    const slot = btn.dataset.slot;
+    const val = btn.dataset.val;
+    if (slot === "head") {
+      btn.classList.toggle("active", acc.head === val);
+    } else if (slot === "back") {
+      btn.classList.toggle("active", acc.back === val);
+    } else if (slot === "fx") {
+      btn.classList.toggle("active", Boolean(acc[val]));
+    }
+  });
+}
+
+if (openCustomizerBtn && customizerPanel) {
+  openCustomizerBtn.addEventListener("click", () => {
+    playClick(540);
+    customizerPanel.classList.add("open");
+    syncAccButtons();
+    showToast("Demo kustomisasi 3D aktif — putar karakter untuk melihat.");
+  });
+}
+if (closeCustomizerBtn && customizerPanel) {
+  closeCustomizerBtn.addEventListener("click", () => {
+    playClick(340);
+    customizerPanel.classList.remove("open");
+  });
+}
+accToggles.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const slot = btn.dataset.slot;
+    const val = btn.dataset.val;
+    const acc = playerState.accessories;
+    if (!slot || !val || !acc) return;
+    if (slot === "head") {
+      acc.head = acc.head === val ? "none" : val;
+    } else if (slot === "back") {
+      acc.back = acc.back === val ? "none" : val;
+    } else if (slot === "fx") {
+      acc[val] = !acc[val];
+    }
+    applyAccessoryVisibility();
+    syncAccButtons();
+    playClick(600);
+  });
+});
+if (accResetBtn) {
+  accResetBtn.addEventListener("click", () => {
+    playerState.accessories.head = "santaHat";
+    playerState.accessories.back = "none";
+    playerState.accessories.haloRing = false;
+    playerState.accessories.sparkleAura = false;
+    applyAccessoryVisibility();
+    syncAccButtons();
+    playClick(420);
+    showToast("Aksesoris dikembalikan ke default.");
   });
 }

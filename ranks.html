@@ -10,15 +10,15 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5.0.18/700.css" />
     <style>
       :root {
-        --bg: #050a14;
-        --bg-panel: #081224;
-        --bg-panel-2: #0c1b33;
-        --line: #173054;
-        --line-hi: #2563eb;
-        --ink: #f1f5f9;
-        --ink-muted: #8aa3c5;
-        --cyan: #22d3ee;
-        --teal: #2dd4bf;
+        --bg: #0b0403;
+        --bg-panel: #160906;
+        --bg-panel-2: #220d08;
+        --line: #4b1d12;
+        --line-hi: #f97316;
+        --ink: #fff7ed;
+        --ink-muted: #c9a18e;
+        --cyan: #fb923c;
+        --teal: #fbbf24;
         --font-pixel: "Silkscreen", ui-monospace, monospace;
         --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
         --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -40,10 +40,11 @@
 
       body {
         background-image:
-          radial-gradient(ellipse 70% 45% at 62% -5%, rgba(34, 211, 238, 0.14), transparent 68%),
-          radial-gradient(ellipse 55% 40% at 10% 80%, rgba(37, 99, 235, 0.1), transparent 65%),
-          linear-gradient(rgba(34, 211, 238, 0.025) 1px, transparent 1px),
-          linear-gradient(90deg, rgba(34, 211, 238, 0.025) 1px, transparent 1px);
+          radial-gradient(ellipse 78% 48% at 50% 108%, rgba(234, 88, 12, 0.42), transparent 68%),
+          radial-gradient(ellipse 58% 36% at 18% 0%, rgba(220, 38, 38, 0.22), transparent 66%),
+          radial-gradient(ellipse 52% 36% at 86% 14%, rgba(251, 146, 60, 0.18), transparent 66%),
+          linear-gradient(rgba(251, 146, 60, 0.035) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(251, 146, 60, 0.035) 1px, transparent 1px);
         background-size: 100% 100%, 100% 100%, 34px 34px, 34px 34px;
         background-attachment: fixed;
       }
@@ -74,7 +75,7 @@
         position: sticky;
         top: 0;
         z-index: 40;
-        background: rgba(5, 10, 20, 0.9);
+        background: rgba(15, 6, 4, 0.92);
         backdrop-filter: blur(12px);
         -webkit-backdrop-filter: blur(12px);
         border-bottom: 1px solid var(--line);
@@ -102,7 +103,7 @@
         width: 10px;
         height: 10px;
         background: var(--cyan);
-        box-shadow: 0 0 12px var(--cyan);
+        box-shadow: 0 0 16px #f97316, 0 0 28px rgba(220,38,38,0.65);
       }
       .header-actions {
         display: flex;
@@ -130,19 +131,16 @@
         outline: none;
       }
       .hdr-btn.primary {
-        border-color: rgba(45, 212, 191, 0.6);
+        border-color: rgba(251, 191, 36, 0.7);
         color: var(--teal);
       }
 
       /* Main 2-column Store Layout (Sidebar + Content) */
       .store-layout {
-        max-width: 1380px;
+        max-width: 1280px;
         margin: 0 auto;
         padding: 28px 24px 80px;
-        display: grid;
-        grid-template-columns: 230px minmax(0, 1fr);
-        gap: 28px;
-        align-items: start;
+        display: block;
       }
 
       /* Left Category Sidebar */
@@ -294,7 +292,7 @@
       .matrix th,
       .matrix td {
         padding: 12px 12px;
-        border-bottom: 1px solid rgba(23, 48, 84, 0.72);
+        border-bottom: 1px solid rgba(96, 36, 18, 0.68);
         text-align: center;
         vertical-align: middle;
         transition: opacity 0.18s ease, background 0.18s ease;
@@ -310,20 +308,20 @@
         font-weight: 700;
         position: sticky;
         left: 0;
-        background: #081224;
+        background: #160906;
         z-index: 2;
       }
       .matrix thead th {
-        background: #060e1d;
+        background: #120604;
         padding: 16px 10px 14px;
         border-bottom: 1px solid var(--line);
         vertical-align: bottom;
       }
       .matrix tbody tr:hover td {
-        background: rgba(34, 211, 238, 0.04);
+        background: rgba(249, 115, 22, 0.07);
       }
       .matrix tbody tr:hover td:first-child {
-        background: #0c1a30;
+        background: #240e08;
       }
 
       .rank-col-btn {
@@ -365,11 +363,11 @@
       }
       .matrix td.col-active,
       .matrix th.col-active {
-        background: rgba(34, 211, 238, 0.09) !important;
+        background: rgba(249, 115, 22, 0.16) !important;
         box-shadow: inset 1px 0 0 var(--active-color, #22d3ee), inset -1px 0 0 var(--active-color, #22d3ee);
       }
       .matrix thead th.col-active .rank-col-btn {
-        background: rgba(34, 211, 238, 0.14);
+        background: rgba(249, 115, 22, 0.22);
         border-color: var(--active-color, #22d3ee);
       }
 
@@ -423,7 +421,7 @@
       .store-card {
         position: relative;
         overflow: visible;
-        background: linear-gradient(180deg, rgba(11, 24, 48, 0.94) 0%, rgba(7, 17, 34, 0.98) 100%);
+        background: linear-gradient(180deg, rgba(26, 10, 7, 0.95) 0%, rgba(16, 6, 4, 0.98) 100%);
         border: 1px solid var(--line);
         border-top: 3px solid var(--col-color, #22d3ee);
         padding: 18px 18px 20px;
@@ -576,31 +574,6 @@
     </header>
 
     <div class="store-layout">
-      <aside class="sidebar" aria-label="Kategori store">
-        <div class="sidebar-label">Select a Category</div>
-        <nav class="sidebar-list">
-          <a href="ranks.html" class="cat-link active">
-            <span>Ranks</span>
-            <span class="cat-count">6</span>
-          </a>
-          <a href="marketplace.html" class="cat-link">
-            <span>Keys</span>
-            <span class="cat-count">2</span>
-          </a>
-          <a href="marketplace.html" class="cat-link">
-            <span>Cosmetics</span>
-            <span class="cat-count">2</span>
-          </a>
-          <a href="discord.html" class="cat-link">
-            <span>Discord</span>
-            <span class="cat-count">Live</span>
-          </a>
-          <a href="play.html" class="cat-link">
-            <span>Cara Gabung</span>
-            <span class="cat-count">IP</span>
-          </a>
-        </nav>
-      </aside>
 
       <main class="main-col">
         <section>
@@ -614,12 +587,12 @@
         </section>
 
         <div class="tap-hint">
-          <span>Tap a rank to highlight it</span>
-          <span class="active-hint" id="highlight-status">Menyorot: Bupati</span>
+          <span>Arahkan mouse ke kolom rank untuk menyorot</span>
+          <span class="active-hint" id="highlight-status">Hover kolom untuk membandingkan</span>
         </div>
 
         <section class="matrix-wrap" aria-label="Tabel perbandingan rank">
-          <table class="matrix has-highlight" id="rank-matrix">
+          <table class="matrix" id="rank-matrix">
             <thead id="matrix-head"></thead>
             <tbody id="matrix-body"></tbody>
           </table>
@@ -639,6 +612,11 @@
     </div>
 
     <script>
+      const WA_PHONE = "6281234567890";
+      function waUrl(text) {
+        return "https://api.whatsapp.com/send?phone=" + WA_PHONE + "&text=" + encodeURIComponent(text);
+      }
+
       const RANKS = [
         { id: "ketua-rt", name: "Ketua RT", price: "Rp 15.000", color: "#a3e635", img: "assets/ranks/ketua-rt.png" },
         { id: "kepala-desa", name: "Kepala Desa", price: "Rp 35.000", color: "#7dd3fc", img: "assets/ranks/kepala-desa.png" },
@@ -678,14 +656,14 @@
       const cardsGrid = document.getElementById("cards-grid");
       const statusEl = document.getElementById("highlight-status");
 
-      let highlightedId = "bupati";
+      let highlightedId = null;
 
       function applyHighlight() {
         const activeRank = RANKS.find((r) => r.id === highlightedId);
         matrix.classList.toggle("has-highlight", Boolean(activeRank));
         statusEl.textContent = activeRank
           ? `Menyorot: ${activeRank.name} (${activeRank.price})`
-          : "Tap rank untuk menyorot";
+          : "Hover kolom untuk membandingkan";
 
         document.querySelectorAll("[data-rank-col]").forEach((el) => {
           const id = el.dataset.rankCol;
@@ -724,6 +702,14 @@
         btn.append(nm, pr);
         btn.addEventListener("click", () => {
           highlightedId = highlightedId === r.id ? null : r.id;
+          matrix.addEventListener("pointerleave", () => {
+        highlightedId = null;
+        applyHighlight();
+      });
+      applyHighlight();
+        });
+        th.addEventListener("pointerenter", () => {
+          highlightedId = r.id;
           applyHighlight();
         });
         th.appendChild(btn);
@@ -758,8 +744,12 @@
             sp.textContent = val;
             td.appendChild(sp);
           }
-          td.addEventListener("click", () => {
+          td.addEventListener("pointerenter", () => {
             highlightedId = r.id;
+            applyHighlight();
+          });
+          td.addEventListener("click", () => {
+            highlightedId = highlightedId === r.id ? null : r.id;
             applyHighlight();
           });
           tr.appendChild(td);
@@ -778,8 +768,10 @@
         td.style.setProperty("--col-color", r.color);
         const a = document.createElement("a");
         a.className = "get-btn";
-        a.href = "marketplace.html";
-        a.textContent = "BELI";
+        a.href = waUrl(`Halo admin, saya mau beli Rank ${r.name} (Permanen) seharga ${r.price}.`);
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = "BELI WA";
         td.appendChild(a);
         trGet.appendChild(td);
       });
@@ -822,8 +814,10 @@
 
         const buy = document.createElement("a");
         buy.className = "card-buy-btn";
-        buy.href = "marketplace.html";
-        buy.textContent = "Beli Sekarang";
+        buy.href = waUrl(`Halo admin, saya mau beli Rank ${r.name} (Permanen) seharga ${r.price}.`);
+        buy.target = "_blank";
+        buy.rel = "noopener noreferrer";
+        buy.textContent = "Beli via WhatsApp";
         card.appendChild(buy);
 
         card.addEventListener("click", (e) => {

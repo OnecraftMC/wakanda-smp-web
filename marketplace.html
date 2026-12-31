@@ -3,301 +3,1269 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Marketplace — Wakanda SMP</title>
+    <meta name="description" content="Store Wakanda SMP — rank permanen, kunci Wakanda Crate, dan Crate Key Wakanda SMP." />
+    <title>Store — Wakanda SMP</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23b91c1c'/%3E%3Crect x='3' y='3' width='10' height='10' fill='%23fbbf24'/%3E%3Crect x='6' y='6' width='4' height='4' fill='%2378350f'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/typeface-minecraft@1.0.0/index.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/silkscreen@5.0.14/400.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/silkscreen@5.0.14/700.css" />
+    <link rel="stylesheet" href="style.css" />
     <style>
-      *, *::before, *::after { box-sizing: border-box; }
-      body {
+      /* ============================================================
+         Wakanda Store — Minecraft inventory layout
+         Shelf rows (dark slots) + chest GUI panel (light inventory)
+         ============================================================ */
+      .mp-body {
+        --mp-red: #ef4444;
+        --mp-red-hi: #fca5a5;
+        --mp-red-lo: #7f1d1d;
+        --mp-gold: #fbbf24;
+        --mp-line: rgba(255, 255, 255, 0.09);
         margin: 0;
         min-height: 100vh;
-        background: #f4f1ea;
-        color: #161618;
-        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-        line-height: 1.5;
+        background: linear-gradient(180deg, #10141c 0%, #0a0e14 55%, #0a0d12 100%);
+        color: #f1f5f9;
+        font-family: "Silkscreen", "Courier New", monospace;
+        user-select: text;
+        -webkit-user-select: text;
       }
-      .wrap { max-width: 1100px; margin: 0 auto; padding: 28px 20px 64px; }
-      .topbar {
+      .mp-body ::selection { background: var(--mp-red); color: #ffffff; }
+      .mp-body :focus-visible { outline: 2px solid var(--mp-gold); outline-offset: 2px; }
+      .mp-body::-webkit-scrollbar { width: 12px; }
+      .mp-body::-webkit-scrollbar-track { background: #090d13; }
+      .mp-body::-webkit-scrollbar-thumb { background: #26303f; border: 2px solid #090d13; }
+      .mp-body::-webkit-scrollbar-thumb:hover { background: #7f1d1d; }
+
+      .mp-wrap {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 24px clamp(14px, 3.2vw, 36px) 72px;
+      }
+
+      /* Top bar */
+      .mp-top {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 12px;
-        padding-bottom: 18px;
-        border-bottom: 2px solid #161618;
-        margin-bottom: 28px;
-        flex-wrap: wrap;
-      }
-      .back {
-        color: #161618;
-        text-decoration: none;
-        font-size: 13px;
-        font-weight: 700;
-        padding: 7px 14px;
-        border: 2px solid #161618;
-        background: #fff;
-      }
-      .back:hover { background: #161618; color: #f4f1ea; }
-      .brand { font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #b91c1c; }
-
-      .head {
-        display: flex;
-        align-items: flex-end;
-        justify-content: space-between;
-        gap: 20px;
+        padding-bottom: 16px;
+        border-bottom: 2px solid #05070b;
+        box-shadow: 0 1px 0 var(--mp-line);
         margin-bottom: 26px;
-        flex-wrap: wrap;
       }
-      h1 {
+      .mp-btn {
+        height: 42px;
+        padding: 0 16px;
+        font-size: 11px;
+        text-decoration: none;
+        font-family: "Silkscreen", monospace;
+      }
+      .mp-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        color: #fecaca;
+      }
+      .mp-brand::before {
+        content: "";
+        width: 10px;
+        height: 10px;
+        background: var(--mp-red);
+        box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.22);
+      }
+      .mp-bag-btn { position: relative; }
+      .mp-count {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 24px;
+        height: 22px;
+        padding: 0 5px;
+        font-size: 11px;
+        background: #1f0a0a;
+        color: var(--mp-gold);
+        border: 1px solid #000000;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Banner */
+      .mp-banner { margin-bottom: 24px; }
+      .mp-title {
         margin: 0;
-        font-size: clamp(32px, 5vw, 52px);
-        letter-spacing: -0.03em;
-        line-height: 1;
-        font-weight: 900;
+        font-family: "Minecraft", "Silkscreen", monospace;
+        font-size: clamp(30px, 5.2vw, 54px);
+        line-height: 1.04;
+        letter-spacing: 0.02em;
+        color: #ffffff;
+        text-shadow: 0 3px 0 #1f2937, 0 6px 0 rgba(0, 0, 0, 0.6);
+        text-wrap: balance;
       }
-      .sub { margin: 8px 0 0; font-size: 14px; color: #4b5563; max-width: 500px; }
-      .filters { display: flex; gap: 6px; flex-wrap: wrap; }
-      .flt {
-        padding: 8px 14px;
-        border: 2px solid #161618;
-        background: transparent;
-        color: #161618;
+      .mp-title span { color: var(--mp-gold); }
+      .mp-sub {
+        margin: 12px 0 0;
+        max-width: 62ch;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 15px;
+        line-height: 1.6;
+        color: #cbd5e1;
+      }
+
+      /* Inventory tabs */
+      .mp-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 22px; }
+      .mp-tab {
+        appearance: none;
+        min-height: 40px;
+        padding: 0 14px;
+        font-family: "Silkscreen", monospace;
+        font-size: 11.5px;
+        letter-spacing: 0.02em;
+        color: #cbd5e1;
+        background: #1b212c;
+        border: 2px solid #05070b;
+        box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.1), inset 0 -4px 0 #0e1219;
+        cursor: pointer;
+        transition: background 0.12s ease, color 0.12s ease;
+      }
+      .mp-tab:hover { background: #262e3c; color: #ffffff; }
+      .mp-tab .mp-tab-n { margin-left: 7px; color: #94a3b8; font-variant-numeric: tabular-nums; }
+      .mp-tab.active {
+        background: #b91c1c;
+        color: #ffffff;
+        box-shadow: inset 0 2px 0 #f87171, inset 0 -4px 0 var(--mp-red-lo);
+      }
+      .mp-tab.active .mp-tab-n { color: #fde68a; }
+
+      /* Main grid */
+      .mp-main {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 318px;
+        gap: 22px;
+        align-items: start;
+      }
+      .mp-shelf-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px 16px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+        font-size: 11px;
+        color: #94a3b8;
+      }
+      .mp-shelf-head strong { font-size: 13px; color: #f4f7fb; font-weight: 700; }
+      .mp-list { display: flex; flex-direction: column; gap: 10px; }
+
+      /* Item row */
+      .mp-row {
+        display: grid;
+        grid-template-columns: 80px minmax(0, 1fr) auto;
+        gap: 16px;
+        align-items: center;
+        padding: 12px 16px 12px 12px;
+        background: linear-gradient(180deg, #171d28, #10151e);
+        border: 2px solid #05070b;
+        box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.07), inset 0 -3px 0 rgba(0, 0, 0, 0.45);
+        transition: border-color 0.14s ease, background 0.14s ease;
+      }
+      .mp-row:hover { border-color: rgba(239, 68, 68, 0.65); background: linear-gradient(180deg, #1c2330, #121822); }
+      .mp-row.in-bag { border-color: rgba(251, 191, 36, 0.55); }
+      .mp-slot {
+        position: relative;
+        width: 80px;
+        height: 80px;
+        display: grid;
+        place-items: center;
+        background: #20262f;
+        border-top: 3px solid #07090d;
+        border-left: 3px solid #07090d;
+        border-right: 3px solid #3b4556;
+        border-bottom: 3px solid #3b4556;
+      }
+      .mp-slot canvas, .mp-cslot canvas { image-rendering: pixelated; display: block; }
+      .mp-stack {
+        position: absolute;
+        right: 4px;
+        bottom: 1px;
+        font-family: "Minecraft", "Silkscreen", monospace;
+        font-size: 13px;
+        color: #ffffff;
+        text-shadow: 2px 2px 0 #000000;
+        font-variant-numeric: tabular-nums;
+      }
+      .mp-info { min-width: 0; }
+      .mp-row-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+      .mp-row-head h3 {
+        margin: 0;
+        font-family: "Minecraft", "Silkscreen", monospace;
+        font-size: 16px;
+        line-height: 1.3;
+        color: #ffffff;
+        text-shadow: 0 2px 0 #05080d;
+      }
+      .mp-chip {
+        font-size: 10.5px;
+        letter-spacing: 0.06em;
+        padding: 3px 7px;
+        color: #fecaca;
+        background: rgba(185, 28, 28, 0.28);
+        border: 1px solid rgba(248, 113, 113, 0.45);
+      }
+      .mp-chip.hot { color: #1f1300; background: var(--mp-gold); border-color: #fde68a; font-weight: 700; }
+      .mp-desc {
+        margin: 7px 0 0;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 13.5px;
+        line-height: 1.55;
+        color: #c3ccd9;
+        max-width: 62ch;
+      }
+      .mp-perks {
+        list-style: none;
+        margin: 8px 0 0;
+        padding: 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+      }
+      .mp-perks li {
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
         font-size: 12px;
-        font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
+        line-height: 1.4;
+        padding: 3px 7px;
+        color: #e2e8f0;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+      }
+
+      /* Buy column */
+      .mp-buy {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 10px;
+        min-width: 200px;
+      }
+      .mp-price {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 16px;
+        color: var(--mp-gold);
+        text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6);
+        font-variant-numeric: tabular-nums;
+      }
+      .mp-price canvas { width: 16px; height: 16px; image-rendering: pixelated; }
+      .mp-actions { display: flex; align-items: center; gap: 8px; }
+      .mp-step {
+        display: inline-flex;
+        align-items: center;
+        background: #0a0e15;
+        border: 2px solid #05070b;
+        box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.06);
+      }
+      .mp-step[hidden] { display: none; }
+      .mp-step button {
+        appearance: none;
+        width: 32px;
+        height: 34px;
+        padding: 0;
+        font-family: "Silkscreen", monospace;
+        font-size: 14px;
+        line-height: 1;
+        color: #f4f7fb;
+        background: #232b38;
+        border: 0;
         cursor: pointer;
       }
-      .flt.active { background: #161618; color: #f4f1ea; }
+      .mp-step button:hover { background: #33405a; }
+      .mp-step span {
+        min-width: 34px;
+        text-align: center;
+        font-size: 12px;
+        color: #ffffff;
+        font-variant-numeric: tabular-nums;
+      }
+      .mp-take { height: 38px; padding: 0 16px; font-size: 11px; }
 
-      .layout { display: grid; grid-template-columns: 1fr 300px; gap: 24px; align-items: start; }
-      .catalog { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
-      .item {
-        background: #ffffff;
-        border: 2px solid #161618;
+      .mp-empty {
+        padding: 30px 18px;
+        text-align: center;
+        font-size: 12px;
+        color: #94a3b8;
+        border: 2px dashed rgba(255, 255, 255, 0.16);
+      }
+
+      /* Chest GUI panel */
+      .mp-chest {
+        position: sticky;
+        top: 20px;
+        padding: 16px;
+        color: #1f1f1f;
+        background: #c6c6c6;
+        border: 3px solid #000000;
+        box-shadow: inset 3px 3px 0 #ffffff, inset -3px -3px 0 #555555, 0 18px 40px rgba(0, 0, 0, 0.5);
+      }
+      .mp-chest.flash { animation: mpFlash 0.7s ease; }
+      @keyframes mpFlash {
+        0%, 100% { box-shadow: inset 3px 3px 0 #ffffff, inset -3px -3px 0 #555555, 0 18px 40px rgba(0, 0, 0, 0.5); }
+        40% { box-shadow: inset 3px 3px 0 #ffffff, inset -3px -3px 0 #555555, 0 0 0 4px var(--mp-gold), 0 18px 40px rgba(0, 0, 0, 0.5); }
+      }
+      .mp-chest-title {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 12px;
+        font-family: "Minecraft", "Silkscreen", monospace;
+        font-size: 15px;
+        color: #3f3f3f;
+      }
+      .mp-chest-title span { font-family: "Silkscreen", monospace; font-size: 11px; color: #3f3f3f; font-variant-numeric: tabular-nums; }
+      .mp-slots {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 4px;
+        padding: 6px;
+        background: #8b8b8b;
+        border: 2px solid #373737;
+      }
+      .mp-cslot {
+        position: relative;
+        aspect-ratio: 1;
+        display: grid;
+        place-items: center;
+        background: #8b8b8b;
+        border-top: 2px solid #373737;
+        border-left: 2px solid #373737;
+        border-right: 2px solid #ffffff;
+        border-bottom: 2px solid #ffffff;
+      }
+      .mp-cslot .mp-stack { right: 2px; bottom: 0; font-size: 12px; text-shadow: 2px 2px 0 #3f3f3f; }
+      .mp-lines {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-top: 12px;
+        max-height: 220px;
+        overflow-y: auto;
+      }
+      .mp-line {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        gap: 8px;
+        align-items: center;
+        padding: 6px 8px;
+        background: #b3b3b3;
+        border: 2px solid #6b6b6b;
+      }
+      .mp-line-name {
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 13px;
+        font-weight: 600;
+        color: #1f1f1f;
+        overflow-wrap: anywhere;
+      }
+      .mp-line-sub { font-family: "Silkscreen", monospace; font-size: 11px; color: #14532d; font-variant-numeric: tabular-nums; }
+      .mp-rm {
+        appearance: none;
+        width: 26px;
+        height: 26px;
+        padding: 0;
+        font-family: "Silkscreen", monospace;
+        font-size: 13px;
+        line-height: 1;
+        color: #ffffff;
+        background: #6b6b6b;
+        border: 2px solid #373737;
+        box-shadow: inset 0 2px 0 #9a9a9a, inset 0 -3px 0 #4a4a4a;
+        cursor: pointer;
+      }
+      .mp-rm:hover { background: #b91c1c; }
+      .mp-bag-empty {
+        margin: 12px 0 0;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 13px;
+        line-height: 1.55;
+        color: #3f3f3f;
+      }
+      .mp-total {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 12px;
+        padding-top: 10px;
+        border-top: 2px solid #6b6b6b;
+        font-family: "Minecraft", "Silkscreen", monospace;
+        font-size: 13px;
+        color: #3f3f3f;
+      }
+      .mp-total-val {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 16px;
+        color: #14532d;
+        font-variant-numeric: tabular-nums;
+      }
+      .mp-total-val canvas { width: 16px; height: 16px; image-rendering: pixelated; }
+      .mp-chest-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-top: 12px; }
+      .mp-chest-actions .mp-btn { height: 40px; padding: 0 12px; }
+      .mp-msg {
+        min-height: 18px;
+        margin: 10px 0 0;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #3f3f3f;
+      }
+      .mp-msg.ok { color: #166534; }
+      .mp-msg.err { color: #991b1b; }
+
+      /* Mobile bag bar */
+      .mp-mobile-bar {
+        display: none;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 40;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+        background: rgba(9, 13, 19, 0.97);
+        border-top: 2px solid var(--mp-red);
+      }
+      .mp-mobile-total { font-size: 14px; color: var(--mp-gold); font-variant-numeric: tabular-nums; }
+      .mp-mobile-bar .mp-btn { height: 40px; }
+
+      @media (max-width: 900px) {
+        .mp-main { grid-template-columns: minmax(0, 1fr); }
+        .mp-chest { position: static; }
+        .mp-wrap { padding-bottom: 104px; }
+        .mp-mobile-bar { display: flex; }
+        .mp-bag-btn, .mp-brand { display: none; }
+        .mp-top { justify-content: flex-start; }
+      }
+      @media (max-width: 640px) {
+        .mp-row { grid-template-columns: 72px minmax(0, 1fr); gap: 12px; padding: 12px; }
+        .mp-slot { width: 72px; height: 72px; }
+        .mp-buy {
+          grid-column: 1 / -1;
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+          min-width: 0;
+          padding-top: 10px;
+          border-top: 1px solid var(--mp-line);
+        }
+        .mp-row-head h3 { font-size: 15px; }
+        .mp-title { font-size: 30px; }
+      }
+      @media (max-width: 400px) {
+        .mp-slot { width: 64px; height: 64px; }
+        .mp-row { grid-template-columns: 64px minmax(0, 1fr); }
+        .mp-take { padding: 0 12px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .mp-body *, .mp-body *::before, .mp-body *::after {
+          animation-duration: 0.001ms !important;
+          transition-duration: 0.001ms !important;
+          scroll-behavior: auto !important;
+        }
+      }
+
+      /* WhatsApp Top-Up Catalog (Shard / Money / Skill) + Top Donator */
+      [hidden] { display: none !important; }
+      .tu-wrap {
+        margin-bottom: 34px;
         padding: 18px;
+        background: linear-gradient(180deg, rgba(13, 21, 34, 0.96), rgba(9, 14, 24, 0.98));
+        border: 2px solid #05070b;
+        box-shadow: inset 0 2px 0 rgba(56, 189, 248, 0.12), 0 18px 36px rgba(0, 0, 0, 0.45);
+      }
+      .tu-tabs {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin-bottom: 16px;
+      }
+      .tu-tab {
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        height: 44px;
+        font-family: "Silkscreen", monospace;
+        font-size: 12px;
+        color: #9fb2cc;
+        background: #141d2e;
+        border: 2px solid #05070b;
+        box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.06), inset 0 -3px 0 #0a0f18;
+        cursor: pointer;
+        transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+      }
+      .tu-tab:hover { background: #1c2a42; color: #ffffff; }
+      .tu-tab.active {
+        background: linear-gradient(180deg, #0ea5e9, #0284c7);
+        color: #ffffff;
+        border-color: #38bdf8;
+        box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.25), 0 0 18px rgba(56, 189, 248, 0.22);
+      }
+      .tu-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.85fr);
+        gap: 18px;
+        align-items: stretch;
+      }
+      .tu-card {
+        background: #0d1522;
+        border: 2px solid #1a273d;
+        padding: 18px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      .tu-card h2 {
+        margin: 0;
+        font-family: "Silkscreen", monospace;
+        font-size: 16px;
+        color: #f8fafc;
+      }
+      .tu-card-sub {
+        margin: 0;
+        font-size: 13px;
+        color: #94a3b8;
+        line-height: 1.5;
+      }
+      .tu-rate {
+        font-size: 13px;
+        font-weight: 700;
+        color: #38bdf8;
+      }
+      .tu-field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .tu-field label {
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #e2e8f0;
+      }
+      .tu-input, .tu-select {
+        width: 100%;
+        height: 44px;
+        padding: 0 12px;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 15px;
+        font-weight: 700;
+        color: #ffffff;
+        background: #080d16;
+        border: 2px solid #243550;
+        outline: none;
+      }
+      .tu-input:focus, .tu-select:focus {
+        border-color: #38bdf8;
+      }
+      .tu-err {
+        margin: 0;
+        min-height: 16px;
+        font-size: 11.5px;
+        color: #f87171;
+      }
+      .tu-info-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 13px;
+        color: #cbd5e1;
+      }
+      .tu-info-row strong {
+        color: #fbbf24;
+        font-variant-numeric: tabular-nums;
+      }
+      .tu-total-box {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 14px;
+        background: #080d16;
+        border: 2px solid #1e2d45;
+      }
+      .tu-total-box span:first-child {
+        font-size: 13px;
+        color: #94a3b8;
+        font-weight: 700;
+      }
+      .tu-total-val {
+        font-family: "Silkscreen", monospace;
+        font-size: 18px;
+        color: #34d399;
+        font-variant-numeric: tabular-nums;
+      }
+      .tu-wa-btn {
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        height: 46px;
+        padding: 0 18px;
+        font-family: "Silkscreen", monospace;
+        font-size: 12px;
+        font-weight: 700;
+        text-decoration: none;
+        color: #032116;
+        background: linear-gradient(180deg, #34d399, #10b981);
+        border: 2px solid #05070b;
+        box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), inset 0 -3px 0 #047857;
+        cursor: pointer;
+        transition: filter 0.14s ease, transform 0.14s ease;
+      }
+      .tu-wa-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+      .tu-wa-btn:disabled, .tu-wa-btn.disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+        pointer-events: none;
+      }
+      .tu-donator-list {
         display: flex;
         flex-direction: column;
         gap: 8px;
+        margin-top: 4px;
       }
-      .item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-      .cat-chip {
-        font-size: 10px;
-        font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
-        padding: 3px 7px;
-        background: #fee2e2;
-        color: #991b1b;
-      }
-      .item h3 { margin: 4px 0 0; font-size: 17px; font-weight: 800; }
-      .item p { margin: 0; font-size: 13px; color: #4b5563; }
-      .item-foot {
-        margin-top: auto;
-        padding-top: 12px;
-        border-top: 1px dashed #d1d5db;
+      .tu-donator-row {
         display: flex;
         align-items: center;
         justify-content: space-between;
+        padding: 9px 12px;
+        background: #080d16;
+        border: 1px solid #1e2d45;
+        gap: 10px;
       }
-      .price { font-family: ui-monospace, monospace; font-size: 14px; font-weight: 800; }
-      .add-btn {
-        padding: 7px 12px;
-        background: #161618;
-        color: #fff;
-        border: none;
-        font-size: 12px;
-        font-weight: 700;
-        cursor: pointer;
-      }
-      .add-btn:hover { background: #b91c1c; }
-
-      .bag {
-        position: sticky;
-        top: 20px;
-        background: #161618;
-        color: #f4f1ea;
-        padding: 20px;
+      .tu-donator-left {
         display: flex;
-        flex-direction: column;
-        gap: 12px;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
       }
-      .bag h2 { margin: 0; font-size: 15px; letter-spacing: 0.08em; text-transform: uppercase; border-bottom: 1px solid #374151; padding-bottom: 10px; }
-      .bag-list { display: flex; flex-direction: column; gap: 8px; min-height: 52px; }
-      .bag-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; gap: 8px; }
-      .rm { background: #374151; color: #fff; border: none; width: 22px; height: 22px; cursor: pointer; font-weight: 700; }
-      .rm:hover { background: #dc2626; }
-      .bag-total { display: flex; justify-content: space-between; border-top: 1px solid #374151; padding-top: 12px; font-family: ui-monospace, monospace; font-weight: 800; font-size: 14px; }
-      .checkout { padding: 12px; background: #dc2626; color: #fff; border: none; font-weight: 800; font-size: 13px; cursor: pointer; text-transform: uppercase; letter-spacing: 0.05em; }
-      .checkout:hover { background: #ef4444; }
-      .clear { padding: 8px; background: transparent; color: #d1d5db; border: 1px solid #4b5563; font-size: 12px; cursor: pointer; }
-      #bag-msg { font-size: 11px; color: #86efac; font-family: ui-monospace, monospace; min-height: 15px; }
-
-      .burn-transition-svg { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 9999; pointer-events: none; }
-      @media (max-width: 860px) {
-        .layout { grid-template-columns: 1fr; }
-        .bag { position: static; }
+      .tu-donator-avatar {
+        width: 28px;
+        height: 28px;
+        display: grid;
+        place-items: center;
+        background: #0ea5e9;
+        color: #04131c;
+        font-family: "Silkscreen", monospace;
+        font-size: 11px;
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+      .tu-donator-name {
+        font-size: 13px;
+        font-weight: 700;
+        color: #f1f5f9;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .tu-donator-amt {
+        font-family: "Silkscreen", monospace;
+        font-size: 12px;
+        color: #38bdf8;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      .mp-wa-mini {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 36px;
+        padding: 0 10px;
+        font-family: "Silkscreen", monospace;
+        font-size: 10px;
+        text-decoration: none;
+        color: #032116;
+        background: #34d399;
+        border: 2px solid #05070b;
+        box-shadow: inset 0 2px 0 rgba(255,255,255,0.35), inset 0 -2px 0 #047857;
+      }
+      .mp-wa-mini:hover { filter: brightness(1.08); }
+      @media (max-width: 820px) {
+        .tu-grid { grid-template-columns: 1fr; }
+        .tu-tabs { grid-template-columns: repeat(3, 1fr); }
+        .tu-tab { font-size: 10.5px; }
       }
     </style>
   </head>
-  <body>
-    <main class="wrap">
-      <div class="topbar">
-        <a href="index.html" class="back">← Kembali ke Camp</a>
-        <div class="brand">Wakanda SMP • Winter Store</div>
-      </div>
+  <body class="mp-body">
+    <main class="mp-wrap">
+      <header class="mp-top">
+        <a href="index.html" class="mc-btn mp-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+          Kembali ke Camp
+        </a>
+        <span class="mp-brand">WAKANDA SMP</span>
+        <button type="button" id="mp-bag-toggle" class="mc-btn mc-btn-market mp-btn mp-bag-btn" aria-controls="mp-chest">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M3 4h2l2.5 12h11L21 7H6" /><rect x="8" y="19" width="2.5" height="2.5" fill="currentColor" stroke="none" /><rect x="16" y="19" width="2.5" height="2.5" fill="currentColor" stroke="none" /></svg>
+          Tas <span class="mp-count" id="mp-bag-count">0</span>
+        </button>
+      </header>
 
-      <section class="head">
-        <div>
-          <h1>Marketplace</h1>
-          <p class="sub">Dukung server melalui rank permanen, kunci Christmas Crate, atau kosmetik musim dingin.</p>
+      <section class="mp-banner">
+        <h1 class="mp-title">WAKANDA <span>STORE</span></h1>
+        <p class="mp-sub">
+          Dukung server melalui rank permanen, kunci Wakanda Crate, atau Crate Key Wakanda SMP.
+          Semua pembelian dilakukan langsung via WhatsApp (+62 812-3456-7890) — tanpa top up otomatis di website.
+        </p>
+        <div class="mp-tabs" id="mp-tabs" role="group" aria-label="Filter kategori"></div>
+      </section>
+
+      <!-- Katalog Top-Up Shard, Money Ingame & Upgrade Skill (Checkout via WhatsApp) -->
+      <section class="tu-wrap" aria-label="Katalog Shard, Money, dan Upgrade Skill">
+        <div class="tu-tabs" role="tablist">
+          <button type="button" class="tu-tab active" data-tu="shard" role="tab" aria-selected="true">Shard</button>
+          <button type="button" class="tu-tab" data-tu="money" role="tab" aria-selected="false">Money</button>
+          <button type="button" class="tu-tab" data-tu="skill" role="tab" aria-selected="false">Skill</button>
         </div>
-        <div class="filters">
-          <button type="button" class="flt active" data-cat="all">Semua</button>
-          <button type="button" class="flt" data-cat="rank">Ranks</button>
-          <button type="button" class="flt" data-cat="crate">Keys</button>
-          <button type="button" class="flt" data-cat="cosmetic">Kosmetik</button>
+        <div class="tu-grid">
+          <div class="tu-card" id="tu-panel">
+            <h2 id="tu-title">Beli Shard</h2>
+            <p class="tu-card-sub" id="tu-sub">Tentukan jumlah Shard yang kamu inginkan.</p>
+            <div class="tu-rate" id="tu-rate">1 Shard = Rp5.000</div>
+
+            <div class="tu-field" id="tu-skill-wrap" hidden>
+              <label for="tu-skill-select">Pilih skill</label>
+              <select id="tu-skill-select" class="tu-select">
+                <option value="Farming">Farming</option>
+                <option value="Foraging">Foraging</option>
+                <option value="Mining">Mining</option>
+                <option value="Fishing">Fishing</option>
+                <option value="Excavation">Excavation</option>
+                <option value="Archery">Archery</option>
+                <option value="Defense">Defense</option>
+                <option value="Fighting">Fighting</option>
+                <option value="Agility">Agility</option>
+                <option value="Enchanting">Enchanting</option>
+              </select>
+            </div>
+
+            <div class="tu-field">
+              <label for="tu-qty" id="tu-qty-label">Jumlah Shard</label>
+              <input id="tu-qty" class="tu-input" type="number" min="1" max="1000000" step="1" value="1" inputmode="numeric" />
+              <p class="tu-err" id="tu-err" aria-live="polite"></p>
+            </div>
+
+            <div class="tu-info-row" id="tu-money-row" hidden>
+              <span>Uang ingame yang diterima</span>
+              <strong id="tu-money-received">100.000</strong>
+            </div>
+
+            <div class="tu-total-box">
+              <span>Total</span>
+              <span class="tu-total-val" id="tu-total">Rp5.000</span>
+            </div>
+
+            <a id="tu-wa-link" class="tu-wa-btn" href="#" target="_blank" rel="noopener noreferrer">Beli via WhatsApp</a>
+          </div>
+
+          <aside class="tu-card" aria-label="Top Donator">
+            <h2>Top Donator</h2>
+            <p class="tu-card-sub">Daftar pendukung terbesar Wakanda SMP.</p>
+            <div class="tu-donator-list">
+              <div class="tu-donator-row"><div class="tu-donator-left"><span class="tu-donator-avatar">N</span><span class="tu-donator-name">NamaDonatur1</span></div><span class="tu-donator-amt">Rp 500.000</span></div>
+              <div class="tu-donator-row"><div class="tu-donator-left"><span class="tu-donator-avatar">N</span><span class="tu-donator-name">NamaDonatur2</span></div><span class="tu-donator-amt">Rp 250.000</span></div>
+              <div class="tu-donator-row"><div class="tu-donator-left"><span class="tu-donator-avatar">N</span><span class="tu-donator-name">NamaDonatur3</span></div><span class="tu-donator-amt">Rp 100.000</span></div>
+              <div class="tu-donator-row"><div class="tu-donator-left"><span class="tu-donator-avatar">N</span><span class="tu-donator-name">NamaDonatur4</span></div><span class="tu-donator-amt">Rp 50.000</span></div>
+              <div class="tu-donator-row"><div class="tu-donator-left"><span class="tu-donator-avatar">N</span><span class="tu-donator-name">NamaDonatur5</span></div><span class="tu-donator-amt">Rp 25.000</span></div>
+            </div>
+          </aside>
         </div>
       </section>
 
-      <div class="layout">
-        <div class="catalog" id="catalog"></div>
-        <aside class="bag">
-          <h2>Tas Belanja</h2>
-          <div class="bag-list" id="bag-list"></div>
-          <div class="bag-total"><span>Total</span><span id="bag-total">Rp 0</span></div>
-          <button type="button" class="checkout" id="bag-copy">Salin Order</button>
-          <button type="button" class="clear" id="bag-clear">Kosongkan</button>
-          <div id="bag-msg"></div>
+      <div class="mp-main">
+        <section aria-label="Rak item">
+          <div class="mp-shelf-head">
+            <strong id="mp-count-label">10 ITEM</strong>
+            <span id="mp-cat-label">Semua kategori</span>
+          </div>
+          <div class="mp-list" id="mp-list"></div>
+        </section>
+
+        <aside class="mp-chest" id="mp-chest" aria-label="Tas belanja">
+          <div class="mp-chest-title">TAS BELANJA <span id="mp-chest-qty">0 ITEM</span></div>
+          <div class="mp-slots" id="mp-slots"></div>
+          <div class="mp-lines" id="mp-lines"></div>
+          <div class="mp-total">
+            <span>TOTAL</span>
+            <span class="mp-total-val"><canvas id="mp-emerald" aria-hidden="true"></canvas><span id="mp-total">Rp 0</span></span>
+          </div>
+          <div class="mp-chest-actions">
+            <button type="button" class="mc-btn mc-btn-green mp-btn" id="mp-copy">Beli via WhatsApp</button>
+            <button type="button" class="mc-btn mp-btn" id="mp-clear">Kosongkan</button>
+          </div>
+          <p class="mp-msg" id="mp-msg" aria-live="polite"></p>
         </aside>
       </div>
     </main>
+
+    <div class="mp-mobile-bar">
+      <span class="mp-mobile-total" id="mp-mobile-total">Rp 0</span>
+      <button type="button" class="mc-btn mc-btn-green mp-btn" id="mp-mobile-bag">Lihat Tas (0)</button>
+    </div>
+
+    <div id="toast" role="status" aria-live="polite"></div>
 
     <svg id="burn-transition-svg" class="burn-transition-svg" aria-hidden="true" preserveAspectRatio="none">
       <path fill="#c81e1e"></path>
       <path fill="#ea580c"></path>
       <path fill="#f59e0b"></path>
       <path fill="#fef08a"></path>
-      <path fill="#f4f1ea"></path>
+      <path fill="#0b0f17"></path>
     </svg>
-    <script type="module" src="js/burn-transition.js"></script>
-    <script>
-      const ITEMS = [
-        { id: "ketua-rt", cat: "rank", chip: "Rank", title: "Ketua RT", price: 15000, desc: "/workbench, /smithingtable, AH 3, SetHome 3, PV 4, PW 3, 15.000 claimblock." },
-        { id: "kepala-desa", cat: "rank", chip: "Rank", title: "Kepala Desa", price: 35000, desc: "/loom, /fly, /recipe, /hat, AH 5, SetHome 6, PV 6, PW 6, 35.000 claimblock." },
-        { id: "bupati", cat: "rank", chip: "Favorit", title: "Bupati", price: 65000, desc: "/stonecutter, /nickname, /anvil, /repair, AH 11, SetHome 9, PV 10, 70.000 claimblock." },
-        { id: "gubernur", cat: "rank", chip: "Rank", title: "Gubernur", price: 120000, desc: "/feed, /enderchest, /grindstone, /repair all, AH 18, SetHome 14, PV 18, 100.000 claimblock." },
-        { id: "menteri", cat: "rank", chip: "Rank", title: "Menteri", price: 170000, desc: "/glowing, RTP World Access, Request Skin Bebas, AH 22, SetHome 18, PV 25, 150.000 claimblock." },
-        { id: "president", cat: "rank", chip: "Top Tier", title: "President", price: 315000, desc: "/craft, /ptime, /pweather, /heal, /invsee, /god, Skills Boost x2, Unlimited claim." },
-        { id: "key3", cat: "crate", chip: "Winter", title: "Christmas Key ×3", price: 25000, desc: "Buka 3 peti hadiah musiman di dalam tenda perkemahan." },
-        { id: "key5", cat: "crate", chip: "Hemat", title: "Christmas Key ×5", price: 38000, desc: "Paket 5 kunci Christmas Crate dengan peluang item koleksi." },
-        { id: "ember", cat: "cosmetic", chip: "Kosmetik", title: "Campfire Ember Aura", price: 20000, desc: "Partikel bara halus di sekitar karakter saat diam." },
-        { id: "frost", cat: "cosmetic", chip: "Kosmetik", title: "Frost Trail", price: 20000, desc: "Jejak kristal salju tipis saat berlari di survival." },
-      ];
-      const fmt = (n) => "Rp " + n.toLocaleString("id-ID");
-      const bag = new Map();
-      const catalogEl = document.getElementById("catalog");
-      const listEl = document.getElementById("bag-list");
-      const totalEl = document.getElementById("bag-total");
-      const msgEl = document.getElementById("bag-msg");
 
-      function renderBag() {
+    <script type="module" src="js/burn-transition.js"></script>
+    <script type="module">
+      import { renderSprite } from "./js/subpage-art.js";
+      import { playClick, showToast } from "./js/audio.js";
+
+      const WA_PHONE = "6281234567890";
+      const waLink = (text) => `https://api.whatsapp.com/send?phone=${WA_PHONE}&text=${encodeURIComponent(text)}`;
+      const fmtCompact = (n) => "Rp" + n.toLocaleString("id-ID");
+
+      const ITEMS = [
+        { id: "ketua-rt", cat: "rank", chip: "Rank", title: "Ketua RT", price: 15000, sprite: "medal-wood", desc: "/workbench, /smithingtable, AH 3, SetHome 3, PV 4, PW 3, 15.000 claimblock." },
+        { id: "kepala-desa", cat: "rank", chip: "Rank", title: "Kepala Desa", price: 35000, sprite: "medal-stone", desc: "/loom, /fly, /recipe, /hat, AH 5, SetHome 6, PV 6, PW 6, 35.000 claimblock." },
+        { id: "bupati", cat: "rank", chip: "Favorit", hot: true, title: "Bupati", price: 65000, sprite: "medal-iron", desc: "/stonecutter, /nickname, /anvil, /repair, AH 11, SetHome 9, PV 10, 70.000 claimblock." },
+        { id: "gubernur", cat: "rank", chip: "Rank", title: "Gubernur", price: 120000, sprite: "medal-gold", desc: "/feed, /enderchest, /grindstone, /repair all, AH 18, SetHome 14, PV 18, 100.000 claimblock." },
+        { id: "menteri", cat: "rank", chip: "Rank", title: "Menteri", price: 170000, sprite: "medal-diamond", desc: "/glowing, RTP World Access, Request Skin Bebas, AH 22, SetHome 18, PV 25, 150.000 claimblock." },
+        { id: "president", cat: "rank", chip: "Top Tier", hot: true, title: "President", price: 315000, sprite: "medal-netherite", desc: "/craft, /ptime, /pweather, /heal, /invsee, /god, Skills Boost x2, Unlimited claim." },
+        { id: "key3", cat: "crate", chip: "Crate", title: "Crate Key ×3", price: 25000, sprite: "key-christmas", badge: "3", desc: "Buka 3 peti hadiah musiman di dalam tenda perkemahan." },
+        { id: "key5", cat: "crate", chip: "Hemat", title: "Crate Key ×5", price: 38000, sprite: "key-christmas", badge: "5", desc: "Paket 5 kunci Wakanda Crate dengan peluang item koleksi." },
+
+      ];
+
+      const CATS = [
+        { id: "all", label: "Semua", name: "Semua kategori" },
+        { id: "rank", label: "Ranks", name: "Kategori: Ranks" },
+        { id: "crate", label: "Keys", name: "Kategori: Keys" },
+      ];
+
+      const BAG_KEY = "wakanda_store_bag_v2";
+      const MAX_QTY = 99;
+      const fmt = (n) => "Rp " + n.toLocaleString("id-ID");
+
+      const bag = new Map();
+      try {
+        const saved = JSON.parse(localStorage.getItem(BAG_KEY) || "{}");
+        ITEMS.forEach((it) => {
+          const q = saved[it.id];
+          if (Number.isInteger(q) && q > 0 && q <= MAX_QTY) bag.set(it.id, q);
+        });
+      } catch (_) { /* storage tidak tersedia */ }
+
+      const saveBag = () => {
+        try { localStorage.setItem(BAG_KEY, JSON.stringify(Object.fromEntries(bag))); } catch (_) { /* abaikan */ }
+      };
+
+      const $ = (id) => document.getElementById(id);
+      const listEl = $("mp-list");
+      const tabsEl = $("mp-tabs");
+      const slotsEl = $("mp-slots");
+      const linesEl = $("mp-lines");
+      const msgEl = $("mp-msg");
+      const chestEl = $("mp-chest");
+      const rowIndex = new Map();
+      let activeCat = "all";
+
+      function setMsg(text, kind = "") {
+        msgEl.textContent = text;
+        msgEl.className = "mp-msg" + (kind ? " " + kind : "");
+      }
+
+      function sprite(canvas, name, scale) {
+        canvas.dataset.scale = String(scale);
+        renderSprite(canvas, name);
+      }
+
+      function buildTabs() {
+        tabsEl.textContent = "";
+        CATS.forEach((c) => {
+          const n = c.id === "all" ? ITEMS.length : ITEMS.filter((i) => i.cat === c.id).length;
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "mp-tab" + (c.id === activeCat ? " active" : "");
+          b.dataset.cat = c.id;
+          b.setAttribute("aria-pressed", String(c.id === activeCat));
+          b.append(c.label);
+          const num = document.createElement("span");
+          num.className = "mp-tab-n";
+          num.textContent = String(n);
+          b.append(num);
+          b.addEventListener("click", () => {
+            if (activeCat === c.id) return;
+            activeCat = c.id;
+            playClick(480);
+            buildTabs();
+            renderShelf();
+          });
+          tabsEl.appendChild(b);
+        });
+      }
+
+      function changeQty(id, delta) {
+        const next = Math.min(MAX_QTY, (bag.get(id) || 0) + delta);
+        if (next <= 0) bag.delete(id);
+        else bag.set(id, next);
+        saveBag();
+        renderBag();
+        syncRow(id);
+      }
+
+      function syncRow(id) {
+        const row = rowIndex.get(id);
+        if (!row) return;
+        const qty = bag.get(id) || 0;
+        row.root.classList.toggle("in-bag", qty > 0);
+        row.step.hidden = qty === 0;
+        row.qty.textContent = String(qty);
+        row.take.textContent = qty >= MAX_QTY ? "Maks" : qty ? "Ambil Lagi" : "Ambil";
+        row.take.disabled = qty >= MAX_QTY;
+      }
+
+      function renderShelf() {
+        const list = activeCat === "all" ? ITEMS : ITEMS.filter((i) => i.cat === activeCat);
+        $("mp-count-label").textContent = `${list.length} ITEM`;
+        $("mp-cat-label").textContent = CATS.find((c) => c.id === activeCat).name;
+        rowIndex.clear();
         listEl.textContent = "";
-        let sum = 0;
-        if (bag.size === 0) {
-          const p = document.createElement("p");
-          p.style.cssText = "margin:0; font-size:12px; color:#9ca3af;";
-          p.textContent = "Belum ada item di tas.";
-          listEl.appendChild(p);
-          totalEl.textContent = "Rp 0";
+
+        if (!list.length) {
+          const empty = document.createElement("div");
+          empty.className = "mp-empty";
+          empty.textContent = "Tidak ada item pada kategori ini.";
+          listEl.appendChild(empty);
           return;
         }
-        bag.forEach((qty, id) => {
-          const it = ITEMS.find((x) => x.id === id);
-          if (!it) return;
-          sum += it.price * qty;
-          const r = document.createElement("div");
-          r.className = "bag-row";
-          const label = document.createElement("span");
-          label.textContent = `${it.title} ×${qty}`;
-          const rm = document.createElement("button");
-          rm.type = "button";
-          rm.className = "rm";
-          rm.textContent = "−";
-          rm.addEventListener("click", () => {
-            if (qty <= 1) bag.delete(id); else bag.set(id, qty - 1);
-            renderBag();
-          });
-          r.append(label, rm);
-          listEl.appendChild(r);
-        });
-        totalEl.textContent = fmt(sum);
-      }
 
-      function renderCatalog(cat) {
-        catalogEl.textContent = "";
-        const list = cat === "all" ? ITEMS : ITEMS.filter((i) => i.cat === cat);
         list.forEach((it) => {
-          const card = document.createElement("article");
-          card.className = "item";
-          const top = document.createElement("div");
-          top.className = "item-top";
-          const chip = document.createElement("span");
-          chip.className = "cat-chip";
-          chip.textContent = it.chip;
-          top.appendChild(chip);
+          const row = document.createElement("article");
+          row.className = "mp-row";
+
+          const slot = document.createElement("div");
+          slot.className = "mp-slot";
+          const icon = document.createElement("canvas");
+          icon.setAttribute("aria-hidden", "true");
+          sprite(icon, it.sprite, 2);
+          slot.appendChild(icon);
+          if (it.badge) {
+            const st = document.createElement("span");
+            st.className = "mp-stack";
+            st.textContent = it.badge;
+            slot.appendChild(st);
+          }
+
+          const info = document.createElement("div");
+          info.className = "mp-info";
+          const head = document.createElement("div");
+          head.className = "mp-row-head";
           const h3 = document.createElement("h3");
           h3.textContent = it.title;
-          const p = document.createElement("p");
-          p.textContent = it.desc;
-          const foot = document.createElement("div");
-          foot.className = "item-foot";
-          const pr = document.createElement("span");
-          pr.className = "price";
-          pr.textContent = fmt(it.price);
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "add-btn";
-          btn.textContent = "+ Tambah";
-          btn.addEventListener("click", () => {
-            bag.set(it.id, (bag.get(it.id) || 0) + 1);
-            renderBag();
-            msgEl.textContent = `${it.title} ditambahkan.`;
+          const chip = document.createElement("span");
+          chip.className = "mp-chip" + (it.hot ? " hot" : "");
+          chip.textContent = it.chip;
+          head.append(h3, chip);
+          info.appendChild(head);
+
+          if (it.cat === "rank") {
+            const ul = document.createElement("ul");
+            ul.className = "mp-perks";
+            it.desc.split(", ").forEach((p) => {
+              const li = document.createElement("li");
+              li.textContent = p.replace(/\.$/, "");
+              ul.appendChild(li);
+            });
+            info.appendChild(ul);
+          } else {
+            const p = document.createElement("p");
+            p.className = "mp-desc";
+            p.textContent = it.desc;
+            info.appendChild(p);
+          }
+
+          const buy = document.createElement("div");
+          buy.className = "mp-buy";
+          const price = document.createElement("div");
+          price.className = "mp-price";
+          const em = document.createElement("canvas");
+          em.setAttribute("aria-hidden", "true");
+          sprite(em, "emerald", 1);
+          const priceText = document.createElement("span");
+          priceText.textContent = fmt(it.price);
+          price.append(em, priceText);
+
+          const actions = document.createElement("div");
+          actions.className = "mp-actions";
+          const step = document.createElement("div");
+          step.className = "mp-step";
+          step.hidden = true;
+          const dec = document.createElement("button");
+          dec.type = "button";
+          dec.textContent = "−";
+          dec.setAttribute("aria-label", `Kurangi ${it.title}`);
+          const qty = document.createElement("span");
+          const inc = document.createElement("button");
+          inc.type = "button";
+          inc.textContent = "+";
+          inc.setAttribute("aria-label", `Tambah ${it.title}`);
+          step.append(dec, qty, inc);
+
+          const take = document.createElement("button");
+          take.type = "button";
+          take.className = "mc-btn mc-btn-green mp-take";
+          take.textContent = "Ambil";
+          take.setAttribute("aria-label", `Ambil ${it.title} ke tas`);
+          const waSingle = document.createElement("a");
+          waSingle.className = "mp-wa-mini";
+          waSingle.href = waLink(`Halo admin, saya mau beli ${it.title} seharga ${fmtCompact(it.price)}.`);
+          waSingle.target = "_blank";
+          waSingle.rel = "noopener noreferrer";
+          waSingle.textContent = "WA";
+          waSingle.title = `Beli ${it.title} langsung via WhatsApp`;
+          actions.append(step, take, waSingle);
+          buy.append(price, actions);
+
+          take.addEventListener("click", () => {
+            playClick(620);
+            changeQty(it.id, 1);
+            setMsg(`${it.title} masuk tas.`, "ok");
+            showToast(`${it.title} +1`);
           });
-          foot.append(pr, btn);
-          card.append(top, h3, p, foot);
-          catalogEl.appendChild(card);
+          inc.addEventListener("click", () => { playClick(600); changeQty(it.id, 1); });
+          dec.addEventListener("click", () => { playClick(380); changeQty(it.id, -1); });
+
+          row.append(slot, info, buy);
+          listEl.appendChild(row);
+          rowIndex.set(it.id, { root: row, step, qty, take });
+          syncRow(it.id);
         });
       }
 
-      document.querySelectorAll(".flt").forEach((f) => {
-        f.addEventListener("click", () => {
-          document.querySelectorAll(".flt").forEach((x) => x.classList.remove("active"));
-          f.classList.add("active");
-          renderCatalog(f.dataset.cat);
-        });
-      });
-      document.getElementById("bag-clear").addEventListener("click", () => {
-        bag.clear();
-        renderBag();
-        msgEl.textContent = "Tas dikosongkan.";
-      });
-      document.getElementById("bag-copy").addEventListener("click", async () => {
-        if (bag.size === 0) { msgEl.textContent = "Pilih item dulu."; return; }
-        const lines = ["Order Wakanda SMP:"];
-        let sum = 0;
-        bag.forEach((qty, id) => {
+      function renderBag() {
+        let totalQty = 0;
+        let total = 0;
+        bag.forEach((q, id) => {
           const it = ITEMS.find((x) => x.id === id);
           if (!it) return;
-          sum += it.price * qty;
-          lines.push(`- ${it.title} x${qty} (${fmt(it.price * qty)})`);
+          totalQty += q;
+          total += it.price * q;
         });
-        lines.push(`Total: ${fmt(sum)}`);
-        try {
-          await navigator.clipboard.writeText(lines.join("\n"));
-          msgEl.textContent = "Ringkasan disalin!";
-        } catch {
-          msgEl.textContent = "Gagal salin otomatis.";
+
+        $("mp-bag-count").textContent = String(totalQty);
+        $("mp-chest-qty").textContent = `${totalQty} ITEM`;
+        $("mp-total").textContent = fmt(total);
+        $("mp-mobile-total").textContent = fmt(total);
+        $("mp-mobile-bag").textContent = `Lihat Tas (${totalQty})`;
+
+        // Slots: 10 slot inventori, isi sesuai item di tas
+        slotsEl.textContent = "";
+        const entries = [...bag.entries()];
+        for (let i = 0; i < 10; i++) {
+          const cell = document.createElement("div");
+          cell.className = "mp-cslot";
+          const entry = entries[i];
+          if (entry) {
+            const it = ITEMS.find((x) => x.id === entry[0]);
+            const c = document.createElement("canvas");
+            c.setAttribute("aria-hidden", "true");
+            sprite(c, it.sprite, 1);
+            const st = document.createElement("span");
+            st.className = "mp-stack";
+            st.textContent = String(entry[1]);
+            cell.title = `${it.title} ×${entry[1]}`;
+            cell.append(c, st);
+          }
+          slotsEl.appendChild(cell);
         }
+
+        linesEl.textContent = "";
+        if (!entries.length) {
+          const p = document.createElement("p");
+          p.className = "mp-bag-empty";
+          p.textContent = "Tas masih kosong. Tekan Ambil pada item untuk mengisinya.";
+          linesEl.appendChild(p);
+          return;
+        }
+
+        entries.forEach(([id, q]) => {
+          const it = ITEMS.find((x) => x.id === id);
+          const line = document.createElement("div");
+          line.className = "mp-line";
+          const name = document.createElement("span");
+          name.className = "mp-line-name";
+          name.textContent = `${it.title} ×${q}`;
+          const sub = document.createElement("span");
+          sub.className = "mp-line-sub";
+          sub.textContent = fmt(it.price * q);
+          const rm = document.createElement("button");
+          rm.type = "button";
+          rm.className = "mp-rm";
+          rm.textContent = "−";
+          rm.dataset.rm = id;
+          rm.setAttribute("aria-label", `Kurangi ${it.title} dari tas`);
+          rm.addEventListener("click", () => {
+            playClick(380);
+            changeQty(id, -1);
+            const again = linesEl.querySelector(`[data-rm="${id}"]`);
+            if (again) again.focus();
+          });
+          line.append(name, sub, rm);
+          linesEl.appendChild(line);
+        });
+      }
+
+      function focusChest() {
+        playClick(440);
+        chestEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        chestEl.classList.remove("flash");
+        void chestEl.offsetWidth;
+        chestEl.classList.add("flash");
+      }
+
+      $("mp-bag-toggle").addEventListener("click", focusChest);
+      $("mp-mobile-bag").addEventListener("click", focusChest);
+
+      $("mp-clear").addEventListener("click", () => {
+        if (!bag.size) { setMsg("Tas sudah kosong."); return; }
+        bag.clear();
+        playClick(320);
+        saveBag();
+        renderBag();
+        rowIndex.forEach((_, id) => syncRow(id));
+        setMsg("Tas dikosongkan.", "ok");
       });
-      renderCatalog("all");
+
+      $("mp-copy").addEventListener("click", () => {
+        if (!bag.size) { setMsg("Pilih item dulu sebelum order via WhatsApp.", "err"); return; }
+        const lines = ["Halo admin, saya mau order di Wakanda SMP Store:"];
+        let sum = 0;
+        bag.forEach((q, id) => {
+          const it = ITEMS.find((x) => x.id === id);
+          if (!it) return;
+          sum += it.price * q;
+          lines.push(`- ${it.title} x${q} (${fmtCompact(it.price * q)})`);
+        });
+        lines.push(`Total: ${fmtCompact(sum)}`);
+        playClick(520);
+        window.open(waLink(lines.join("\n")), "_blank", "noopener,noreferrer");
+        setMsg("Mengarahkan ke WhatsApp admin (+62 812-3456-7890)...", "ok");
+        showToast("Membuka WhatsApp...");
+      });
+
+
+      // --- Top-Up Shard / Money / Skill Calculator (WhatsApp Checkout) ---
+      const TU_CFG = {
+        shard: {
+          title: "Beli Shard",
+          sub: "Tentukan jumlah Shard yang kamu inginkan.",
+          rateText: "1 Shard = Rp5.000",
+          label: "Jumlah Shard",
+          unitPrice: 5000,
+          errMsg: "Masukkan jumlah bulat antara 1 dan 1.000.000 Shard.",
+        },
+        money: {
+          title: "Beli Money Ingame",
+          sub: "Tambah saldo uang ingame kamu.",
+          rateText: "1 paket = 100.000 uang ingame = Rp8.000",
+          label: "Jumlah paket",
+          unitPrice: 8000,
+          errMsg: "Masukkan jumlah bulat antara 1 dan 1.000.000 paket.",
+        },
+        skill: {
+          title: "Upgrade Skill",
+          sub: "Pilih skill dan jumlah level yang ingin ditambahkan.",
+          rateText: "1 level = Rp5.000",
+          label: "Jumlah level tambahan",
+          unitPrice: 5000,
+          errMsg: "Masukkan jumlah bulat antara 1 dan 1.000.000 level.",
+        },
+      };
+      let activeTu = "shard";
+      const tuTabs = Array.from(document.querySelectorAll(".tu-tab"));
+      const tuQty = $("tu-qty");
+      const tuErr = $("tu-err");
+      const tuTotal = $("tu-total");
+      const tuWaBtn = $("tu-wa-link");
+      const tuSkillWrap = $("tu-skill-wrap");
+      const tuSkillSel = $("tu-skill-select");
+      const tuMoneyRow = $("tu-money-row");
+      const tuMoneyRecv = $("tu-money-received");
+
+      function updateTu() {
+        const cfg = TU_CFG[activeTu];
+        $("tu-title").textContent = cfg.title;
+        $("tu-sub").textContent = cfg.sub;
+        $("tu-rate").textContent = cfg.rateText;
+        $("tu-qty-label").textContent = cfg.label;
+        tuSkillWrap.hidden = activeTu !== "skill";
+        tuMoneyRow.hidden = activeTu !== "money";
+
+        const raw = tuQty.value.trim();
+        const qty = Number(raw);
+        const valid = raw !== "" && Number.isInteger(qty) && qty >= 1 && qty <= 1000000;
+        if (!valid) {
+          tuErr.textContent = cfg.errMsg;
+          tuTotal.textContent = "—";
+          if (activeTu === "money") tuMoneyRecv.textContent = "—";
+          tuWaBtn.classList.add("disabled");
+          tuWaBtn.href = "#";
+          return;
+        }
+        tuErr.textContent = "";
+        const total = qty * cfg.unitPrice;
+        tuTotal.textContent = fmtCompact(total);
+        tuWaBtn.classList.remove("disabled");
+
+        let msg = "";
+        if (activeTu === "shard") {
+          msg = `Halo admin, saya mau beli ${qty.toLocaleString("id-ID")} Shard dengan harga Rp5.000 per Shard. Total ${fmtCompact(total)}.`;
+        } else if (activeTu === "money") {
+          const ingame = (qty * 100000).toLocaleString("id-ID");
+          tuMoneyRecv.textContent = ingame;
+          msg = `Halo admin, saya mau beli ${qty.toLocaleString("id-ID")} paket Money Ingame (${ingame} uang ingame) dengan harga Rp8.000 per paket. Total ${fmtCompact(total)}.`;
+        } else {
+          const sk = tuSkillSel.value;
+          msg = `Halo admin, saya mau upgrade skill ${sk} sebanyak ${qty.toLocaleString("id-ID")} level dengan harga Rp5.000 per level. Total ${fmtCompact(total)}.`;
+        }
+        tuWaBtn.href = waLink(msg);
+      }
+
+      tuTabs.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeTu = btn.dataset.tu;
+          playClick(480);
+          tuTabs.forEach((b) => {
+            const on = b === btn;
+            b.classList.toggle("active", on);
+            b.setAttribute("aria-selected", String(on));
+          });
+          tuQty.value = "1";
+          updateTu();
+        });
+      });
+      tuQty.addEventListener("input", updateTu);
+      tuSkillSel.addEventListener("change", updateTu);
+      updateTu();
+
+      sprite($("mp-emerald"), "emerald", 1);
+      buildTabs();
+      renderShelf();
       renderBag();
     </script>
   </body>

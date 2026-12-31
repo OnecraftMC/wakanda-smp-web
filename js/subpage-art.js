@@ -151,6 +151,52 @@ function drawItem(ctx, name) {
   }
 }
 
+const MEDALS = {
+  wood: { main: "#c08a4e", hi: "#e7c08f", lo: "#8a5a2c", star: "#fff3d6", ribbon: "#b91c1c", ribbonLo: "#7f1d1d" },
+  stone: { main: "#a8afb8", hi: "#e4e8ee", lo: "#6b7280", star: "#ffffff", ribbon: "#b91c1c", ribbonLo: "#7f1d1d" },
+  iron: { main: "#e5e7eb", hi: "#ffffff", lo: "#9ca3af", star: "#6b7280", ribbon: "#1d4ed8", ribbonLo: "#1e3a8a" },
+  gold: { main: "#fbbf24", hi: "#fef08a", lo: "#b45309", star: "#7c2d12", ribbon: "#15803d", ribbonLo: "#14532d" },
+  diamond: { main: "#38bdf8", hi: "#e0f2fe", lo: "#0284c7", star: "#0c4a6e", ribbon: "#7c3aed", ribbonLo: "#4c1d95" },
+  netherite: { main: "#6b5b73", hi: "#a796b0", lo: "#3f3447", star: "#fbbf24", ribbon: "#f59e0b", ribbonLo: "#92400e" },
+};
+
+function disc(ctx, cx, cy, rad, color) {
+  ctx.fillStyle = color;
+  for (let y = Math.floor(cy - rad); y <= Math.ceil(cy + rad); y++) {
+    const dy = y + 0.5 - cy;
+    const half = Math.sqrt(Math.max(0, rad * rad - dy * dy));
+    const x0 = Math.round(cx - half);
+    const x1 = Math.round(cx + half);
+    if (x1 > x0) ctx.fillRect(x0, y, x1 - x0, 1);
+  }
+}
+
+function drawMedal(ctx, { main, hi, lo, star, ribbon, ribbonLo }) {
+  const r = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
+  // Ribbon
+  r(10, 2, 5, 11, ribbon); r(17, 2, 5, 11, ribbon);
+  r(10, 2, 2, 11, ribbonLo); r(20, 2, 2, 11, ribbonLo);
+  r(10, 11, 5, 2, ribbonLo); r(17, 11, 5, 2, ribbonLo);
+  // Medallion
+  disc(ctx, 16, 20, 10.4, "#17171c");
+  disc(ctx, 16, 20, 9.2, lo);
+  disc(ctx, 16, 20, 8, main);
+  disc(ctx, 13.5, 17, 2.6, hi);
+  // Star emblem
+  r(15, 14, 2, 12, star); r(10, 19, 12, 2, star);
+  r(13, 17, 6, 6, star);
+  r(15, 19, 2, 2, lo);
+}
+
+function drawEmerald(ctx) {
+  const r = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
+  r(11, 3, 10, 26, "#064e3b"); r(7, 7, 18, 18, "#064e3b"); r(9, 5, 14, 22, "#064e3b");
+  r(11, 4, 10, 24, "#059669"); r(8, 8, 16, 16, "#059669"); r(10, 6, 12, 20, "#059669");
+  r(11, 7, 10, 18, "#10b981"); r(9, 9, 14, 14, "#10b981");
+  r(11, 8, 4, 7, "#6ee7b7"); r(12, 7, 3, 3, "#d1fae5");
+  r(18, 13, 3, 9, "#047857"); r(12, 21, 8, 3, "#047857");
+}
+
 export function renderSprite(canvas, name) {
   const scale = Number(canvas.dataset.scale || 3);
   canvas.width = 32;
@@ -158,7 +204,9 @@ export function renderSprite(canvas, name) {
   const ctx = canvas.getContext("2d");
   ctx.imageSmoothingEnabled = false;
   ctx.clearRect(0, 0, 32, 32);
-  drawItem(ctx, name);
+  if (name.startsWith("medal-")) drawMedal(ctx, MEDALS[name.slice(6)] || MEDALS.wood);
+  else if (name === "emerald") drawEmerald(ctx);
+  else drawItem(ctx, name);
   return present(canvas, scale);
 }
 

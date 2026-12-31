@@ -1,7 +1,7 @@
 export const audioState = {
   ctx: null,
   enabled: true,
-  ambientOn: false,
+  ambientOn: true,
   windNode: null,
   windGain: null,
   crackleTimer: null,
@@ -126,3 +126,15 @@ export function showToast(msg) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
 }
+
+// Auto-start ambient sound on first user interaction (browser autoplay policy)
+let ambientAutoBooted = false;
+function bootAmbientOnGesture() {
+  if (ambientAutoBooted) return;
+  ambientAutoBooted = true;
+  if (audioState.ambientOn && !audioState.windNode) {
+    setAmbientAudio(true);
+  }
+}
+window.addEventListener("pointerdown", bootAmbientOnGesture, { once: true, passive: true });
+window.addEventListener("keydown", bootAmbientOnGesture, { once: true, passive: true });

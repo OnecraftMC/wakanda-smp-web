@@ -3,14 +3,13 @@ import { scene, camera, renderer } from "./core.js";
 import { camState, getActiveCamId } from "./camera-state.js";
 import { CAMERA_PRESETS } from "./camera-presets.js";
 import { pathUiFlags, resetCloseUpState, syncPathUI, scrambleHeadingLines, pathUiEl, pathHeadingMain, updateScrollTracker } from "./path-ui.js";
-import { getRawScrollProgress, getAboutParallaxProgress, computePreciseHeadAngles, isDragging, pointerNDC, smoothPointer, playerBasePos, scrollState } from "./camera-runtime.js";
+import { getRawScrollProgress, computePreciseHeadAngles, isDragging, pointerNDC, smoothPointer, playerBasePos, scrollState } from "./camera-runtime.js";
 import { charShaderUniforms, shaderState, playerRoot, playerScale, frostBreathPuffs, frostBreathGroup, frostBreathGeo, frostBreathMat } from "./character.js";
 import { playerState } from "./character.js";
 import { parts } from "./character.js";
 import { sunHaloUniforms, cloudGroup, campfireLight, lanternLight, tentLight, vaultLight } from "./sky.js";
 import { campfireFireTex } from "./textures.js";
 import { flames, smokePuffs, smokeGeo, embers, christmasBulbs } from "./props.js";
-import { updateCraftingTableOverlay } from "./crafting-table-ui.js";
 import { vaultLidPivot, vaultCoreMat } from "./vault.js";
 import { pedestalGroup, contactShadow, snowGeo, snowMat, snowCount, fireflySeeds, snowPoints } from "./pedestal.js";
 import { dressingDrawer, menuColumn, nametagEl, modalBackdrop, liteModeState } from "./ui.js";
@@ -19,11 +18,6 @@ export const clock = new THREE.Clock();
 // Cached DOM references for 60 FPS two-way parallax
 const sceneCanvasEl = document.getElementById("scene-canvas");
 const trackerEl = document.getElementById("closeup-scroll-tracker");
-const aboutSectionEl = document.getElementById("about-section");
-const aboutBgImgEl = document.querySelector(".about-bg-img");
-const aboutBandEl = document.querySelector(".about-parallax-band");
-const aboutLeftEl = document.querySelector(".about-left");
-const aboutRightEl = document.querySelector(".about-right");
 export const tagWorldPos = new THREE.Vector3();
 export let vaultLidAngle = 0;
 export let sceneAnimTime = 0;
@@ -51,7 +45,31 @@ export function animate() {
     playerState.rotationY +=
       (playerState.targetRotationY - playerState.rotationY) * 0.12;
     playerRoot.rotation.y = playerState.rotationY;
-    renderer.render(scene, camera);
+    if (parts.haloRingGroup && parts.haloRingGroup.visible) {
+    parts.haloRingGroup.position.y = Math.sin(t * 2.8) * 0.65;
+    parts.haloRingGroup.rotation.y = t * 1.15;
+    parts.haloRingGroup.rotation.z = Math.sin(t * 1.6) * 0.08;
+  }
+  if (parts.elytraGroup && parts.elytraGroup.visible && parts.leftWingPivot && parts.rightWingPivot) {
+    const flap = Math.sin(t * 2.2) * 0.06;
+    parts.leftWingPivot.rotation.z = 0.22 + flap;
+    parts.rightWingPivot.rotation.z = -0.22 - flap;
+  }
+  if (parts.sparkleAuraGroup && parts.sparkleAuraGroup.visible) {
+    parts.sparkleAuraGroup.children.forEach((star) => {
+      const d = star.userData;
+      const ang = d.baseAngle + t * d.speed;
+      const r = d.radius + Math.sin(t * 2.0 + d.phase) * 1.35;
+      star.position.x = Math.cos(ang) * r;
+      star.position.z = Math.sin(ang) * r;
+      star.position.y = d.baseY + Math.sin(t * 2.6 + d.phase) * 2.8;
+      const pulse = 0.65 + 0.55 * Math.abs(Math.sin(t * 3.8 + d.phase));
+      star.scale.setScalar(pulse);
+      star.rotation.y = -ang + t * 1.4;
+      star.rotation.z = Math.sin(t * 2.5 + d.phase) * 0.45;
+    });
+  }
+  renderer.render(scene, camera);
     return;
   }
   const dt = rawDt;
@@ -71,13 +89,7 @@ export function animate() {
     performance.now() - pathUiFlags.lastRawScrollChangeMs < 200 && sp > 0.01;
 
   const drOpen = dressingDrawer.classList.contains("open");
-  const closeEndPx = (typeof window.__wakandaGetCloseEnd === "function") ? window.__wakandaGetCloseEnd() : 0;
-  if (closeEndPx > 0 && !pathUiFlags.allowAboutScroll && window.scrollY > closeEndPx) {
-    window.scrollTo({ top: closeEndPx, behavior: "auto" });
-  } else if (closeEndPx > 0 && pathUiFlags.allowAboutScroll && window.scrollY < closeEndPx - 24) {
-    pathUiFlags.allowAboutScroll = false;
-  }
-  const aboutP = getAboutParallaxProgress();
+  const aboutP = 0;
   const basePathAlpha = THREE.MathUtils.clamp((sp - 0.68) / 0.28, 0, 1);
   const aboutFade = 1 - THREE.MathUtils.clamp(aboutP * 2.2, 0, 1);
   pathUiFlags.alpha = basePathAlpha * aboutFade;
@@ -90,43 +102,7 @@ export function animate() {
   }
   pathUiFlags.wasInCloseUp = inCloseUpNow;
 
-  // Dynamic tapered (/\) About section reveal + two-way parallax
-  if (!liteModeState.enabled && aboutP > 0) {
-    const inv = 1 - aboutP;
-    const taperDrop = (inv * 22).toFixed(2);
-    const sideInset = (inv * 9).toFixed(2);
-    const upperShift = -(aboutP * 14).toFixed(2);
-    const upperScale = (1 + aboutP * 0.045).toFixed(4);
-    const bgScale = (1.08 - aboutP * 0.08).toFixed(4);
-    const bgShift = (inv * 5.5).toFixed(2);
-    if (aboutSectionEl) {
-      aboutSectionEl.style.clipPath = `polygon(${sideInset}% ${taperDrop}%, 50% 0%, ${(100 - Number(sideInset)).toFixed(2)}% ${taperDrop}%, 100% 100%, 0% 100%)`;
-    }
-    if (aboutBgImgEl) {
-      aboutBgImgEl.style.transform = `translate3d(0, ${bgShift}%, 0) scale(${bgScale})`;
-    }
-    if (sceneCanvasEl) {
-      sceneCanvasEl.style.transform = `translate3d(0, ${upperShift}vh, 0) scale(${upperScale})`;
-    }
-    if (pathUiEl) {
-      pathUiEl.style.transform = `translate3d(0, ${-(aboutP * 150).toFixed(1)}px, 0)`;
-    }
-    if (trackerEl) {
-      trackerEl.style.transform = `translate3d(0, calc(-50% - ${(aboutP * 110).toFixed(1)}px), 0)`;
-    }
-    if (aboutBandEl) aboutBandEl.style.transform = `translate3d(0, ${(inv * 34).toFixed(1)}px, 0)`;
-    if (aboutLeftEl) aboutLeftEl.style.transform = `translate3d(0, ${(inv * 56).toFixed(1)}px, 0)`;
-    if (aboutRightEl) aboutRightEl.style.transform = `translate3d(0, ${(inv * 86).toFixed(1)}px, 0)`;
-  } else {
-    if (aboutSectionEl) aboutSectionEl.style.clipPath = "";
-    if (aboutBgImgEl) aboutBgImgEl.style.transform = "";
-    if (sceneCanvasEl) sceneCanvasEl.style.transform = "";
-    if (pathUiEl) pathUiEl.style.transform = "";
-    if (trackerEl) trackerEl.style.transform = "";
-    if (aboutBandEl) aboutBandEl.style.transform = "";
-    if (aboutLeftEl) aboutLeftEl.style.transform = "";
-    if (aboutRightEl) aboutRightEl.style.transform = "";
-  }
+
 
   // Immediately reset close-up step to portrait (0) when rawScroll drops back toward Hero
   if (rawScroll < 0.5 || sp < 0.45) {
@@ -143,7 +119,7 @@ export function animate() {
   pathHeadingMain.classList.toggle("fx-scrolling", isScrollingNow);
   pathHeadingMain.classList.toggle(
     "fx-portrait",
-    (activeCamId === "portrait" || activeCamId === "about") && sp >= 0.5,
+    activeCamId === "portrait" && sp >= 0.5,
   );
   if (
     isScrollingNow &&
@@ -262,7 +238,6 @@ export function animate() {
   const lidOpenNorm = Math.min(1, Math.abs(vaultLidAngle) / 0.98);
   vaultLight.intensity = 0;
   vaultCoreMat.opacity = 0.25 + lidOpenNorm * 0.65;
-  updateCraftingTableOverlay(dt, activeCamId);
 
   // Drift clouds gently across the night sky
   cloudGroup.children.forEach((c, idx) => {
@@ -396,7 +371,7 @@ export function animate() {
     ) {
       const breathe = Math.sin(t * 2.2) * 0.04;
       const isClosePortrait =
-        (activeCamId === "portrait" || activeCamId === "about") && sp > 0.85;
+        activeCamId === "portrait" && sp > 0.85;
       const targetLook = computePreciseHeadAngles(
         isClosePortrait ? 0.62 : 0.58,
         isClosePortrait ? 0.30 : 0.28,

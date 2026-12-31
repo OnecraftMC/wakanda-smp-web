@@ -90,6 +90,12 @@ export function makeSkinPart(w, h, d, ox, oy, material, inflate = 0) {
 }
 
 export const playerState = {
+  accessories: {
+    head: "santaHat",   // "none" | "santaHat" | "minerHat" | "armorHelmet"
+    back: "none",       // "none" | "backpack" | "elytra"
+    haloRing: false,
+    sparkleAura: false,
+  },
   skinId: "default",
   currentCanvas: (() => { const c = document.createElement("canvas"); c.width = 64; c.height = 64; return c; })(),
   modelType: "classic",
@@ -214,6 +220,48 @@ scene.add(playerRoot);
 
 export let parts = {};
 let _frostBreathRef = null;
+
+// Authentic Minecraft 64x32 equipment textures from uploaded texture pack
+const equipTexLoader = new THREE.TextureLoader();
+function loadEquipTex(path) {
+  const t = equipTexLoader.load(path);
+  t.magFilter = THREE.NearestFilter;
+  t.minFilter = THREE.NearestFilter;
+  t.generateMipmaps = false;
+  if (THREE.SRGBColorSpace) t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+const netheriteHelmetTex = loadEquipTex("assets/equipment/helmet_netherite.png");
+const elytraWingTex = loadEquipTex("assets/equipment/elytra.png");
+
+function makeEquipBox(w, h, d, u, v, tw, th, mat, inflate = 0) {
+  const geo = new THREE.BoxGeometry(w + inflate * 2, h + inflate * 2, d + inflate * 2);
+  const uv = geo.attributes.uv;
+  const setFace = (fi, rx, ry, rw, rh, flipX = false) => {
+    const x0 = (rx + (flipX ? rw : 0)) / tw;
+    const x1 = (rx + (flipX ? 0 : rw)) / tw;
+    const y0 = 1 - ry / th;
+    const y1 = 1 - (ry + rh) / th;
+    const o = fi * 4;
+    uv.setXY(o + 0, x0, y0);
+    uv.setXY(o + 1, x1, y0);
+    uv.setXY(o + 2, x0, y1);
+    uv.setXY(o + 3, x1, y1);
+  };
+  // Three.js BoxGeometry faces: 0=+x(left), 1=-x(right), 2=+y(top), 3=-y(bottom), 4=+z(front), 5=-z(back)
+  setFace(0, u + d + w, v + d, d, h);
+  setFace(1, u, v + d, d, h);
+  setFace(2, u + d, v, w, d);
+  setFace(3, u + d + w, v, w, d);
+  setFace(4, u + d, v + d, w, h);
+  setFace(5, u + d + w + d, v + d, w, h);
+  uv.needsUpdate = true;
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  return mesh;
+}
+
 export function buildPlayerModel(modelType) {
   while (playerRoot.children.length > 0) {
     const child = playerRoot.children.pop();
@@ -267,7 +315,54 @@ export function buildPlayerModel(modelType) {
   addHatBox(2.4, 1.9, 2.4, 4.1, 13.15, -3.1, santaRedMat, -0.3, -0.55);
   // Fluffy white pom-pom tip
   addHatBox(2.5, 2.5, 2.5, 4.9, 11.95, -3.45, santaWhiteMat);
-  headPivot.add(headInner, headOuter, santaHatGroup);
+  // --- Demo 3D Accessories (Head) ---
+  function makeVoxel(w, h, d, x, y, z, mat, rx = 0, ry = 0, rz = 0) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    m.position.set(x, y, z);
+    m.rotation.set(rx, ry, rz);
+    m.castShadow = true;
+    return m;
+  }
+
+  // Miner Helmet (yellow hard hat + headlamp)
+  const minerHatGroup = new THREE.Group();
+  const minerYellow = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.35, metalness: 0.15 });
+  const minerDark = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.55, metalness: 0.35 });
+  const minerLamp = new THREE.MeshStandardMaterial({ color: 0xfffbeb, emissive: 0x7dd3fc, emissiveIntensity: 1.6, roughness: 0.15 });
+  minerHatGroup.add(
+    makeVoxel(9.4, 1.0, 10.6, 0, 8.1, 0.45, minerYellow),
+    makeVoxel(8.6, 3.0, 8.6, 0, 9.9, 0, minerYellow),
+    makeVoxel(7.2, 1.3, 7.2, 0, 11.7, 0, minerYellow),
+    makeVoxel(1.4, 3.4, 8.9, 0, 10.1, 0, minerYellow),
+    makeVoxel(3.2, 2.2, 1.2, 0, 9.9, 4.7, minerDark),
+    makeVoxel(2.2, 1.3, 0.7, 0, 9.9, 5.2, minerLamp),
+  );
+
+  // Authentic Minecraft Netherite Armor Helmet (64x32 texture from uploaded pack)
+  const armorHelmetGroup = new THREE.Group();
+  const helmetMat = new THREE.MeshStandardMaterial({
+    map: netheriteHelmetTex,
+    transparent: true,
+    alphaTest: 0.5,
+    side: THREE.DoubleSide,
+    roughness: 0.36,
+    metalness: 0.58,
+  });
+  const helmetMesh = makeEquipBox(8, 8, 8, 0, 0, 64, 32, helmetMat, 0.55);
+  helmetMesh.position.set(0, 4, 0);
+  armorHelmetGroup.add(helmetMesh);
+
+  // Golden Pixel Halo Ring
+  const haloRingGroup = new THREE.Group();
+  const haloMat = new THREE.MeshStandardMaterial({ color: 0xfde047, emissive: 0xf59e0b, emissiveIntensity: 1.25, roughness: 0.2, metalness: 0.4 });
+  haloRingGroup.add(
+    makeVoxel(6.6, 0.8, 0.9, 0, 11.4, -3.2, haloMat),
+    makeVoxel(6.6, 0.8, 0.9, 0, 11.4, 3.2, haloMat),
+    makeVoxel(0.9, 0.8, 5.6, -3.2, 11.4, 0, haloMat),
+    makeVoxel(0.9, 0.8, 5.6, 3.2, 11.4, 0, haloMat),
+  );
+
+  headPivot.add(headInner, headOuter, santaHatGroup, minerHatGroup, armorHelmetGroup, haloRingGroup);
   playerRoot.add(headPivot);
 
   const bodyGroup = new THREE.Group();
@@ -283,6 +378,58 @@ export function buildPlayerModel(modelType) {
     0.25,
   );
   bodyGroup.add(bodyInner, bodyOuter);
+  // --- Demo 3D Accessories (Back: mounted at bodyGroup local origin y=0!) ---
+  const backpackGroup = new THREE.Group();
+  const bagBrown = new THREE.MeshStandardMaterial({ color: 0x7c4a21, roughness: 0.82 });
+  const bagDark = new THREE.MeshStandardMaterial({ color: 0x452610, roughness: 0.85 });
+  const bagRoll = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.72 });
+  const bagGold = new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.3, metalness: 0.65 });
+  backpackGroup.add(
+    // Main pack tucked neatly against torso back (torso z spans -2..+2)
+    makeVoxel(6.8, 8.2, 3.4, 0, -0.4, -3.7, bagBrown),
+    // Top flap
+    makeVoxel(7.2, 2.0, 3.8, 0, 3.2, -3.7, bagDark),
+    // Lower pocket
+    makeVoxel(5.6, 3.0, 1.2, 0, -2.5, -5.6, bagDark),
+    // Brass buckle
+    makeVoxel(1.2, 1.0, 0.5, 0, 2.1, -5.7, bagGold),
+    // Rolled blanket on top
+    makeVoxel(6.2, 1.8, 1.8, 0, 4.9, -3.5, bagRoll),
+    // Shoulder straps wrapping cleanly to front of torso
+    makeVoxel(1.2, 10.2, 0.6, -2.4, 0.6, 2.15, bagDark),
+    makeVoxel(1.2, 10.2, 0.6, 2.4, 0.6, 2.15, bagDark),
+    makeVoxel(1.2, 0.7, 4.6, -2.4, 6.05, -0.2, bagDark),
+    makeVoxel(1.2, 0.7, 4.6, 2.4, 6.05, -0.2, bagDark),
+  );
+
+  // Authentic Minecraft Elytra (64x32 texture from uploaded pack, mounted on back of torso)
+  const elytraGroup = new THREE.Group();
+  const elytraMat = new THREE.MeshStandardMaterial({
+    map: elytraWingTex,
+    transparent: true,
+    alphaTest: 0.5,
+    side: THREE.DoubleSide,
+    roughness: 0.42,
+    metalness: 0.25,
+  });
+  const leftWingPivot = new THREE.Group();
+  leftWingPivot.position.set(1.2, 5.2, -2.45);
+  const leftWing = makeEquipBox(10, 20, 2, 22, 0, 64, 32, elytraMat, 0);
+  leftWing.scale.set(0.72, 0.72, 0.72);
+  leftWing.position.set(2.4, -6.6, -0.5);
+  leftWingPivot.add(leftWing);
+  leftWingPivot.rotation.set(0.18, 0.14, 0.22);
+
+  const rightWingPivot = new THREE.Group();
+  rightWingPivot.position.set(-1.2, 5.2, -2.45);
+  const rightWing = makeEquipBox(10, 20, 2, 22, 0, 64, 32, elytraMat, 0);
+  rightWing.scale.set(-0.72, 0.72, 0.72);
+  rightWing.position.set(-2.4, -6.6, -0.5);
+  rightWingPivot.add(rightWing);
+  rightWingPivot.rotation.set(0.18, -0.14, -0.22);
+  elytraGroup.add(leftWingPivot, rightWingPivot);
+
+  bodyGroup.add(backpackGroup, elytraGroup);
   playerRoot.add(bodyGroup);
 
   const rightArmPivot = new THREE.Group();
@@ -369,10 +516,55 @@ export function buildPlayerModel(modelType) {
   leftLegPivot.add(leftLegInner, leftLegOuter);
   playerRoot.add(leftLegPivot);
 
+  // Animated 4-Pointed Star Aura (real diamond/cross stars swirling & pulsing around character)
+  const sparkleAuraGroup = new THREE.Group();
+  const starGoldMat = new THREE.MeshStandardMaterial({
+    color: 0xfef08a,
+    emissive: 0xf59e0b,
+    emissiveIntensity: 1.85,
+    roughness: 0.15,
+    metalness: 0.2,
+  });
+  const starCyanMat = new THREE.MeshStandardMaterial({
+    color: 0xa5f3fc,
+    emissive: 0x06b6d4,
+    emissiveIntensity: 1.85,
+    roughness: 0.15,
+    metalness: 0.2,
+  });
+  function createStarMesh(mat) {
+    const g = new THREE.Group();
+    const spikeV = new THREE.Mesh(new THREE.OctahedronGeometry(1.2, 0), mat);
+    spikeV.scale.set(0.32, 1.75, 0.32);
+    const spikeH = new THREE.Mesh(new THREE.OctahedronGeometry(1.2, 0), mat);
+    spikeH.scale.set(1.75, 0.32, 0.32);
+    const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.6, 0), mat);
+    g.add(spikeV, spikeH, core);
+    return g;
+  }
+  for (let i = 0; i < 10; i++) {
+    const star = createStarMesh(i % 2 === 0 ? starGoldMat : starCyanMat);
+    const radius = 10.5 + (i % 3) * 2.2;
+    const baseAngle = (i / 10) * Math.PI * 2;
+    const baseY = 5 + (i % 5) * 6.0;
+    star.position.set(Math.cos(baseAngle) * radius, baseY, Math.sin(baseAngle) * radius);
+    star.userData = { radius, baseAngle, baseY, speed: 0.9 + (i % 3) * 0.28, phase: i * 0.92 };
+    sparkleAuraGroup.add(star);
+  }
+  playerRoot.add(sparkleAuraGroup);
+
   parts = {
     headPivot,
     headOuter,
     santaHatGroup,
+    minerHatGroup,
+    armorHelmetGroup,
+    haloRingGroup,
+    backpackGroup,
+    elytraGroup,
+    leftWingPivot,
+    rightWingPivot,
+    sparkleAuraGroup,
     bodyGroup,
     bodyOuter,
     rightArmPivot,
@@ -391,6 +583,17 @@ export function buildPlayerModel(modelType) {
   }
 }
 
+export function applyAccessoryVisibility() {
+  const acc = playerState.accessories;
+  if (parts.santaHatGroup) parts.santaHatGroup.visible = acc.head === "santaHat";
+  if (parts.minerHatGroup) parts.minerHatGroup.visible = acc.head === "minerHat";
+  if (parts.armorHelmetGroup) parts.armorHelmetGroup.visible = acc.head === "armorHelmet";
+  if (parts.backpackGroup) parts.backpackGroup.visible = acc.back === "backpack";
+  if (parts.elytraGroup) parts.elytraGroup.visible = acc.back === "elytra";
+  if (parts.haloRingGroup) parts.haloRingGroup.visible = !!acc.haloRing;
+  if (parts.sparkleAuraGroup) parts.sparkleAuraGroup.visible = !!acc.sparkleAura;
+}
+
 export function applyLayerVisibility() {
   if (!parts.headOuter) return;
   parts.headOuter.visible = playerState.layers.hat;
@@ -399,6 +602,7 @@ export function applyLayerVisibility() {
   parts.leftArmOuter.visible = playerState.layers.sleeves;
   parts.rightLegOuter.visible = playerState.layers.pants;
   parts.leftLegOuter.visible = playerState.layers.pants;
+  applyAccessoryVisibility();
 }
 
 export function applySkinCanvas(newCanvas) {

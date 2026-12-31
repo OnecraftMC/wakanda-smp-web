@@ -5,6 +5,7 @@ import "./shader-uniforms.js";
 import "./sky.js";
 import "./world.js";
 import "./props.js";
+import "./tent-painting.js";
 import "./vault.js";
 import "./pedestal.js";
 import "./character.js";

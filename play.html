@@ -7,252 +7,359 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/silkscreen@5.0.14/400.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/silkscreen@5.0.14/700.css" />
     <style>
+      :root {
+        --ink: #f8fafc;
+        --muted: #b8c4d9;
+        --grass: #4ade80;
+        --grass-dark: #15803d;
+        --grass-edge: #14532d;
+        --gold: #fbbf24;
+        --sky-top: #0f172a;
+        --sky-bot: #1e293b;
+        --card: #161b26;
+        --line: #05070b;
+      }
       *, *::before, *::after { box-sizing: border-box; }
       body {
         margin: 0;
         min-height: 100vh;
-        background: #0a0f0d;
-        color: #e9f2ee;
         font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-        line-height: 1.5;
+        color: var(--ink);
+        background:
+          radial-gradient(ellipse 70% 42% at 50% -6%, rgba(74, 222, 128, 0.18), transparent 68%),
+          linear-gradient(180deg, var(--sky-top) 0%, #0b1120 100%);
+        padding: 20px 18px 64px;
       }
-      .shell { max-width: 960px; margin: 0 auto; padding: 28px 20px 64px; }
-      .top {
+      .wrap {
+        max-width: 920px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+      .topbar {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 12px;
-        margin-bottom: 38px;
       }
-      .back {
-        color: #9ec0b2;
-        text-decoration: none;
-        font-size: 13px;
-        font-weight: 700;
-        padding: 8px 14px;
-        border: 1px solid #23382f;
-        background: #101915;
-      }
-      .back:hover { color: #ffffff; border-color: #34d399; }
-      .live-pill {
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-        font-size: 12px;
-        color: #34d399;
+      .back-btn {
         display: inline-flex;
         align-items: center;
         gap: 8px;
-      }
-      .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; box-shadow: 0 0 10px #34d399; }
-
-      .hero {
-        border-top: 2px solid #23382f;
-        border-bottom: 2px solid #23382f;
-        padding: 32px 0;
-        margin-bottom: 30px;
-      }
-      .eyebrow {
-        font-family: ui-monospace, monospace;
-        font-size: 11px;
-        letter-spacing: 0.14em;
-        color: #6ee7b7;
-        margin-bottom: 10px;
-      }
-      h1 {
-        margin: 0 0 14px;
+        padding: 10px 16px;
         font-family: "Silkscreen", monospace;
-        font-size: clamp(28px, 6vw, 48px);
-        line-height: 1.05;
-        color: #f4faf7;
+        font-size: 11px;
+        color: #fff;
+        text-decoration: none;
+        background: #2b3242;
+        border: 3px solid var(--line);
+        box-shadow: inset 0 3px 0 rgba(255,255,255,0.16), 0 4px 0 var(--line);
+        transition: transform 0.1s ease, box-shadow 0.1s ease;
       }
-      .ip-bar {
+      .back-btn:hover { background: #364054; }
+      .back-btn:active { transform: translateY(3px); box-shadow: inset 0 3px 0 rgba(255,255,255,0.16), 0 1px 0 var(--line); }
+
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 14px;
+        font-family: "Silkscreen", monospace;
+        font-size: 11px;
+        background: #102418;
+        color: #86efac;
+        border: 3px solid var(--line);
+        box-shadow: 0 4px 0 var(--line);
+      }
+      .status-dot {
+        width: 10px;
+        height: 10px;
+        background: var(--grass);
+        box-shadow: 0 0 10px var(--grass);
+      }
+
+      /* Chunky playful Hero Banner */
+      .hero {
+        position: relative;
+        padding: 34px 28px;
+        background: linear-gradient(180deg, #1b283f 0%, #141c2c 100%);
+        border: 4px solid var(--line);
+        box-shadow: inset 0 4px 0 rgba(255,255,255,0.1), 0 8px 0 var(--line);
+        display: grid;
+        gap: 16px;
+        text-align: center;
+      }
+      .hero h1 {
+        margin: 0;
+        font-family: "Silkscreen", monospace;
+        font-size: clamp(28px, 5vw, 48px);
+        line-height: 1.08;
+        color: #ffffff;
+        text-shadow: 0 4px 0 var(--line);
+      }
+      .hero h1 span { color: var(--grass); }
+      .hero p {
+        margin: 0 auto;
+        max-width: 54ch;
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.6;
+      }
+
+      /* Edition Switcher */
+      .switch {
+        display: inline-flex;
+        margin: 4px auto 0;
+        background: #0c121e;
+        padding: 5px;
+        border: 3px solid var(--line);
+        gap: 6px;
+      }
+      .sw-btn {
+        appearance: none;
+        padding: 10px 22px;
+        font-family: "Silkscreen", monospace;
+        font-size: 12px;
+        color: #94a3b8;
+        background: transparent;
+        border: 2px solid transparent;
+        cursor: pointer;
+      }
+      .sw-btn.active {
+        background: #22c55e;
+        color: #052e16;
+        border-color: var(--line);
+        box-shadow: inset 0 3px 0 #86efac, 0 3px 0 var(--grass-edge);
+      }
+
+      /* Tactile IP Ticket */
+      .ip-ticket {
         display: flex;
         flex-wrap: wrap;
-        gap: 10px;
-        align-items: stretch;
-        margin-top: 22px;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        margin-top: 8px;
       }
-      .ip-code {
-        flex: 1;
-        min-width: 240px;
-        padding: 16px 20px;
-        background: #111c17;
-        border: 1px solid #2c4a3e;
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-        font-size: clamp(16px, 3vw, 22px);
-        font-weight: 700;
-        color: #34d399;
+      .ip-box {
+        padding: 14px 22px;
+        background: #090e18;
+        border: 3px solid var(--line);
+        box-shadow: inset 0 3px 0 rgba(0,0,0,0.45);
+        font-family: "Silkscreen", monospace;
+        font-size: clamp(16px, 2.8vw, 22px);
+        color: var(--gold);
+        letter-spacing: 0.04em;
+        user-select: all;
       }
       .copy-btn {
-        padding: 0 24px;
-        min-height: 52px;
-        background: #10b981;
-        color: #04130d;
-        border: none;
-        font-size: 14px;
-        font-weight: 800;
-        cursor: pointer;
-        letter-spacing: 0.02em;
-      }
-      .copy-btn:hover { background: #34d399; }
-      #copy-msg { width: 100%; font-family: ui-monospace, monospace; font-size: 12px; color: #8fb3a4; margin-top: 4px; }
-
-      .stats {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        border: 1px solid #1f332a;
-        background: #0e1613;
-        margin-bottom: 30px;
-      }
-      .stat {
-        padding: 16px;
-        border-right: 1px solid #1f332a;
-      }
-      .stat:last-child { border-right: none; }
-      .stat-k { font-size: 11px; color: #7fa394; text-transform: uppercase; letter-spacing: 0.08em; }
-      .stat-v { font-family: ui-monospace, monospace; font-size: 17px; font-weight: 700; margin-top: 4px; color: #ecfdf5; }
-
-      .ed-tabs { display: flex; gap: 0; border-bottom: 2px solid #23382f; margin-bottom: 18px; }
-      .ed-tab {
-        padding: 10px 20px;
-        background: transparent;
-        border: none;
-        color: #7fa394;
-        font-weight: 700;
+        appearance: none;
+        padding: 14px 24px;
+        font-family: "Silkscreen", monospace;
         font-size: 13px;
+        color: #052e16;
+        background: #4ade80;
+        border: 3px solid var(--line);
+        box-shadow: inset 0 4px 0 #bbf7d0, 0 5px 0 var(--grass-edge);
         cursor: pointer;
-        border-bottom: 2px solid transparent;
-        margin-bottom: -2px;
+        transition: transform 0.1s ease, box-shadow 0.1s ease;
       }
-      .ed-tab.active { color: #34d399; border-bottom-color: #34d399; }
+      .copy-btn:hover { background: #6ee79c; }
+      .copy-btn:active { transform: translateY(4px); box-shadow: inset 0 4px 0 #bbf7d0, 0 1px 0 var(--grass-edge); }
 
-      .steps {
-        margin: 0 0 36px;
-        padding-left: 20px;
-        font-size: 14px;
-        color: #cde0d8;
-        line-height: 2;
-      }
-      .steps code {
-        padding: 2px 6px;
-        background: #14221c;
-        border: 1px solid #264236;
-        color: #6ee7b7;
+      /* Port + Version strip */
+      .meta-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
         font-family: ui-monospace, monospace;
+        font-size: 12.5px;
+        color: #cbd5e1;
+      }
+      .meta-chip {
+        padding: 6px 12px;
+        background: rgba(255,255,255,0.06);
+        border: 2px solid var(--line);
+      }
+
+      /* Playful Steps Grid */
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+      }
+      .step {
+        background: var(--card);
+        border: 3px solid var(--line);
+        box-shadow: inset 0 3px 0 rgba(255,255,255,0.08), 0 6px 0 var(--line);
+        padding: 20px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .step-num {
+        width: 36px;
+        height: 36px;
+        display: grid;
+        place-items: center;
+        font-family: "Silkscreen", monospace;
+        font-size: 15px;
+        color: #052e16;
+        background: var(--gold);
+        border: 3px solid var(--line);
+      }
+      .step h3 {
+        margin: 4px 0 0;
+        font-family: "Silkscreen", monospace;
+        font-size: 14px;
+        color: #fff;
+      }
+      .step p {
+        margin: 0;
+        font-size: 13.5px;
+        line-height: 1.55;
+        color: var(--muted);
+      }
+
+      /* Bottom Quick Links */
+      .quick-row {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+      .q-link {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 20px;
+        text-decoration: none;
+        font-family: "Silkscreen", monospace;
         font-size: 12px;
+        color: #fff;
+        background: #232c3d;
+        border: 3px solid var(--line);
+        box-shadow: inset 0 3px 0 rgba(255,255,255,0.1), 0 5px 0 var(--line);
       }
+      .q-link.dc { background: #4f5bd5; }
+      .q-link.st { background: #b45309; }
+      .q-link:hover { filter: brightness(1.08); }
 
-      .worlds { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
-      .world {
-        padding: 18px;
-        background: #0f1814;
-        border-left: 3px solid #10b981;
-        border-top: 1px solid #1f332a;
-        border-right: 1px solid #1f332a;
-        border-bottom: 1px solid #1f332a;
-      }
-      .world h3 { margin: 0 0 6px; font-size: 15px; color: #f0fdf4; }
-      .world p { margin: 0; font-size: 13px; color: #9ec0b2; }
-
-      .burn-transition-svg { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 9999; pointer-events: none; }
-      @media (max-width: 680px) {
-        .stats { grid-template-columns: repeat(2, 1fr); }
-        .stat:nth-child(2) { border-right: none; }
-        .stat:nth-child(1), .stat:nth-child(2) { border-bottom: 1px solid #1f332a; }
+      @media (max-width: 720px) {
+        .steps, .quick-row { grid-template-columns: 1fr; }
       }
     </style>
   </head>
   <body>
-    <main class="shell">
-      <div class="top">
-        <a href="index.html" class="back">← Kembali ke Camp</a>
-        <div class="live-pill"><span class="live-dot"></span>ONLINE • 20.0 TPS</div>
+    <main class="wrap">
+      <div class="topbar">
+        <a href="index.html" class="back-btn">&larr; Kembali ke Camp</a>
+        <div class="status-pill"><span class="status-dot"></span><span>ONLINE &bull; PVP + ECO</span></div>
       </div>
 
       <section class="hero">
-        <div class="eyebrow">PANDUAN KONEKSI — WINTER SURVIVAL</div>
-        <h1>PLAY WAKANDA SMP</h1>
-        <p style="margin:0; max-width:580px; color:#9ec0b2; font-size:15px;">
-          Satu alamat untuk Java Edition dan Bedrock Edition. Bangun markas, klaim lahan anti-grief, dan simpan item penting di Player Vault.
-        </p>
-        <div class="ip-bar">
-          <div class="ip-code" id="server-ip">wakandasmp.xyz</div>
-          <button type="button" id="copy-ip" class="copy-btn">SALIN IP</button>
-          <div id="copy-msg">Java: default port 25565 • Bedrock: port 19132</div>
+        <h1>SIAP MAIN DI <span>WAKANDA SMP?</span></h1>
+        <p>Pilih edisi Minecraft kamu, salin IP sekali klik, lalu langsung gas survival bareng komunitas.</p>
+
+        <div class="switch" role="tablist" aria-label="Pilih edisi Minecraft">
+          <button type="button" class="sw-btn active" data-ed="java">Java Edition</button>
+          <button type="button" class="sw-btn" data-ed="bedrock">Bedrock / MCPE</button>
+        </div>
+
+        <div class="ip-ticket">
+          <div class="ip-box" id="ip-display">wakandasmp.xyz</div>
+          <button type="button" class="copy-btn" id="btn-copy-ip">Salin IP</button>
+        </div>
+
+        <div class="meta-row" id="meta-row">
+          <span class="meta-chip" id="ver-chip">Versi: Java 1.21+</span>
+          <span class="meta-chip" id="port-chip">Port Default: 25565</span>
+          <span class="meta-chip">Keep Inventory: Aman</span>
         </div>
       </section>
 
-      <section class="stats" aria-label="Status server">
-        <div class="stat"><div class="stat-k">Pemain</div><div class="stat-v">42 / 120</div></div>
-        <div class="stat"><div class="stat-k">Versi</div><div class="stat-v">1.20.4–1.21.x</div></div>
-        <div class="stat"><div class="stat-k">TPS</div><div class="stat-v" style="color:#34d399;">20.0</div></div>
-        <div class="stat"><div class="stat-k">Port Bedrock</div><div class="stat-v">19132</div></div>
-      </section>
+      <section class="steps" id="steps-grid" aria-label="Langkah cara bergabung"></section>
 
-      <section>
-        <div class="ed-tabs" role="tablist">
-          <button type="button" class="ed-tab active" data-ed="java">Java Edition</button>
-          <button type="button" class="ed-tab" data-ed="bedrock">Bedrock Edition</button>
-        </div>
-        <ol class="steps" id="steps-java">
-          <li>Jalankan Minecraft Java versi <code>1.20.4</code> sampai <code>1.21.x</code>.</li>
-          <li>Pilih <strong>Multiplayer → Add Server</strong>.</li>
-          <li>Masukkan Server Address <code>wakandasmp.xyz</code> lalu tekan <strong>Done</strong>.</li>
-          <li>Masuk ke spawn musim dingin dan jalankan <code>/kit starter</code>.</li>
-        </ol>
-        <ol class="steps" id="steps-bedrock" hidden>
-          <li>Buka Minecraft Bedrock di Android, iOS, atau Windows.</li>
-          <li>Masuk ke <strong>Play → Servers → Add Server</strong>.</li>
-          <li>Isi Address <code>wakandasmp.xyz</code> dan Port <code>19132</code>.</li>
-          <li>Simpan dan bergabung langsung bersama pemain Java.</li>
-        </ol>
-      </section>
-
-      <section class="worlds">
-        <article class="world">
-          <h3>Winter Survival</h3>
-          <p>World utama bersalju dengan ekonomi pemain, land claim anti-grief, dan event akhir pekan.</p>
-        </article>
-        <article class="world">
-          <h3>Resource World</h3>
-          <p>Dunia tambang khusus yang di-reset setiap awal bulan agar mineral langka tetap melimpah.</p>
-        </article>
-        <article class="world">
-          <h3>Cross-Play Vault</h3>
-          <p>Progres <code>/pv 1–5</code>, rumah, dan inventory tetap tersinkron di Java maupun Bedrock.</p>
-        </article>
-      </section>
+      <div class="quick-row">
+        <a href="marketplace.html" class="q-link st"><span>Kunjungi Wakanda Store</span><span>&rarr;</span></a>
+        <a href="discord.html" class="q-link dc"><span>Gabung Discord Server</span><span>&rarr;</span></a>
+      </div>
     </main>
 
-    <svg id="burn-transition-svg" class="burn-transition-svg" aria-hidden="true" preserveAspectRatio="none">
-      <path fill="#c81e1e"></path>
-      <path fill="#ea580c"></path>
-      <path fill="#f59e0b"></path>
-      <path fill="#fef08a"></path>
-      <path fill="#0a0f0d"></path>
-    </svg>
-    <script type="module" src="js/burn-transition.js"></script>
     <script>
-      const msg = document.getElementById("copy-msg");
-      document.getElementById("copy-ip").addEventListener("click", async () => {
-        try {
-          await navigator.clipboard.writeText("wakandasmp.xyz");
-          msg.textContent = "IP berhasil disalin ke clipboard.";
-          msg.style.color = "#34d399";
-        } catch {
-          msg.textContent = "Salin manual: wakandasmp.xyz";
-        }
-      });
-      const j = document.getElementById("steps-java");
-      const b = document.getElementById("steps-bedrock");
-      document.querySelectorAll(".ed-tab").forEach((t) => {
-        t.addEventListener("click", () => {
-          document.querySelectorAll(".ed-tab").forEach((x) => x.classList.remove("active"));
-          t.classList.add("active");
-          const isJava = t.dataset.ed === "java";
-          j.hidden = !isJava;
-          b.hidden = isJava;
+      const DATA = {
+        java: {
+          ip: "wakandasmp.xyz",
+          ver: "Versi: Java 1.21+",
+          port: "Port Default: 25565",
+          steps: [
+            ["01", "Buka Multiplayer", "Masuk ke Minecraft Java Edition lalu klik tombol Multiplayer."],
+            ["02", "Klik Add Server", "Isi Server Name: WakandaSMP dan Server Address: wakandasmp.xyz."],
+            ["03", "Done & Main", "Tekan Done, pilih server WakandaSMP, lalu klik Join Server."],
+          ],
+        },
+        bedrock: {
+          ip: "wakandasmp.xyz",
+          ver: "Versi: Bedrock 1.21.111+",
+          port: "Port: 19013 / 19132",
+          steps: [
+            ["01", "Buka Tab Servers", "Buka Minecraft Bedrock / MCPE, pilih Play, lalu geser ke tab Servers."],
+            ["02", "Add Server", "Scroll ke bawah, tekan Add Server. Masukkan IP wakandasmp.xyz dan Port 19013."],
+            ["03", "Save & Play", "Tekan Save atau langsung Add & Play untuk masuk ke dunia Wakanda SMP."],
+          ],
+        },
+      };
+
+      const ipEl = document.getElementById("ip-display");
+      const verEl = document.getElementById("ver-chip");
+      const portEl = document.getElementById("port-chip");
+      const stepsEl = document.getElementById("steps-grid");
+      const copyBtn = document.getElementById("btn-copy-ip");
+      let activeEd = "java";
+
+      function renderEd(ed) {
+        activeEd = ed;
+        const d = DATA[ed];
+        ipEl.textContent = d.ip;
+        verEl.textContent = d.ver;
+        portEl.textContent = d.port;
+        stepsEl.textContent = "";
+        d.steps.forEach(([num, title, desc]) => {
+          const card = document.createElement("article");
+          card.className = "step";
+          const n = document.createElement("div");
+          n.className = "step-num";
+          n.textContent = num;
+          const h = document.createElement("h3");
+          h.textContent = title;
+          const p = document.createElement("p");
+          p.textContent = desc;
+          card.append(n, h, p);
+          stepsEl.appendChild(card);
+        });
+      }
+
+      document.querySelectorAll(".sw-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".sw-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          renderEd(btn.dataset.ed);
         });
       });
+
+      copyBtn.addEventListener("click", async () => {
+        const ip = DATA[activeEd].ip;
+        try {
+          await navigator.clipboard.writeText(ip);
+          copyBtn.textContent = "Tersalin!";
+        } catch {
+          copyBtn.textContent = ip;
+        }
+        setTimeout(() => (copyBtn.textContent = "Salin IP"), 1600);
+      });
+
+      renderEd("java");
     </script>
   </body>
 </html>

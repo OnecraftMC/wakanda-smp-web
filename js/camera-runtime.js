@@ -153,10 +153,6 @@ export function getRawScrollProgress() {
   return THREE.MathUtils.clamp(window.scrollY / closeEnd, 0, 1);
 }
 
-export function getAboutParallaxProgress() {
-  const closeEnd = getCloseUpScrollEnd();
-  return THREE.MathUtils.clamp((window.scrollY - closeEnd) / Math.max(1, window.innerHeight), 0, 1);
-}
 
 // Smooth scroll helper button at bottom of hero view
 document

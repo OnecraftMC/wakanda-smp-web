@@ -1,7 +1,7 @@
 import THREE from "./three.js";
 import { camState } from "./camera-state.js";
 import { playClick } from "./audio.js";
-import { setCraftingTableInteractive, isCraftingTableInteractive } from "./crafting-table-ui.js";
+import { tentPaintingState, getCurrentPainting, stepPainting, PAINTINGS } from "./tent-painting.js";
 
 let activeTransition = false;
 
@@ -17,7 +17,7 @@ function clearCameraDive() {
 }
 
 // ============================================================
-// 1. Ranks Unique Transition — Dive into Red Campfire Flame + Crimson Ember Surge
+// 1. Ranks Unique Transition — Rising Bottom-to-Top Flame Wall
 // ============================================================
 export function playRanksFlameTransition(url = "ranks.html") {
   if (activeTransition) return;
@@ -25,7 +25,6 @@ export function playRanksFlameTransition(url = "ranks.html") {
   camState.lockedId = "ranks";
   playClick(420);
 
-  // Dive camera straight toward the burning red campfire flame
   startCameraDive([-0.82, 0.78, -0.45], [-1.0, 0.58, -1.55]);
 
   let overlay = document.getElementById("ranks-flame-overlay");
@@ -45,7 +44,6 @@ export function playRanksFlameTransition(url = "ranks.html") {
     document.body.appendChild(overlay);
   }
 
-  // Trigger camera toward campfire, then sweep the fire wall bottom -> top
   setTimeout(() => {
     overlay.classList.add("active");
   }, 220);
@@ -56,43 +54,97 @@ export function playRanksFlameTransition(url = "ranks.html") {
 }
 
 // ============================================================
-// 2. In-Game Commands — Flat Top-Down Focus Directly Onto the 3D Crafting Table Surface
-//    (No modal card — the 3D crafting table top itself is interactive!)
+// 2. Tent 2x1 Painting Focus Mode (arrows shown ONLY in focused mode!)
 // ============================================================
-function ensureCraftExitPill() {
-  let pill = document.getElementById("craft-table-exit");
-  if (pill) return pill;
-  pill = document.createElement("button");
-  pill.id = "craft-table-exit";
-  pill.type = "button";
-  pill.className = "craft-table-exit";
-  pill.textContent = "← Keluar dari Crafting Table (Esc)";
-  pill.addEventListener("click", closeCraftingTableFocus);
-  document.body.appendChild(pill);
-  return pill;
+function syncPaintingHud() {
+  const hud = document.getElementById("tent-painting-hud");
+  const titleEl = document.getElementById("painting-title");
+  const countEl = document.getElementById("painting-counter");
+  const cur = getCurrentPainting();
+  if (titleEl) titleEl.textContent = cur.title;
+  if (countEl) countEl.textContent = `${tentPaintingState.index + 1}/${PAINTINGS.length}`;
+  if (hud) hud.classList.toggle("visible", tentPaintingState.focused);
 }
 
-export function closeCraftingTableFocus() {
-  if (!isCraftingTableInteractive() && !window.__wakandaDiveTarget) return;
-  setCraftingTableInteractive(false);
+function ensurePaintingHud() {
+  let hud = document.getElementById("tent-painting-hud");
+  if (hud) return hud;
+
+  hud = document.createElement("div");
+  hud.id = "tent-painting-hud";
+  hud.className = "tent-painting-hud";
+
+  const prevBtn = document.createElement("button");
+  prevBtn.type = "button";
+  prevBtn.className = "painting-arrow-btn";
+  prevBtn.setAttribute("aria-label", "Painting sebelumnya");
+  prevBtn.textContent = "←";
+  prevBtn.addEventListener("click", () => {
+    stepPainting(-1);
+    syncPaintingHud();
+    playClick(460);
+  });
+
+  const info = document.createElement("div");
+  info.className = "painting-info";
+  const titleEl = document.createElement("span");
+  titleEl.id = "painting-title";
+  titleEl.className = "painting-title";
+  const countEl = document.createElement("span");
+  countEl.id = "painting-counter";
+  countEl.className = "painting-counter";
+  info.append(titleEl, countEl);
+
+  const nextBtn = document.createElement("button");
+  nextBtn.type = "button";
+  nextBtn.className = "painting-arrow-btn";
+  nextBtn.setAttribute("aria-label", "Painting berikutnya");
+  nextBtn.textContent = "→";
+  nextBtn.addEventListener("click", () => {
+    stepPainting(1);
+    syncPaintingHud();
+    playClick(540);
+  });
+
+  const exitBtn = document.createElement("button");
+  exitBtn.type = "button";
+  exitBtn.className = "painting-exit-btn";
+  exitBtn.textContent = "Keluar (Esc)";
+  exitBtn.addEventListener("click", closeTentPaintingFocus);
+
+  hud.append(prevBtn, info, nextBtn, exitBtn);
+  document.body.appendChild(hud);
+  return hud;
+}
+
+export function closeTentPaintingFocus() {
+  if (!tentPaintingState.focused && !window.__wakandaDiveTarget) return;
+  tentPaintingState.focused = false;
   clearCameraDive();
-  const pill = document.getElementById("craft-table-exit");
-  if (pill) pill.classList.remove("visible");
+  syncPaintingHud();
   playClick(340);
 }
 
-export function openCraftingTableFocus() {
-  camState.lockedId = "commands";
+export function openTentPaintingFocus() {
+  camState.lockedId = "tent";
+  tentPaintingState.focused = true;
   playClick(520);
-  // Look nearly straight down onto the flat top face of the crafting table at (-3, 1.0, -3)
-  startCameraDive([-3.0, 2.28, -2.74], [-3.0, 1.0, -3.0]);
-  setCraftingTableInteractive(true);
-  const pill = ensureCraftExitPill();
-  pill.classList.add("visible");
+  startCameraDive([-0.22, 1.50, -6.55], [-2.46, 1.50, -6.55]);
+  ensurePaintingHud();
+  syncPaintingHud();
 }
 
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && isCraftingTableInteractive()) {
-    closeCraftingTableFocus();
+  if (!tentPaintingState.focused) return;
+  if (e.key === "Escape") {
+    closeTentPaintingFocus();
+  } else if (e.key === "ArrowLeft") {
+    stepPainting(-1);
+    syncPaintingHud();
+    playClick(460);
+  } else if (e.key === "ArrowRight") {
+    stepPainting(1);
+    syncPaintingHud();
+    playClick(540);
   }
 });
