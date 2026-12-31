@@ -1,6 +1,7 @@
 import THREE from "./three.js";
 import { camState } from "./camera-state.js";
 import { playClick } from "./audio.js";
+import { navigateWithBurn } from "./burn-transition.js";
 import { tentPaintingState, getCurrentPainting, stepPainting, PAINTINGS } from "./tent-painting.js";
 
 let activeTransition = false;
@@ -112,7 +113,21 @@ function ensurePaintingHud() {
   exitBtn.textContent = "Keluar (Esc)";
   exitBtn.addEventListener("click", closeTentPaintingFocus);
 
-  hud.append(prevBtn, info, nextBtn, exitBtn);
+  const openBtn = document.createElement("button");
+  openBtn.type = "button";
+  openBtn.id = "painting-open-btn";
+  openBtn.className = "painting-exit-btn";
+  openBtn.style.background = "rgba(233, 196, 106, 0.22)";
+  openBtn.style.borderColor = "#e9c46a";
+  openBtn.style.color = "#fef3c7";
+  openBtn.textContent = "Buka Halaman";
+  openBtn.addEventListener("click", () => {
+    const cur = getCurrentPainting();
+    playClick(560);
+    navigateWithBurn(`painting-${cur.id}.html`);
+  });
+
+  hud.append(prevBtn, info, nextBtn, openBtn, exitBtn);
   document.body.appendChild(hud);
   return hud;
 }

@@ -12,6 +12,7 @@ import "./character.js";
 import "./path-ui.js";
 import "./camera-runtime.js";
 import "./ui.js";
+import "./model-outline.js";
 import { startAnimation } from "./animation.js";
 import { initLoadingScreen } from "./loading.js";
 

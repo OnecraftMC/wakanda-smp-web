@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Courbet — About Wakanda SMP</title>
+    <link rel="icon" type="image/png" href="assets/favicon.png" />
+    <link rel="apple-touch-icon" href="assets/wakanda-logo.png" />
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background:
+          radial-gradient(880px 460px at 16% -10%, rgba(248, 113, 113, 0.22), transparent 65%),
+          radial-gradient(760px 420px at 88% 8%, rgba(185, 28, 28, 0.16), transparent 60%),
+          #1a0b0e;
+        color: #fee2e2;
+        font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        line-height: 1.55;
+      }
+      .wrap {
+        max-width: 1020px;
+        margin: 0 auto;
+        padding: 22px clamp(16px, 3vw, 30px) 64px;
+      }
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 28px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid rgba(248, 113, 113, 0.3);
+      }
+      .topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .logo-link img {
+        width: 40px;
+        height: 40px;
+        object-fit: contain;
+        display: block;
+        filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.5));
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 14px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        border: 1px solid rgba(248, 113, 113, 0.3);
+        background: #281116;
+        color: #fee2e2;
+        transition: transform 0.14s ease, border-color 0.14s ease, filter 0.14s ease;
+      }
+      .btn:hover {
+        transform: translateY(-1px);
+        border-color: #f87171;
+      }
+      .btn-accent {
+        background: #f87171;
+        color: #230709;
+        border-color: #f87171;
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 11px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #f87171;
+        background: rgba(0, 0, 0, 0.25);
+        border: 1px solid rgba(248, 113, 113, 0.3);
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(260px, 0.95fr);
+        gap: 28px;
+        align-items: center;
+        margin-bottom: 30px;
+      }
+      .frame {
+        background: #281116;
+        border: 2px solid rgba(248, 113, 113, 0.3);
+        border-radius: 16px;
+        padding: 14px;
+        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.5);
+      }
+      .frame img {
+        width: 100%;
+        aspect-ratio: 2 / 1;
+        object-fit: cover;
+        image-rendering: pixelated;
+        border-radius: 10px;
+        display: block;
+        border: 2px solid rgba(0, 0, 0, 0.45);
+      }
+      .frame-cap {
+        margin-top: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 12px;
+        color: #fca5a5;
+        font-weight: 600;
+      }
+      h1 {
+        margin: 12px 0 10px;
+        font-size: clamp(28px, 4.2vw, 42px);
+        line-height: 1.1;
+        font-weight: 900;
+        letter-spacing: -0.02em;
+      }
+      .sub {
+        margin: 0 0 12px;
+        font-size: 14px;
+        font-weight: 700;
+        color: #f87171;
+      }
+      .lead {
+        margin: 0;
+        font-size: 15px;
+        color: #fee2e2;
+        opacity: 0.88;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 14px;
+        margin-bottom: 24px;
+      }
+      .card {
+        background: #281116;
+        border: 1px solid rgba(248, 113, 113, 0.3);
+        border-radius: 14px;
+        padding: 18px;
+      }
+      .card h3 {
+        margin: 0 0 6px;
+        font-size: 15.5px;
+        font-weight: 800;
+        color: #f87171;
+      }
+      .card p {
+        margin: 0;
+        font-size: 13.5px;
+        opacity: 0.86;
+      }
+      .callout {
+        background: rgba(0, 0, 0, 0.25);
+        border-left: 4px solid #f87171;
+        border-radius: 0 12px 12px 0;
+        padding: 14px 18px;
+        font-size: 14px;
+        margin-bottom: 28px;
+      }
+      .pager {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding-top: 18px;
+        border-top: 1px solid rgba(248, 113, 113, 0.3);
+      }
+      .dots {
+        display: flex;
+        gap: 6px;
+      }
+      .dot {
+        padding: 5px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        text-decoration: none;
+        color: #fca5a5;
+        border: 1px solid rgba(248, 113, 113, 0.3);
+        background: transparent;
+      }
+      .dot.active {
+        background: #f87171;
+        color: #230709;
+        border-color: #f87171;
+      }
+      @media (max-width: 780px) {
+        .hero { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <a href="index.html" class="logo-link" aria-label="Wakanda SMP">
+            <img src="assets/wakanda-logo.png" alt="Wakanda SMP" />
+          </a>
+          <a href="index.html" class="btn">&larr; Kembali ke Camp</a>
+        </div>
+        <span class="badge">Painting 2 / 5 — Klasik</span>
+      </header>
+
+      <section class="hero">
+        <div>
+          <p class="sub">About • Sejarah & Cerita Server</p>
+          <h1>Lahir dari Ide Survival yang Adil & Berkesan</h1>
+          <p class="lead">Terinspirasi lukisan klasik Courbet, ruangan ini menceritakan perjalanan Wakanda SMP dari server komunitas kecil hingga berkembang dengan sistem rank, ekonomi, dan event musiman.</p>
+        </div>
+        <figure class="frame" style="margin:0;">
+          <img src="assets/paintings/courbet.png" alt="Painting Courbet" />
+          <figcaption class="frame-cap">
+            <span>Courbet</span>
+            <span>Minecraft 2&times;1 Painting</span>
+          </figcaption>
+        </figure>
+      </section>
+
+      <section class="grid">
+        <article class="card">
+          <h3>Babak Awal</h3>
+          <p>Dimulai dari sekelompok pemain yang ingin dunia survival Bedrock/MCPE rapi tanpa cheat dan RMT.</p>
+        </article>
+        <article class="card">
+          <h3>Sistem Ekonomi</h3>
+          <p>Hadirnya shop, auction house, player vault, dan claim land membuat progres pemain terasa berharga.</p>
+        </article>
+        <article class="card">
+          <h3>Edisi Musiman</h3>
+          <p>Pembaruan tema seperti Winter Christmas Camp terus menjaga pengalaman bermain tetap segar.</p>
+        </article>
+      </section>
+
+      <div class="callout">Setiap blok yang dibangun warga menjadi bagian dari sejarah Wakanda SMP.</div>
+
+      <nav class="pager" aria-label="Navigasi painting">
+        <a href="painting-pool.html" class="btn">&larr; The Pool</a>
+        <div class="dots">
+          <a href="painting-pool.html" class="dot">1</a><a href="painting-courbet.html" class="dot active">2</a><a href="painting-sea.html" class="dot">3</a><a href="painting-sunset.html" class="dot">4</a><a href="painting-creebet.html" class="dot">5</a>
+        </div>
+        <a href="painting-sea.html" class="btn btn-accent">Seaside &rarr;</a>
+      </nav>
+    </main>
+  </body>
+</html>

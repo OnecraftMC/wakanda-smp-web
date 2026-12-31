@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Creebet — About Wakanda SMP</title>
+    <link rel="icon" type="image/png" href="assets/favicon.png" />
+    <link rel="apple-touch-icon" href="assets/wakanda-logo.png" />
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background:
+          radial-gradient(880px 460px at 16% -10%, rgba(74, 222, 128, 0.22), transparent 65%),
+          radial-gradient(760px 420px at 88% 8%, rgba(22, 163, 74, 0.15), transparent 60%),
+          #071a10;
+        color: #dcfce7;
+        font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        line-height: 1.55;
+      }
+      .wrap {
+        max-width: 1020px;
+        margin: 0 auto;
+        padding: 22px clamp(16px, 3vw, 30px) 64px;
+      }
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 28px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid rgba(74, 222, 128, 0.28);
+      }
+      .topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .logo-link img {
+        width: 40px;
+        height: 40px;
+        object-fit: contain;
+        display: block;
+        filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.5));
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 14px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        border: 1px solid rgba(74, 222, 128, 0.28);
+        background: #0d291a;
+        color: #dcfce7;
+        transition: transform 0.14s ease, border-color 0.14s ease, filter 0.14s ease;
+      }
+      .btn:hover {
+        transform: translateY(-1px);
+        border-color: #4ade80;
+      }
+      .btn-accent {
+        background: #4ade80;
+        color: #052010;
+        border-color: #4ade80;
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 11px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #4ade80;
+        background: rgba(0, 0, 0, 0.25);
+        border: 1px solid rgba(74, 222, 128, 0.28);
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(260px, 0.95fr);
+        gap: 28px;
+        align-items: center;
+        margin-bottom: 30px;
+      }
+      .frame {
+        background: #0d291a;
+        border: 2px solid rgba(74, 222, 128, 0.28);
+        border-radius: 16px;
+        padding: 14px;
+        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.5);
+      }
+      .frame img {
+        width: 100%;
+        aspect-ratio: 2 / 1;
+        object-fit: cover;
+        image-rendering: pixelated;
+        border-radius: 10px;
+        display: block;
+        border: 2px solid rgba(0, 0, 0, 0.45);
+      }
+      .frame-cap {
+        margin-top: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 12px;
+        color: #86efac;
+        font-weight: 600;
+      }
+      h1 {
+        margin: 12px 0 10px;
+        font-size: clamp(28px, 4.2vw, 42px);
+        line-height: 1.1;
+        font-weight: 900;
+        letter-spacing: -0.02em;
+      }
+      .sub {
+        margin: 0 0 12px;
+        font-size: 14px;
+        font-weight: 700;
+        color: #4ade80;
+      }
+      .lead {
+        margin: 0;
+        font-size: 15px;
+        color: #dcfce7;
+        opacity: 0.88;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 14px;
+        margin-bottom: 24px;
+      }
+      .card {
+        background: #0d291a;
+        border: 1px solid rgba(74, 222, 128, 0.28);
+        border-radius: 14px;
+        padding: 18px;
+      }
+      .card h3 {
+        margin: 0 0 6px;
+        font-size: 15.5px;
+        font-weight: 800;
+        color: #4ade80;
+      }
+      .card p {
+        margin: 0;
+        font-size: 13.5px;
+        opacity: 0.86;
+      }
+      .callout {
+        background: rgba(0, 0, 0, 0.25);
+        border-left: 4px solid #4ade80;
+        border-radius: 0 12px 12px 0;
+        padding: 14px 18px;
+        font-size: 14px;
+        margin-bottom: 28px;
+      }
+      .pager {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding-top: 18px;
+        border-top: 1px solid rgba(74, 222, 128, 0.28);
+      }
+      .dots {
+        display: flex;
+        gap: 6px;
+      }
+      .dot {
+        padding: 5px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        text-decoration: none;
+        color: #86efac;
+        border: 1px solid rgba(74, 222, 128, 0.28);
+        background: transparent;
+      }
+      .dot.active {
+        background: #4ade80;
+        color: #052010;
+        border-color: #4ade80;
+      }
+      @media (max-width: 780px) {
+        .hero { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <a href="index.html" class="logo-link" aria-label="Wakanda SMP">
+            <img src="assets/wakanda-logo.png" alt="Wakanda SMP" />
+          </a>
+          <a href="index.html" class="btn">&larr; Kembali ke Camp</a>
+        </div>
+        <span class="badge">Painting 5 / 5 — Malam</span>
+      </header>
+
+      <section class="hero">
+        <div>
+          <p class="sub">About • Tim & Pengelola</p>
+          <h1>Dikelola dengan Transparan & Dukungan Cepat</h1>
+          <p class="lead">Creebet menjadi simbol penjaga malam Wakanda SMP—tim owner, admin, dan bot monitoring yang memastikan server tetap stabil, adil, dan siap membantu setiap kendala pemain.</p>
+        </div>
+        <figure class="frame" style="margin:0;">
+          <img src="assets/paintings/creebet.png" alt="Painting Creebet" />
+          <figcaption class="frame-cap">
+            <span>Creebet</span>
+            <span>Minecraft 2&times;1 Painting</span>
+          </figcaption>
+        </figure>
+      </section>
+
+      <section class="grid">
+        <article class="card">
+          <h3>LeriCH & Tim Staff</h3>
+          <p>Menjaga kestabilan gameplay, menindak laporan cheat/bug, dan menyiapkan pembaruan rutin.</p>
+        </article>
+        <article class="card">
+          <h3>Pusat Bantuan Tiket</h3>
+          <p>Butuh bantuan akun, laporan pemain, atau pembelian rank? Buka tiket langsung di Discord.</p>
+        </article>
+        <article class="card">
+          <h3>Dukungan WhatsApp</h3>
+          <p>Transaksi rank, Shard, Money Ingame, dan Upgrade Skill dilayani langsung oleh admin resmi.</p>
+        </article>
+      </section>
+
+      <div class="callout">Ada ide fitur baru atau menemukan bug? Sampaikan lewat #kotak-saran atau #bugs.</div>
+
+      <nav class="pager" aria-label="Navigasi painting">
+        <a href="painting-sunset.html" class="btn">&larr; Sunset</a>
+        <div class="dots">
+          <a href="painting-pool.html" class="dot">1</a><a href="painting-courbet.html" class="dot">2</a><a href="painting-sea.html" class="dot">3</a><a href="painting-sunset.html" class="dot">4</a><a href="painting-creebet.html" class="dot active">5</a>
+        </div>
+        <a href="painting-pool.html" class="btn btn-accent">The Pool &rarr;</a>
+      </nav>
+    </main>
+  </body>
+</html>

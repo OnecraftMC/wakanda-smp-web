@@ -45,8 +45,8 @@ export const CAMERA_PRESETS = {
     badge: "",
     badgeClass: "",
     accent: "#e9c46a",
-    titleMain: "GALERI",
-    titleAccent: "TENDA.",
+    titleMain: "ABOUT",
+    titleAccent: "WAKANDA.",
     sub: "Klik Lihat Detail untuk fokus ke painting 2x1 asli Minecraft di dalam tenda.",
     pos: new THREE.Vector3(-0.35, 1.54, -5.05),
     target: new THREE.Vector3(-2.46, 1.48, -6.55),
@@ -74,7 +74,7 @@ export const PATH_DETAILS = {
     ],
   },
   tent: {
-    title: "Galeri Painting Tenda",
+    title: "About — Wakanda SMP",
     desc: "Koleksi painting 2x1 asli Minecraft yang dipajang di dinding belakang tenda.",
     items: [
       "5 varian painting klasik 32x16",

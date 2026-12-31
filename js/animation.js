@@ -9,6 +9,7 @@ import { playerState } from "./character.js";
 import { parts } from "./character.js";
 import { sunHaloUniforms, cloudGroup, campfireLight, lanternLight, tentLight, vaultLight } from "./sky.js";
 import { campfireFireTex } from "./textures.js";
+import { updateModelOutlines } from "./model-outline.js";
 import { flames, smokePuffs, smokeGeo, embers, christmasBulbs } from "./props.js";
 import { vaultLidPivot, vaultCoreMat } from "./vault.js";
 import { pedestalGroup, contactShadow, snowGeo, snowMat, snowCount, fireflySeeds, snowPoints } from "./pedestal.js";
@@ -238,6 +239,9 @@ export function animate() {
   const lidOpenNorm = Math.min(1, Math.abs(vaultLidAngle) / 0.98);
   vaultLight.intensity = 0;
   vaultCoreMat.opacity = 0.25 + lidOpenNorm * 0.65;
+
+  // Update hover outlines on focused 3D models (campfire, chest, painting)
+  updateModelOutlines(t, dt);
 
   // Drift clouds gently across the night sky
   cloudGroup.children.forEach((c, idx) => {

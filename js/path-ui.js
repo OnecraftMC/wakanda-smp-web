@@ -87,7 +87,7 @@ scrollTrackerDots.forEach((dot) => {
       camState.hoveredId = null;
       pathUiFlags.cardScrollIndex = Math.max(0, PATH_SEQUENCE.indexOf(target));
     }
-    if (target !== 'commands') closeTentPaintingFocus();
+    if (target !== 'tent') closeTentPaintingFocus();
     syncPathUI(target);
   });
 });

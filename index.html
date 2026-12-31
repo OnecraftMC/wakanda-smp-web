@@ -4,6 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Wakanda SMP - Store</title>
+    <link rel="icon" type="image/png" href="assets/favicon.png" />
+    <link rel="apple-touch-icon" href="assets/wakanda-logo.png" />
     <!-- Minecraft Pixel Font (jsDelivr) -->
     <link
       rel="stylesheet"
@@ -19,6 +21,31 @@
     />
     <!-- Load Three.js r128 -->
     <link rel="stylesheet" href="style.css" />
+      <style>
+      .ws-corner-logo {
+        position: fixed;
+        top: 14px;
+        left: 16px;
+        z-index: 35;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+        filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.55));
+        transition: transform 0.16s ease, opacity 0.16s ease;
+      }
+      .ws-corner-logo:hover { transform: scale(1.06); }
+      .ws-corner-logo img {
+        width: 54px;
+        height: 54px;
+        object-fit: contain;
+        display: block;
+      }
+      @media (max-width: 640px) {
+        .ws-corner-logo { top: 10px; left: 10px; }
+        .ws-corner-logo img { width: 42px; height: 42px; }
+      }
+    </style>
   </head>
   <body>
     <!-- Loading Screen -->
@@ -40,6 +67,7 @@
       </div>
     </div>
 
+    <a href="index.html" class="ws-corner-logo" aria-label="Wakanda SMP"><img src="assets/wakanda-logo.png" alt="Wakanda SMP" /></a>
     <canvas id="scene-canvas"></canvas>
     <div class="vignette"></div>
     <div id="scroll-spacer" aria-hidden="true"></div>
@@ -345,7 +373,7 @@
               </span>
               <span class="path-card-text">
                 <span class="path-card-num">03</span>
-                <span class="path-card-title">GALERI TENDA</span>
+                <span class="path-card-title">ABOUT</span>
               </span>
             </span>
             <span class="path-arrow" aria-hidden="true">→</span>
@@ -531,7 +559,7 @@
     <div id="wa-group-modal" class="wa-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="wa-group-title" hidden>
       <div class="wa-modal-card">
         <div class="wa-modal-avatar" aria-hidden="true">
-          <div class="wa-modal-avatar-inner">WAKANDA<br />SMP</div>
+          <img src="assets/wakanda-logo.png" alt="Wakanda SMP" style="width:100%;height:100%;object-fit:contain;padding:4px;" />
         </div>
         <h2 id="wa-group-title" class="wa-modal-title">WakandaSMP</h2>
         <p class="wa-modal-subtitle">Group in &quot;Warga WakandaSMP&quot;</p>
@@ -631,7 +659,7 @@ https://mcpedl.org/id/minecraft-pe-26-50-apk/</div>
 
         <div class="wa-modal-actions">
           <button type="button" id="wa-cancel-btn" class="wa-cancel-btn">Cancel</button>
-          <button type="button" id="wa-join-btn" class="wa-join-btn">Join group</button>
+          <button type="button" id="wa-join-btn" class="wa-join-btn" style="display:inline-flex;align-items:center;justify-content:center;gap:7px;"><img src="assets/wakanda-logo.png" alt="" style="width:20px;height:20px;object-fit:contain;display:block;" /><span>Join group</span></button>
         </div>
       </div>
     </div>

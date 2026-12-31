@@ -276,6 +276,7 @@ pathCards.forEach((card) => {
       const isScrolling = performance.now() - pathUiFlags.lastRawScrollChangeMs < 220;
       if (drOpen || isScrolling || !pathUiFlags.interactive) return;
       // Hovering `about` cleanly frames the character close-up step
+      if (pathId !== "tent") closeTentPaintingFocus();
       camState.hoveredId = pathId;
       if (titleEl) scrambleText(titleEl, titleEl.dataset.text, 220);
     });
@@ -299,6 +300,7 @@ pathCards.forEach((card) => {
     if (!pathUiFlags.interactive) return;
     playClick(540);
 
+    if (pathId !== "tent") closeTentPaintingFocus();
     if (camState.lockedId === pathId) {
       activatePathTarget(pathId);
     } else {
@@ -307,7 +309,7 @@ pathCards.forEach((card) => {
       const labels = {
         ranks: "Ranks — klik lagi untuk masuk via api unggun.",
         keys: "Crate — peti hadiah Wakanda SMP.",
-        tent: "Galeri Tenda — klik lagi untuk fokus ke painting 2x1.",
+        tent: "About — klik lagi untuk fokus ke painting 2x1.",
         
       };
       showToast(labels[pathId] || "Klik lagi untuk membuka.");
